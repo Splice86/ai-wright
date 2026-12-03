@@ -699,7 +699,7 @@ function Dev:pin(note, done)
     self.pins[#self.pins + 1] = pin
     if #self.pins > 20 then table.remove(self.pins, 1) end
     self.ledger:emit("pin", "pinned", { n = pin.n, note = note, screenshot = pin.screenshot })
-    local line = "See pin " .. pin.n .. " in the running game" .. (note and (": " .. note) or ".")
+    local line = "See pin " .. pin.n .. " in the running program" .. (note and (": " .. note) or ".")
     if self.backend.clipboard_set then pcall(self.backend.clipboard_set, line) end
     self.overlay:say("Pinned " .. pin.n .. ". Copied to the clipboard: " .. line)
     if done then done(pin) end

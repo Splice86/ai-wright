@@ -286,7 +286,7 @@ return function(t)
     local shot = env.request("screenshot")
     t.eq(shot.ok, true); t.ok(shot.result.path, "a screenshot of the error screen")
     t.ok(dev.overlay.ui:find_zone("dev:error:title"), "the error screen is drawn")
-    t.contains(dev.overlay.ui:find_zone("dev:error:title").label, "The AI has the details")
+    t.contains(dev.overlay.ui:find_zone("dev:error:title").label, "The program hit an error. The AI has the details")
     dev.heartbeat_at = -math.huge             -- the next frame writes one
     env.frame()
     local status = json.decode(fileio.read_all(env.dir .. "/status.json"))

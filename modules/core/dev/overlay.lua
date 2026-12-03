@@ -241,10 +241,10 @@ function Overlay:draw_error()
   self.backend.set_color(t.color.bg)
   self.backend.rect("fill", root.x, root.y, root.w, root.h, 0)
   local lines = {
-    { id = "dev:error:title", text = self.error.hang and "The game stopped responding. The AI has the details."
-      or "The game hit an error. The AI has the details.", font = t.font.title or t.font.body, color = t.color.ink },
+    { id = "dev:error:title", text = self.error.hang and "The program stopped responding. The AI has the details."
+      or "The program hit an error. The AI has the details.", font = t.font.title or t.font.body, color = t.color.ink },
     { id = "dev:error:summary", text = tostring(self.error.summary or ""), font = t.font.body, color = t.color.ink_dim },
-    { id = "dev:error:next", text = "Tell the AI what you were doing; the game carries on when it is fixed. "
+    { id = "dev:error:next", text = "Tell the AI what you were doing; the program carries on when it is fixed. "
       .. "Press R to try again, ` for the dev panel.", font = t.font.small, color = t.color.ink_dim },
   }
   local width = math.min(760, math.max(200, root.w - t.space.lg * 2))

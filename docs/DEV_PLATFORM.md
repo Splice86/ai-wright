@@ -113,7 +113,7 @@ a note ("the timer overlaps the health bar"), press PIN. The program then:
 2. records the state (`state()`), the frame, tick and scene, and the person's last steps
    (when an `audit` is attached);
 3. writes it to `.ai-love/run/pins/pin-NNN.json`;
-4. copies one line to the clipboard: `See pin 3 in the running game: <note>`.
+4. copies one line to the clipboard: `See pin 3 in the running program: <note>`.
 
 The person pastes that line into the terminal, or just says "look at my pin". The agent
 calls `game_pin` and receives the image, the state and the note. `game_pin { n = 2 }`
@@ -425,13 +425,13 @@ agent learns of it from the tools (`game_logs`, `game_context`). Then one of two
   context, screenshot, reload, test, time, control, pin), the file watcher and the `` ` ``
   panel. The heartbeat (`status.json`) carries `broken` with the one-line summary.
 
-**What the human sees** in the error state: a plain screen, no traceback. "The game hit an
+**What the human sees** in the error state: a plain screen, no traceback. "The program hit an
 error. The AI has the details.", one line saying where ("It stopped while drawing in
-modules/game/ui.lua line 42."), and "Tell the AI what you were doing; the game carries on
+modules/game/ui.lua line 42."), and "Tell the AI what you were doing; the program carries on
 when it is fixed. Press R to try again, ` for the dev panel."
 
 **How it resumes.** A reload that succeeds (a saved file, `game_reload`, the RELOAD button)
-leaves the error state and the game carries on from the state it stopped in. `game_resume`
+leaves the error state and the program carries on from the state it stopped in. `game_resume`
 continues as is; `game_resume { restart = true }` first calls `opts.restart` (or the reload
 adapter's `rebuild`). R on the error screen is the human's `game_resume`. If the code fails
 again, it is the error state again; code reloaded out of the error state is never rolled
