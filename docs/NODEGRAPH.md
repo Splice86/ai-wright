@@ -2,7 +2,7 @@
 
 `modules/nodegraph` shows a graph of boxes and wires on screen and lets a person or an agent
 build and edit it: a workflow (fetch, parse, filter, notify), a pipeline, a dialogue tree, a
-dependency map. It is optional and separate from `modules/core`. A game or tool that wants it
+dependency map. It is optional and separate from `modules/core`. A program or tool that wants it
 copies `modules/nodegraph` beside `core`; one that does not carries nothing.
 
 It is an **editor and a data model**. It does not run graphs: there is no evaluator. What a

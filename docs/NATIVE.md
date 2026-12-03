@@ -60,7 +60,7 @@ The rule that follows:
 
 `modules.core.grid` is the worked example: `Grid.new(w, h, { storage = "u8" })` uses an FFI
 array where the JIT is on and a table elsewhere, with one API, and `grid.storage` says which
-you got. Copy that shape rather than calling `ffi.new` from game code.
+you got. Copy that shape rather than calling `ffi.new` from program code.
 
 **Sharing memory between threads.** A Lua table sent through a `love.thread` channel is
 copied. A `love.data` ByteData is not: both threads see the same bytes. Wrap its pointer
@@ -110,7 +110,7 @@ caller's own. That is a reason to keep such a binding in a separate process, not
 
 ## 7. A C module of your own
 
-Nothing in this toolkit needs one, and a game should need a measured reason to be the
+Nothing in this toolkit needs one, and a program should need a measured reason to be the
 first. Write C only when:
 
 - a profile shows a hot loop that steps 2 to 5 cannot fix (it is not GPU work, cannot move

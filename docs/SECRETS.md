@@ -5,9 +5,9 @@ login, a camera's login, a web API's token, a language model's API key. A config
 *reference* to a secret, never the secret, and the store turns the reference into the value
 at the moment a connection is made.
 
-It is optional and separate from `modules/core`. A game or tool that wants it copies
+It is optional and separate from `modules/core`. A program or tool that wants it copies
 `modules/secrets` from the toolkit repository into its own `modules/`. `modules/llm` keeps
-its keys with it, so a game that copies `modules/llm` copies `modules/secrets` too (and
+its keys with it, so a program that copies `modules/llm` copies `modules/secrets` too (and
 `modules/web`); without it, requiring llm fails at once with "modules.llm needs
 modules.secrets: copy modules/secrets ... beside modules/llm".
 

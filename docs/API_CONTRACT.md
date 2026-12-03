@@ -1,6 +1,6 @@
 # API contract
 
-What a module in this toolkit, or in a game built with it, must promise, and how to
+What a module in this toolkit, or in a program built with it, must promise, and how to
 discover one. The agent must be able to call, inspect, test and recover from an API without
 asking a person.
 
@@ -26,7 +26,7 @@ A public module should follow these conventions:
 - methods with verb names (`emit`, `dispatch`, `advance`, `snapshot`, `restore`);
 - data in, data out; no hidden callbacks unless explicitly passed;
 - one instance per session/world where state exists;
-- no module-level mutable game state;
+- no module-level mutable program state;
 - no `love.*` in `pure` modules;
 - no interactive prompts, dialogs or “ask the user” paths;
 - no dependency on a global singleton.
@@ -120,7 +120,7 @@ must not require `love`.
 
 ## What belongs in `modules/core`
 
-General-purpose infrastructure only: widgets and the UI model; the portable game modules
+General-purpose infrastructure only: widgets and the UI model; the portable program modules
 (`MODULES.md`); automation, audit, plans, screenshots; logging, context and tests; reload
 and the development console.
 

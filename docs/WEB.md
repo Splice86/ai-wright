@@ -1,10 +1,10 @@
 # Web: HTTP and WebSocket
 
-`modules/web` lets a game, a tool or an editor talk to web services: call an HTTP API, post a
+`modules/web` lets a program, a tool or an editor talk to web services: call an HTTP API, post a
 score, stream a long reply, follow a live feed over a WebSocket (Home Assistant's websocket
 API, a hub, a browser page). It is optional and separate from `modules/core`. A program that
 wants it copies `modules/web` from the toolkit repository into its own `modules/`; one that
-does not carries nothing. `modules/llm` is built on it, so a game with `modules/llm` copies
+does not carries nothing. `modules/llm` is built on it, so a program with `modules/llm` copies
 `modules/web` too.
 
 It knows nothing about any service: URLs, headers and payloads are the program's business.
@@ -19,9 +19,9 @@ game ── Http:request() ── jobs ── Transport.run      game ── ws.
 ```
 
 - **The frame never waits on the network.** Every request and every connection lives on a
-  worker thread (`THREADING.md`). The game polls once per frame.
-- **A reply enters the game as a command**, at a defined point, so a replay does not depend
-  on when the network answered. The game does this, in its update.
+  worker thread (`THREADING.md`). The program polls once per frame.
+- **A reply enters the program as a command**, at a defined point, so a replay does not depend
+  on when the network answered. The program does this, in its update.
 - **Everything is testable with no network.** `Transport.fake` answers HTTP requests inline;
   the WebSocket protocol (`Session`, `Frame`, `Handshake`) is pure, and a `Link` can be stepped
   in-process.
@@ -130,7 +130,7 @@ jobs:shutdown()
 | `refused` | `status`, `reason` | the server answered the upgrade with an HTTP error. A 4xx (but 408, 429) is final: it stops |
 | `offline` | `reason`, `code`, `clean`, `retry_in` | the connection ended or could not be made; it retries |
 | `dropped` | `reason` | a send the link could not take (queue full, too large) |
-| `overflow` | `dropped` | messages were dropped because the game did not call `receive` |
+| `overflow` | `dropped` | messages were dropped because the program did not call `receive` |
 | `closed` | `reason` | the client is finished |
 
 `status()` is `"connecting"`, `"open"`, `"offline"`, `"refused"` or `"closed"`.
@@ -142,7 +142,7 @@ What it does:
   64-bit lengths; fragmented messages joined; pings answered; the close handshake both ways.
 - **Bounded**: a message larger than `max_message` (16 MiB) closes the connection with 1009
   before it is buffered; a protocol error closes it with 1002; at most `inbox_limit` (1024)
-  messages wait for the game.
+  messages wait for the program.
 - **Keep-alive**: an idle connection is pinged every `ping_interval` seconds (30; 0 turns it
   off); a server that does not answer within another interval is dropped and reconnected.
 - **Reconnect** with backoff from `reconnect_min` (1 s) doubling to `reconnect_max` (30 s);
@@ -397,7 +397,7 @@ server; they are untested against a real provider.
 - **There is no TLS for WebSocket.** LÖVE 11.5's LuaSocket has no TLS, so `wss://` is refused
   with a reason, and no native dependency is added for it. `ws://` is unencrypted: it is for a
   hub on your own network. Do not send a token over `ws://` to a server on the internet.
-- Anything that arrives can drive what the game does: validate it in the command, as you
+- Anything that arrives can drive what the program does: validate it in the command, as you
   would player input.
 
 ## The pieces
@@ -412,7 +412,7 @@ server; they are untested against a real provider.
 | `ws.handshake` | pure | the upgrade, both sides; URL parsing; key and accept |
 | `ws.session` | pure | the client protocol: bytes and time in, bytes and events out |
 | `ws.link` | adapter | the TCP connection, keep-alive and reconnect; the worker's job |
-| `ws.client` | adapter | the game's handle: send, receive, status, close |
+| `ws.client` | adapter | the program's handle: send, receive, status, close |
 
 `modules/web/manifest.lua` lists them as data. `require("modules.web")` gives lazy access:
 `Web.Http`, `Web.Transport`, `Web.Update`, `Web.OAuth`, `Web.ws.Client` and the rest.

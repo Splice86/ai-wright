@@ -31,7 +31,7 @@ rec:close()                                          -- on quit, before jobs:shu
 
 ## From MQTT to a chart that survives a restart
 
-A sensor publishes `home/<room>/temperature`. The reading enters the game as a command
+A sensor publishes `home/<room>/temperature`. The reading enters the program as a command
 (`docs/IOT.md`); the command's rule appends to the room's chart series and to the recorder. On
 the next start the chart is prefilled from disk, so it opens with the past already drawn.
 

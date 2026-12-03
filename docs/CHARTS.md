@@ -2,7 +2,7 @@
 
 `modules/charts` draws values for dashboards and tools: a sensor's temperature over the last
 ten minutes, a frame-time trace, the rooms of a house side by side, one value on a dial. It
-is optional and separate from `modules/core`. A game or tool that wants it copies
+is optional and separate from `modules/core`. A program or tool that wants it copies
 `modules/charts` beside `core`; one that does not carries nothing.
 
 It has two halves:
@@ -39,7 +39,7 @@ Charts.line(ui, { id = "temps", rect = r, label = "temperatures",
 ## From an MQTT stream to a chart
 
 A device publishes `home/<room>/temperature` with a number as its payload. The message enters
-the game as a command (`docs/IOT.md`); the command's rule appends to the room's series. The
+the program as a command (`docs/IOT.md`); the command's rule appends to the room's series. The
 series is program state, so a replay that feeds the same commands draws the same chart.
 
 ```lua
@@ -85,7 +85,7 @@ Charts.gauge(ui, { id = "room1:now", rect = g, label = "room1", unit = "°C",
   value = program.rooms.room1 and program.rooms.room1:last(), min = 0, max = 40 })
 ```
 
-`clock.now` is whatever clock the game already uses for time (`modules.core.time`, or
+`clock.now` is whatever clock the program already uses for time (`modules.core.time`, or
 `os.time()` for wall-clock labels). The time axis labels a time as a clock of the day: pass
 `offset` (seconds, a time zone) to `Charts.line`, or `relative = true` for "-30s", "-5m".
 

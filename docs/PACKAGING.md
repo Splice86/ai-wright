@@ -57,7 +57,7 @@ tools/package-windows.sh programs/starter \
 ```
 
 The script copies the official runtime, concatenates `love.exe` and `Starter.love` into
-`Starter.exe` (the classic LÖVE fusion), keeps the runtime DLLs, and zips the folder. The game
+`Starter.exe` (the classic LÖVE fusion), keeps the runtime DLLs, and zips the folder. The program
 is inside the executable; no separate `.love` is needed.
 
 - The `.ico` is copied but not embedded in the executable. Use `rcedit` or a resource editor
@@ -107,7 +107,7 @@ pipeline because certificates do not belong in a repository.
 
 ## Release checklist
 
-1. Run the specs (`love . --test` in a game, `love . --spec` in the toolkit) and the drive plans on the release commit.
+1. Run the specs (`love . --test` in a program, `love . --spec` in the toolkit) and the drive plans on the release commit.
 2. Capture page screenshots and inspect one dark and one light frame.
 3. Bump `--version` and the macOS `CFBundleShortVersionString`.
 4. Build each platform on its own OS runner (or use the official runtime archives).

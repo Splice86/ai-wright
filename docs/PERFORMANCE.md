@@ -26,7 +26,7 @@ profile:count("entities", world:entity_count())
 -- in Game.state(), while tuning:  profile = profile:report()
 ```
 
-Read `frame.p95` and `frame.max`, not the average: a game that averages 8 ms and spikes to
+Read `frame.p95` and `frame.max`, not the average: a program that averages 8 ms and spikes to
 60 stutters. Keep the "before" report. If you cannot show an improvement, revert the change.
 
 ## The UI benchmark
@@ -144,8 +144,8 @@ see no difference.
 
 Turn it on for dense UIs that alternate shapes and text: dashboards, inspectors, tables of
 tiles, tool panels; and on hardware where `love.graphics.getStats().drawcalls` is what the
-profile points at. Leave it off for screens mostly drawn by the game itself (the UI is a few
-dozen draws over a world that `render.lua` or the game draws), and when you have not
+profile points at. Leave it off for screens mostly drawn by the program itself (the UI is a few
+dozen draws over a world that `render.lua` or the program draws), and when you have not
 measured: it is a trade of CPU for draw calls, not a free win.
 
 ## Canvases for static content

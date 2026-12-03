@@ -1,6 +1,6 @@
-# Game modules
+# Program modules
 
-The modules a game pulls in instead of writing its own. Each is small, does one thing, and
+The modules a program pulls in instead of writing its own. Each is small, does one thing, and
 is used through an instance you create and pass around. `modules/core/manifest.lua` lists
 them as data (`Manifest.describe()`); each file's header is its full reference.
 
@@ -94,19 +94,19 @@ neither does, and put it in `modules/game`.
 If a plain table and a function solve it, use those. A module earns its place when the
 problem is real and the test is written.
 
-One more module is optional and lives beside `core`, not in it: `modules/llm`, for games
+One more module is optional and lives beside `core`, not in it: `modules/llm`, for programs
 with a language model in them (a game master, a character to talk to, an agent that acts
-through the game's commands). See [`LLM.md`](LLM.md).
+through the program's commands). See [`LLM.md`](LLM.md).
 
 ## What every module promises
 
 - **One instance per owner.** `X.new(opts)` returns an object; nothing is a module-level
-  singleton. Two games, or a game and a test, never share state.
+  singleton. Two programs, or a program and a test, never share state.
 - **Dependencies come in through `opts`.** A clock, an RNG, a filesystem, a backend, an
   event bus. A module never reaches out for one.
 - **Pure modules are pure.** No `love.*`, no files, and they require only other pure
   modules. `spec/manifest_spec.lua` reads the source and fails otherwise. So they run in a
-  test, on a worker thread and in a replay exactly as they run in the game.
+  test, on a worker thread and in a replay exactly as they run in the program.
 - **Adapters have a null form.** `assets`, `audio` and `jobs` work with no window, no
   speaker and no threads, so code that uses them is still testable headlessly.
 - **Order is repeatable.** Systems run in ascending `order`. ECS queries visit ascending
@@ -302,7 +302,7 @@ local status = ai:tick(tree, entity.ai_memory, ctx, dt)   -- memory: a plain tab
 ```
 
 Nodes: `sequence`, `selector`, `parallel`, `invert`, `succeed`, `repeat`, `cooldown`, `wait`,
-`condition`, `action`. The memory is plain data, so an AI in mid-thought saves with the game.
+`condition`, `action`. The memory is plain data, so an AI in mid-thought saves with the program.
 Use `fsm` for a handful of modes with strict transitions; use this when the decision has
 priorities and fallbacks.
 
@@ -361,10 +361,10 @@ end
 
 A queued command applies `delay` ticks later on every machine. A tick advances only when
 every player's commands for it have arrived, so a slow link slows everyone instead of
-splitting the game. `session.desync` is set when two machines' state hashes differ: the
+splitting the program. `session.desync` is set when two machines' state hashes differ: the
 rules are not deterministic somewhere. `Net.loopback()` is an in-memory network for tests
-and for trying a networked game alone. `net` trusts its peers and does no NAT traversal:
-it is for a LAN, not the open internet. A game that uses `physics` cannot use lockstep.
+and for trying a networked program alone. `net` trusts its peers and does no NAT traversal:
+it is for a LAN, not the open internet. A program that uses `physics` cannot use lockstep.
 
 ## Content and saves
 
@@ -430,7 +430,7 @@ saves:update()                         -- each frame; then handle.done, handle.o
 saves:list(); saves:exists("slot1"); saves:delete("slot1")
 ```
 
-Each part of the game registers how to take its state and how to put it back. `persist`
+Each part of the program registers how to take its state and how to put it back. `persist`
 is the single file underneath; use `saves` when there is more than one thing to save.
 
 ### i18n
@@ -619,14 +619,14 @@ renderer:draw(list, camera)            -- in love.draw
 ```
 
 Layer order, then `z`, then insertion order. Shapes and text need no art, so gray-box play
-uses the same path as the finished game, and a missing image is drawn as its box. A suite
+uses the same path as the finished program, and a missing image is drawn as its box. A suite
 asserts on `list:sorted()`: what would be drawn, with no window.
 
 ### marquee
 
 A drag-select box as points: press, drag past a threshold (8px by default), release. It
 returns the normalised rect while dragging and `{ kind = "box", rect, mods }` or
-`{ kind = "click", x, y, mods }` on release. What is inside the rect is the game's question.
+`{ kind = "click", x, y, mods }` on release. What is inside the rect is the program's question.
 Feed it `ui:unclaimed_pointer()` so a drag that starts on the HUD never becomes a box; see
 `GAME_INPUT.md`.
 
@@ -669,7 +669,7 @@ reactions:load(table_from_content); reactions:check(); reactions:bind(bus)
 reactions:update(dt)
 ```
 
-`"$x"` reads the fact's payload. Changing how the game feels is editing data; no screen
+`"$x"` reads the fact's payload. Changing how the program feels is editing data; no screen
 subscribes to gameplay facts by hand.
 
 ### scenes
@@ -755,11 +755,11 @@ performance advice, and what is not supported.
 - `render3d`: `renderer:draw(scene, x, y, w, h)`: sun shadows, point lights, fog, sky,
   sprites; placeholders for missing art; a retro low-resolution mode.
 
-`modules/demo3d` is a small game built on them, run from the gallery's 3D page.
+`modules/demo3d` is a small program built on them, run from the gallery's 3D page.
 
 ## The host edge
 
-Adapters. They are the only game modules that touch LÖVE objects, and each takes its
+Adapters. They are the only program modules that touch LÖVE objects, and each takes its
 backend as an option so it also runs with none.
 
 ### assets
@@ -808,7 +808,7 @@ doing so, are in [`THREADING.md`](THREADING.md).
 
 ### physics
 
-LÖVE's Box2D, addressed by id so no physics object reaches the game's state.
+LÖVE's Box2D, addressed by id so no physics object reaches the program's state.
 
 ```lua
 local Physics = require("modules.core.physics")
@@ -823,7 +823,7 @@ physics:raycast(x1, y1, x2, y2); physics:query(x, y, w, h); physics:snapshot(); 
 
 Bodies are boxes and circles; joints and polygons are not wrapped. Box2D does not give
 the same result on every machine or run, so it cannot be replayed or used with `lockstep`.
-If the game must replay exactly, use `collide`.
+If the program must replay exactly, use `collide`.
 
 ### profile and imagediff
 
@@ -888,7 +888,7 @@ look up the current signature: `rg -n "love.physics.newBody" docs/LOVE_API_INDEX
 | gamepads with one layout for every controller | `love.joystick` gamepad callbacks | fed to `gameinput` |
 
 Two cautions. `love.physics` is not bit-identical across platforms, so do not rely on it
-for a replay; games that must replay exactly use `collide` and a fixed step. And a LÖVE
+for a replay; programs that must replay exactly use `collide` and a fixed step. And a LÖVE
 object (an Image, a Source, a Body) is never stored in the simulation's state: store its
 id and let the adapter hold the object.
 

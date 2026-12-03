@@ -72,8 +72,8 @@ tests only), `reload` (after a live reload), `shutdown` (before quitting), `stat
 1. **Never block the main thread.** No `sleep`, no blocking socket read, no `io.popen` read
    of a slow process, no `jobs:wait` during play. If you are waiting for something, you are
    polling it once per frame.
-2. **A thread shares nothing with the game.** It is a separate Lua state: it cannot see the
-   game's variables, and a table sent to it is a copy. That is a feature. Write the work as
+2. **A thread shares nothing with the program.** It is a separate Lua state: it cannot see the
+   program's variables, and a table sent to it is a copy. That is a feature. Write the work as
    a pure module with plain data in and plain data out. Code that follows the module rules
    in `AGENTS.md` already qualifies; code that reaches for a global does not, and is the
    thing to fix.
@@ -96,13 +96,13 @@ tests only), `reload` (after a live reload), `shutdown` (before quitting), `stat
    the screen closed, a newer request replaced it). Do not queue a request per unit per
    frame: batch them, or keep at most one in flight per requester.
 8. **Fail in the open.** A failed job has `job.error`; report it or retry it. A worker
-   that never answers fails at its timeout rather than hanging the game.
+   that never answers fails at its timeout rather than hanging the program.
 9. **Stop the threads before LÖVE stops.** Call `jobs:shutdown()` on quit and before a
    restart. A thread still running when LÖVE restarts can stop it from starting again.
 10. **Show that something is happening.** If the human is waiting on a worker (a level, a
     reply from a model), draw progress from what the job emits. Never fake it with a timer.
 
-## What it looks like in a game
+## What it looks like in a program
 
 - **A reply from a language model.** The request runs on a worker and emits tokens as they
   stream in; the dialogue box draws them from `on_progress`; when the reply is complete it
@@ -110,7 +110,7 @@ tests only), `reload` (after a live reload), `shutdown` (before quitting), `stat
 - **A crowd finding its way.** One job builds a distance field for the goal; every unit
   reads it for many frames. Not a path search per unit per frame.
 - **A save.** The snapshot on the main thread (it must be one consistent moment), then
-  encode and write on a worker. The game does not hitch. `modules.core.saves` does exactly
+  encode and write on a worker. The program does not hitch. `modules.core.saves` does exactly
   this.
 - **Loading.** Decode a few assets per job; draw the bar from the counts; create the GPU
   objects on the main thread as results arrive.

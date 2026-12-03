@@ -1,20 +1,20 @@
 # Development platform
 
-How a person, an agent and a running game work on the same thing at once.
+How a person, an agent and a running program work on the same thing at once.
 
-The person plays the game in its window. The agent runs in a real terminal beside it (Pi,
-or any tool that speaks MCP) and reaches the game through a small set of tools. Nothing
-about the agent is embedded in the game: there is no chat in the window.
+The person uses the program in its window. The agent runs in a real terminal beside it (Pi,
+or any tool that speaks MCP) and reaches the program through a small set of tools. Nothing
+about the agent is embedded in the program: there is no chat in the window.
 
 ```text
  the person                    the agent, in a terminal
      |                                  |  MCP (stdio)
      v                                  v
- game window  <---- JSONL files ---->  tools/bridge (love, no window)
+ program window <-- JSONL files ---->  tools/bridge (love, no window)
      |            .ai-love/run/
      +-- the ` panel: pause, pin, log, step, reload, test
      +-- screenshots that never include the panel
-     +-- a file watcher: saved modules reload, the game does not restart
+     +-- a file watcher: saved modules reload, the program does not restart
      +-- worker-thread tests, a ledger of what happened
 ```
 
@@ -22,10 +22,10 @@ about the agent is embedded in the game: there is no chat in the window.
 
 | Path | What |
 |---|---|
-| `modules/core/dev/` | game side: the panel, the bridge, reload, tests, ledger, context |
+| `modules/core/dev/` | program side: the panel, the bridge, reload, tests, ledger, context |
 | `modules/core/host.lua` | `host.dev(opts)`: installs the dev layer when the build has one |
 | `tools/bridge/` | the MCP server: a LÖVE program with no window, `love tools/bridge --root .` |
-| `agent/` (in a game: `.pi/`, `.mcp.json`) | give Pi and Claude Code the game's tools |
+| `agent/` (in a program: `.pi/`, `.mcp.json`) | give Pi and Claude Code the program's tools |
 | `AGENTS.md`, `START_HERE.md` | what the agent reads first |
 | `agent/skills/` (in a game: `.agents/skills/`) | the detailed workflow, loaded on demand |
 
@@ -38,11 +38,11 @@ love .            # the game, in its window
 pi                # the agent, in a terminal in the same directory
 ```
 
-The scaffold is a self-contained game: `modules/core`, the bridge, a reloadable screen, a
+The scaffold is a self-contained program: `modules/core`, the bridge, a reloadable screen, a
 pure rules module, content as data files, `assets/` folders, worker-thread suites
 (`love . --test`), the docs, `.pi/mcp.json` and `.mcp.json`.
 
-## The dev layer is in every game until it is packaged
+## The dev layer is in every program until it is packaged
 
 Call `host.dev` once, after the LÖVE callbacks are defined (it wraps them):
 
@@ -74,12 +74,12 @@ if dev then dev:context({ scene = "menu" }) end
 result before using it. It returns `nil`:
 
 - in a packaged build: `tools/package.sh` removes `modules/core/dev`, the specs and every
-  module's `tests/` folder, so a shipped game has no panel, no bridge and no `` ` `` key;
+  module's `tests/` folder, so a shipped program has no panel, no bridge and no `` ` `` key;
 - in an automated run (`--drive`, `--shot`, `--test`, `--spec`), which must not depend on a
   development session;
 - with `--no-dev` or `AI_LOVE_DEV=0`.
 
-Every option but `backend` is optional. A game that passes only `backend` still gets the
+Every option but `backend` is optional. A program that passes only `backend` still gets the
 panel, pause, pins with a frame, the log, screenshots and tests; STEP and RELOAD are
 disabled.
 
@@ -92,7 +92,7 @@ if dev and dev:wants_frame() then return true end
 
 ## The ` panel
 
-`` ` `` pauses the game and opens the panel. `` ` `` or Esc closes it and resumes.
+`` ` `` pauses the program and opens the panel. `` ` `` or Esc closes it and resumes.
 
 | Control | What it does |
 |---|---|
@@ -107,9 +107,9 @@ if dev and dev:wants_frame() then return true end
 ### Pin: "look at exactly this"
 
 A pin is how the person shows the agent what they see. Pause on the moment, optionally type
-a note ("the timer overlaps the health bar"), press PIN. The game then:
+a note ("the timer overlaps the health bar"), press PIN. The program then:
 
-1. captures the frame **without the panel**: the picture is the game the player sees;
+1. captures the frame **without the panel**: the picture is the program as the person sees it;
 2. records the state (`state()`), the frame, tick and scene, and the person's last steps
    (when an `audit` is attached);
 3. writes it to `.ai-love/run/pins/pin-NNN.json`;
@@ -127,9 +127,9 @@ errors, reloads, test results, pins, and **every tool call the agent makes** (ki
 `agent`: `tool_request` with the names of its arguments, never their values, and
 `tool_response` with its duration; a request answered in a later frame logs only
 `tool_request`). The person can see what the
-agent is doing to the game, and the agent reads the same records with `game_logs`.
+agent is doing to the program, and the agent reads the same records with `game_logs`.
 
-Write a fact from game code with `dev:log(kind, name, data)`. The "Commands and events"
+Write a fact from program code with `dev:log(kind, name, data)`. The "Commands and events"
 filter shows records of kind `command` or `event`.
 
 ## The agent's tools
@@ -140,7 +140,7 @@ filter shows records of kind `command` or `event`.
 | `game_screenshot` | the current frame as an image; the panel is never in it |
 | `game_state` | data-only state snapshot |
 | `game_logs` | recent ledger records |
-| `game_events` | recent game events |
+| `game_events` | recent program events |
 | `game_context` | a token-budgeted packet: state, events, logs, last screenshot, latest pin |
 | `game_reload` | reload now: the given paths, or every watched module |
 | `game_resume` | leave the error state: continue, or `restart = true` to rebuild the scene first |
@@ -171,18 +171,18 @@ Claude Code):
 
 The server is Lua, run by LÖVE with no window (`tools/bridge`); nothing else needs
 installing. It takes `--root DIR`, not `--game`: LÖVE reads `--game` itself and would run
-that directory instead. `love tools/bridge --test` runs its tests against a fake game.
+that directory instead. `love tools/bridge --test` runs its tests against a fake program.
 
-Pi names the tools `mcp__ai_love_game__game_screenshot` and so on. Run Pi once in the game
+Pi names the tools `mcp__ai_love_game__game_screenshot` and so on. Run Pi once in the program
 root and accept the trust prompt so it loads `.pi/mcp.json`; Claude Code asks once to
 approve the project's `.mcp.json`.
 
-The tools need a running game: start `love .` first. A game that starts later ignores
+The tools need a running program: start `love .` first. A program that starts later ignores
 requests left over from before it started.
 
-### Seeing what the player sees
+### Seeing what the person sees
 
-A screenshot is the frame the player would see with the panel closed, whether or not the
+A screenshot is the frame the person would see with the panel closed, whether or not the
 panel is open: the panel is left out of the frame that is captured and returns on the
 next. While paused, successive screenshots are the same frame, so the agent can look,
 change something, reload and compare against a still picture.
@@ -191,7 +191,7 @@ change something, reload and compare against a still picture.
 
 `game_control { mode = "locked" }` blocks human input and shows a banner; `"warn"` allows
 input with a warning; `"off"` clears it. An agent locks the window while it drives the
-game and unlocks it when it is done. Nothing locks the window implicitly. The game passes
+program and unlocks it when it is done. Nothing locks the window implicitly. The program passes
 `control` and `ui` to `host.dev` to enable it; see [`AI_CONTROL.md`](AI_CONTROL.md).
 
 ### Typing for the person
@@ -217,14 +217,14 @@ Ctrl+Z takes back exactly the agent's edit. The answer is the field after that f
 record (kind `agent`, `text_edit`) and, with an audit, agent-tagged `type` steps and a note.
 A locked window still takes the agent's edit.
 
-A password field never returns its text, only its length, and refuses edits unless the game
+A password field never returns its text, only its length, and refuses edits unless the program
 passes `allow_secret_text = true` to `host.dev`; even then nothing it types is logged or
 audited. The tools need the program's `ui` passed to `host.dev`. The Lua side is
 `modules/core/dev/text.lua` (`Text.describe`, `Text.edit`, `Text.settle`).
 
 ### Reading and operating the interface
 
-`game_ui` and `game_act` are how the agent sees and uses the game's controls without guessing
+`game_ui` and `game_act` are how the agent sees and uses the program's controls without guessing
 from pixels. Read with `game_ui`, act with `game_act`, and take a `game_screenshot` (or
 `game_act { shot = true }`) only to judge how something looks. They need the program's `ui` (pass it
 to `host.dev`, or call `dev:attach_ui(ui)` once the program has made it, as the gallery does in
@@ -255,7 +255,7 @@ events a person makes: `press`/`click` `{ button = 1|2|3, double, mods }`, `set_
 `long_press { seconds }`, `pinch { from, to }`, `rotate { radians }`. `target` (or `id`) is an
 exact id, a selector (`"label=Save"`, `"role=checkbox"`, `{ "role": "tab", "label": "Lists" }`, a
 plain label) or `{ x, y }`; `type`, `key` and `scroll` may leave it out. The step is queued and
-played over the game's next frames (a press is down, up and a settle frame), tagged `source =
+played over the program's next frames (a press is down, up and a settle frame), tagged `source =
 "agent"`: a locked window still takes it, the audit records it as the agent's, and the person's
 watches ignore it. The answer comes after the frame that shows the result:
 
@@ -269,9 +269,9 @@ watches ignore it. The answer comes after the frame that shows the result:
 `tree = true` adds the target's subtree after the step, and `shot = true` a screenshot (the MCP
 answer carries the PNG first). A target that is not there is an error with close matches: `no
 control matches svae. Close matches: save (Save)`. A password field refuses `type` and
-`set_value` unless the game passes `allow_secret_text`. `host = true` sends the step through the
+`set_value` unless the program passes `allow_secret_text`. `host = true` sends the step through the
 host instead (`love.event.push`: the program's own LÖVE callbacks, untagged), as if the person did
-it: a lock blocks it and watches hit. It is for testing the game's input wiring and the agent's
+it: a lock blocks it and watches hit. It is for testing the program's input wiring and the agent's
 own watches, never for working around a lock. The Lua side is `modules/core/dev/uitree.lua` and
 `modules/core/dev/act.lua`.
 
@@ -286,13 +286,13 @@ in the interface's terms: `click` (target id, `role`, `label`, `click_count`, `b
 switch, slider, spinbutton or select took a `value`, with `from`; a row, tab, radio or tree item
 became `selected`), `gesture` (`tap`, `swipe`, `touch_drag`, `long_press`, `pinch`, `rotate`, with
 `dx`, `dy`, `seconds`, `fingers`), `layer_open` / `layer_close` (a menu, dialog or window) and
-`error` (the game stopped). Each step has a `seq` that only grows and a `source`: `human`, `agent`
+`error` (the program stopped). Each step has a `seq` that only grows and a `source`: `human`, `agent`
 (automation and the agent's tools), `program` (a value changed with no input), `system`. A slider
 dragged is one `change`, not one per frame.
 
 `game_steps { since?, limit?, agent? }` returns `{ steps, cursor, more?, missed?, reset?, now }`.
 Pass `cursor` back as `since` next time: every step after it comes exactly once (`more` means
-call again now). The cursor is `"run:seq"`: one from before the game restarted is not this run's,
+call again now). The cursor is `"run:seq"`: one from before the program restarted is not this run's,
 so the answer starts over from the oldest step kept and says `reset = true`. Without `since` it
 is the latest steps. The agent's own steps are left out
 unless `agent = true`.
@@ -305,10 +305,10 @@ descriptor, `game_ui` and `game_act` answer carries the same block, and `game_st
 "clock": {"wall": "2026-11-26T09:49:34.492-06:00", "uptime": 23.544, "frame": 1404, "game": {"paused": false}}
 ```
 
-`wall` is local time with milliseconds and the UTC offset, `uptime` seconds since the game
+`wall` is local time with milliseconds and the UTC offset, `uptime` seconds since the program
 started (monotonic), `frame` the dev layer's frame count (the one pins and screenshots use), and
 `game` the program's own clock: `host.dev { game_clock = function() return { tick =, time =, paused
-= } end }`, or else the `tick` given to `dev:context` and whether the game is paused.
+= } end }`, or else the `tick` given to `dev:context` and whether the program is paused.
 (`modules/core/dev/clocks.lua`.)
 
 **Watches.** `game_watch { match, once?, note?, cooldown?, agent? }` listens for a step:
@@ -332,18 +332,18 @@ cannot wake itself. A hit is delivered two ways:
   Monitor  command: tail -n0 -F .ai-love/run/watch.jsonl
   ```
 
-  (from the game root; `-n0` skips old hits, `-F` survives the file being replaced).
+  (from the program root; `-n0` skips old hits, `-F` survives the file being replaced).
 - `game_wait { watch?, timeout? }` (default 60 s, at most 300) returns `{ hits, clock }` as soon
   as there is a hit it has not handed out yet, at once if one is waiting, or `{ hits = [],
   timed_out = true }`. Hits that arrive between two waits are kept for the next one. A wait the
-  client cancels (or the bridge gives up on) is dropped in the game too, and a hit the game sent
-  to a wait nobody was still on is sent again: the bridge tells the game the newest hit the agent
+  client cancels (or the bridge gives up on) is dropped in the program too, and a hit the program sent
+  to a wait nobody was still on is sent again: the bridge tells the program the newest hit the agent
   really got. A program that draws on demand keeps its heartbeat fresh from `dev:wants_frame()`
-  while it waits, so a long wait is not taken for a dead game.
+  while it waits, so a long wait is not taken for a dead program.
 
 `game_unwatch { id }` removes one; `game_watches` lists them with their hit counts.
 
-**In the game.** The same matcher is the audit's, so a game can feed a person's action straight
+**In the program.** The same matcher is the audit's, so a program can feed a person's action straight
 into something that reacts, such as an in-game model (`modules/llm`, `docs/LLM.md`); core does not
 depend on it:
 
@@ -364,8 +364,8 @@ end, { cooldown = 2 })
 
 ## Reload without a restart
 
-The game watches the files in `reload.watch`. When one is saved, by the agent or anyone,
-the game reloads it at the next frame and logs the result. Nothing has to tell the game
+The program watches the files in `reload.watch`. When one is saved, by the agent or anyone,
+the program reloads it at the next frame and logs the result. Nothing has to tell the program
 what changed. `game_reload` and the RELOAD button force it.
 
 ## Reload contract
@@ -399,7 +399,7 @@ tuning.
 After a reload, call `jobs:reload()` so worker threads read the new code, `scenes:reload()`
 to rebuild the scene stack, and `assets:release()` if media changed.
 
-## When the game breaks
+## When the program breaks
 
 In a development run (`host.dev` returned a dev object) the program's `update`, `draw`, input
 callbacks, `step`, `pause` and `restart` all run through one guard (`modules/core/guard.lua`,
@@ -409,7 +409,7 @@ installed by `Dev:install`). A runtime error there does not end the process.
 message, the traceback, `where` (update, draw, keypressed, ...), `file`, `line`, `frame`, the
 reload `generation`, and `artifact`: `artifacts/error-NNN.json` holds the failure and the
 `state` at that moment. An error during `draw` also captures the partial frame (`screenshot`).
-The game also writes it to the wire as an event, which the MCP server does not pass on: the
+The program also writes it to the wire as an event, which the MCP server does not pass on: the
 agent learns of it from the tools (`game_logs`, `game_context`). Then one of two things happens:
 
 - **Rolled back.** If the error came within `rollback_seconds` (10) *and* within
@@ -417,7 +417,7 @@ agent learns of it from the tools (`game_logs`, `game_context`). Then one of two
   must hold: a program that draws on demand can take hours over 120 frames, and rolling back then
   would throw away what the person did since): the modules it replaced are
   put back, rebuilt, and the state snapshot from just before it is restored
-  (`Reload:revert`). The game keeps running on the old code; the ledger says `reload
+  (`Reload:revert`). The program keeps running on the old code; the ledger says `reload
   rolled_back` with the generation and the error. The file on disk is unchanged: fix it and
   save again.
 - **Error state.** Otherwise the program is no longer called: no update, no draw, no input.
@@ -461,11 +461,11 @@ own; nothing else may block the frame (`docs/THREADING.md`). A `thread = false` 
 before each case, so only a single stuck case fails. On the MCP side, a request
 that has waited 5 s while `status.json` is older than 5 s fails with "game not responding
 (last heartbeat Ns ago)" instead of waiting for its timeout. The bridge does not start the
-game, so it cannot restart it: start `love .` again.
+program, so it cannot restart it: start `love .` again.
 
 **Threads.** A job's error is already data (`job.ok == false`). A worker thread that dies
 fails its job and the pool starts another; LÖVE's default `love.threaderror` would then
-raise on the main thread and end the game. `host.start` replaces that default in every run,
+raise on the main thread and end the program. `host.start` replaces that default in every run,
 release builds included, with one that logs `thread_error`; the dev layer adds the ledger
 record and the bridge event. A program's own `love.threaderror` is kept and still called.
 
@@ -481,9 +481,9 @@ slower.
 
 ## Testing
 
-`game_test` and the TEST button run every `*_suite.lua` the game has (or the list passed
-as `tests = ...`) on worker threads while the game keeps drawing; `game_test { suite = "modules.game.tests.rules_suite" }`
-runs one. With no game running, `love . --test` runs every suite with no window. How to
+`game_test` and the TEST button run every `*_suite.lua` the program has (or the list passed
+as `tests = ...`) on worker threads while the program keeps drawing; `game_test { suite = "modules.game.tests.rules_suite" }`
+runs one. With no program running, `love . --test` runs every suite with no window. How to
 write suites and which level of test to use are in [`TESTING.md`](TESTING.md).
 
 ## Logging
@@ -507,7 +507,7 @@ the last screenshot and the latest pin. If the program passes an `audit`, the pa
 pin also carry the recent semantic user steps. High-frequency records should be sampled or aggregated; errors
 should carry a traceback and artifact path.
 
-Write a fact from game code with `dev:log(kind, name, data)`. Include `frame`, `tick`,
+Write a fact from program code with `dev:log(kind, name, data)`. Include `frame`, `tick`,
 `scene` and a duration where they apply; never a secret; never one record per projectile.
 
 ## Prompting and guidance
@@ -523,7 +523,7 @@ The `ai-love-game-dev` skill loads the detailed workflow on demand. Prompt templ
 
 ## Development mode checklist
 
-- [ ] The game runs with `love .`.
+- [ ] The program runs with `love .`.
 - [ ] `host.dev` is called once, after the LÖVE callbacks are defined.
 - [ ] `` ` `` pauses and opens the panel; PIN writes a pin and `game_pin` returns it.
 - [ ] Saving a watched file reloads it; the log says so.

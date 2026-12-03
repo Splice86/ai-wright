@@ -12,9 +12,9 @@ the main worktree playable and available for interaction.
 - Owns the integration branch (`main` unless the project says otherwise).
 - Defines the feature set and splits it into small tasks.
 - Keeps the integration worktree clean and runnable.
-- Runs the game, captures screenshots, reads state/logs, and directs work.
+- Runs the program, captures screenshots, reads state/logs, and directs work.
 - Does not spend a long turn deep in a worker's files; that is what workers are for.
-- Reviews the diff, runs tests and the game, merges, verifies, and cleans up.
+- Reviews the diff, runs tests and the program, merges, verifies, and cleans up.
 
 ### Worker
 
@@ -35,7 +35,7 @@ This creates:
 
 - branch `task/selection-box`
 - worktree `../<repo>-worktrees/selection-box`
-- a clean copy of the project where the worker can run the game and its own `.ai-love/run`
+- a clean copy of the project where the worker can run the program and its own `.ai-love/run`
 
 The controller stays in the original worktree. The two agents do not share files, running
 processes, `.ai-love` state or build outputs.
@@ -74,13 +74,13 @@ Report: branch, commit, test output, screenshot path.
 3. Write or extend the test first.
 4. Implement the smallest change in scope.
 5. Run the task test in the worktree.
-6. Run the relevant game check (in-engine test, plan, or screenshot + state).
+6. Run the relevant program check (in-engine test, plan, or screenshot + state).
 7. Commit with a message naming the task.
 8. Report evidence. Do not merge.
 
 ## Controller loop
 
-1. Keep `main` clean and the game runnable.
+1. Keep `main` clean and the program runnable.
 2. Inspect the branch:
    ```sh
    tools/task.sh status selection-box
@@ -90,7 +90,7 @@ Report: branch, commit, test output, screenshot path.
    ```sh
    git diff main...task/selection-box
    ```
-4. Run the game in the integration worktree and verify behavior, state and screenshot.
+4. Run the program in the integration worktree and verify behavior, state and screenshot.
 5. Merge only when the gate passes:
    ```sh
    tools/task.sh finish selection-box --no-ff
@@ -109,7 +109,7 @@ A task is not mergeable unless:
 - [ ] the worker worktree is clean and committed;
 - [ ] the task test passes in the worker worktree;
 - [ ] the diff stays inside the task scope, and adds nothing that was not asked for;
-- [ ] the controller can run the game on `main`;
+- [ ] the controller can run the program on `main`;
 - [ ] the core loop still works (world loads, movement/orders, win/lose);
 - [ ] no generated artifacts, `.ai-love`, secrets or env files are committed;
 - [ ] the reload/restart result is understood;
@@ -130,14 +130,14 @@ A task is not mergeable unless:
 
 The controller must remain free to interact:
 
-- run the game on the integration worktree;
+- run the program on the integration worktree;
 - capture screenshots and `game_state`/`game_context`;
 - ask and answer questions, adjust task order, or abort a task;
 - start a new independent task in another worktree;
-- delay merging until the current game is playable.
+- delay merging until the current program is playable.
 
 Do not run two workers in the same worktree. Do not let a worker take over the controller's
-game process or `.ai-love/run` directory.
+program process or `.ai-love/run` directory.
 
 ## Feature-set sequencing
 

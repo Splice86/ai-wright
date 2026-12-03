@@ -1,12 +1,12 @@
 # Documentation index
 
-For the LLM agent that builds the game. Start with `START_HERE.md` in the repository root;
+For the LLM agent that builds the program. Start with `START_HERE.md` in the repository root;
 `AGENTS.md` beside it is the rule set. This page lists every guide by the task it serves.
 Read what the task in front of you needs, not all of it.
 
 Each topic has one home. Other documents link to it instead of repeating it.
 
-## Building a game
+## Building a program
 
 | I need to | Read |
 |---|---|
@@ -20,8 +20,8 @@ Each topic has one home. Other documents link to it instead of repeating it.
 | know what a module must promise (errors, determinism, lifecycle) | [`API_CONTRACT.md`](API_CONTRACT.md) |
 | handle movement keys, gamepads and rebinding | [`GAME_INPUT.md`](GAME_INPUT.md) |
 | build a 3D game: levels, movement, collision, lights and shadows | [`3D.md`](3D.md) |
-| put a language model in the game: a game master, a character to talk to, an agent with tools | [`LLM.md`](LLM.md) |
-| connect the game to devices: sensors, lights, switches over MQTT | [`IOT.md`](IOT.md) |
+| put a language model in the program: a game master, a character to talk to, an agent with tools | [`LLM.md`](LLM.md) |
+| connect the program to devices: sensors, lights, switches over MQTT | [`IOT.md`](IOT.md) |
 | draw values over time for a dashboard or tool: line, area, bar, sparkline, gauge | [`CHARTS.md`](CHARTS.md) |
 | keep sensor or metric history on disk across restarts: segments, rollups, retention | [`RECORDER.md`](RECORDER.md) |
 | keep records a program queries (inventory, logs, contacts) in a local SQLite database: SQL with bound parameters, transactions, migrations, all off the main thread | [`DB.md`](DB.md) |
@@ -57,7 +57,7 @@ Each topic has one home. Other documents link to it instead of repeating it.
 
 | I need to | Read |
 |---|---|
-| use the in-game dev panel, the MCP tools, live reload and logs | [`DEV_PLATFORM.md`](DEV_PLATFORM.md) |
+| use the dev panel, the MCP tools, live reload and logs | [`DEV_PLATFORM.md`](DEV_PLATFORM.md) |
 | lock the window while I act, or share it with the human | [`AI_CONTROL.md`](AI_CONTROL.md) |
 | split work across branches and worker agents | [`BRANCH_WORKFLOW.md`](BRANCH_WORKFLOW.md) |
 | choose a model size for a task | [`MODEL_ROUTING.md`](MODEL_ROUTING.md) |
@@ -79,4 +79,4 @@ Each topic has one home. Other documents link to it instead of repeating it.
 | The step-by-step workflow | `agent/skills/ai-love-game-dev/SKILL.md` (in a program: `.agents/skills/`) |
 | Machine-readable module index | `modules/core/manifest.lua` |
 | Prompt templates | `agent/prompts/` (in a program: `.pi/prompts/`) |
-| A game's own feature contract | `GAME_SPEC.md` in the game's root |
+| A program's own feature contract | `GAME_SPEC.md` in the program's root |

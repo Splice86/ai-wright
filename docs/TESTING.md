@@ -59,9 +59,9 @@ FAIL  modules.game.tests.ui_suite     3 passed, 1 failed  (15.6 ms)
 | `70` | the runner itself crashed (see `docs/AUTOMATION.md`) |
 
 `--test` switches off LÖVE's window, graphics and audio modules, so it runs over ssh, in CI
-and beside a game that is already open. It discovers `*_suite.lua` under
-`modules/<name>/tests/` (subdirectories included) and under a top-level `tests/`. A game
-made by `tools/new-project.sh` is already wired. Any other game needs two lines, because the
+and beside a program that is already open. It discovers `*_suite.lua` under
+`modules/<name>/tests/` (subdirectories included) and under a top-level `tests/`. A program
+made by `tools/new-project.sh` is already wired. Any other program needs two lines, because the
 flag has to be read before LÖVE creates the window:
 
 ```lua
@@ -76,10 +76,10 @@ local TestRun = require("modules.core.dev.testrun")
 if TestRun.requested() then return TestRun.main() end
 ```
 
-### Inside the running game: `game_test`
+### Inside the running program: `game_test`
 
-When the game is open and the human is playing, do not start a second process for a quick
-check. `game_test` runs every `*_suite.lua` the game has on worker threads while the game
+When the program is open and the human is playing, do not start a second process for a quick
+check. `game_test` runs every `*_suite.lua` the program has on worker threads while the program
 keeps drawing; `game_test { suite = "modules.game.tests.rules_suite" }`
 runs one. The TEST button in the `` ` `` panel does the same. Each run is a fresh thread
 with a fresh Lua state, so it reads the suite and the modules under test from disk: there
@@ -88,8 +88,8 @@ is nothing to reload first.
 ### The toolkit's own specs: `love . --spec`
 
 In the toolkit's own repository, `love . --spec` runs `modules/core/spec/*_spec.lua` with
-no window, and `love . --spec field_spec` runs one. They cover the toolkit, not a game; a
-scaffolded game does not carry them. `love . --test` works there too, and runs the suites of
+no window, and `love . --spec field_spec` runs one. They cover the toolkit, not a program; a
+scaffolded program does not carry them. `love . --test` works there too, and runs the suites of
 sibling modules (`modules/<name>/tests/`).
 
 ## Writing a suite
@@ -121,8 +121,8 @@ The contract for anything named `*_suite.lua`:
 
 - **It runs on a worker thread.** A thread has `love.thread`, `love.data`,
   `love.filesystem` and `love.timer`. It has no `love.graphics`, `love.window`,
-  `love.audio`, `love.keyboard` or `love.mouse`, and it cannot see the running game's
-  tables. Build the state the test needs; do not reach for the game's.
+  `love.audio`, `love.keyboard` or `love.mouse`, and it cannot see the running program's
+  tables. Build the state the test needs; do not reach for the program's.
 - **It is deterministic.** Seed the RNG (`modules.core.rng`), step a clock you own
   (`modules.core.time`), and never assert on wall time. Do not sleep: advance the clock.
 - **It is independent.** Suites run in parallel, each in its own Lua state, in no promised
@@ -135,10 +135,10 @@ The contract for anything named `*_suite.lua`:
 
 A check that genuinely needs the window (a shader compiles, a real font measures a string)
 is not a `*_suite.lua`. Name it something else (`hud_window.lua`), so discovery leaves it
-alone, and run it in the running game with
+alone, and run it in the running program with
 `game_test { suite = "modules.game.tests.hud_window", thread = false }`. Keep these few and
 short: they run on the main thread and stall the frame. They run under the same hang check as the
-game's own code: a case stuck past `hang_seconds` fails, and the suite goes on.
+program's own code: a case stuck past `hang_seconds` fails, and the suite goes on.
 
 ### Level 1: rules
 
@@ -155,7 +155,7 @@ end)
 
 ### Level 1: simulation replay
 
-The strongest cheap test a game has: the same seed, the same commands and the same number
+The strongest cheap test a program has: the same seed, the same commands and the same number
 of fixed steps must produce the same state. It covers system order, timers and randomness
 at once, and it needs no window because none of those do.
 
@@ -423,7 +423,7 @@ this; the `tools/new-project.sh` scaffold does.
 - A real window's frame rate belongs to the desktop. When the window is hidden, covered or
   the screen is locked, the compositor may deliver only about one frame a second, and a plan
   takes many times longer than it does visible. Give a plan a `--timeout` that allows for
-  it, and do not read a slow plan as a slow game.
+  it, and do not read a slow plan as a slow program.
 
 ### Level 4: screenshots are for design
 
@@ -433,8 +433,8 @@ says something looks wrong.
 
 | situation | capture |
 |---|---|
-| the game is running | `game_screenshot` (the dev console is hidden for the frame) |
-| no game running | `love . --shot /abs/out.png`: one frame, written, exit |
+| the program is running | `game_screenshot` (the dev console is hidden for the frame) |
+| no program running | `love . --shot /abs/out.png`: one frame, written, exit |
 | a state several steps in | a plan with one `shot` step at that point |
 | the toolkit's stress pages (this repository) | `tools/visual.sh /tmp/ai_love-visual` |
 
@@ -484,7 +484,7 @@ wall time or loading assets. Fix the suite; do not move the check up the ladder.
 | `Testing` | `modules/core/dev/testing.lua` | starts one worker thread per suite and collects reports |
 | worker | `modules/core/dev/test_worker.lua` | loads a suite in a fresh Lua state and runs it |
 | `TestRun` | `modules/core/dev/testrun.lua` | `love . --test`: discovery, the worker limit, output, exit code |
-| `Dev` | `modules/core/dev/init.lua` | `game_test` and the TEST button, in the running game |
+| `Dev` | `modules/core/dev/init.lua` | `game_test` and the TEST button, in the running program |
 | spec runner | `modules/core/spec/run.lua` | `love . --spec`, the toolkit's own suites |
 
 A report is plain data: `{ name, module, ok, passed, failed, skipped, ms, thread, cases =

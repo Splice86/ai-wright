@@ -1,7 +1,7 @@
 # Start here
 
-This is **ai_love**: a toolkit for LLM agents that build LÖVE games for the people they
-are talking to. You are the agent. A human will play what you build and tell you what they
+This is **ai_love**: a toolkit for LLM agents that build LÖVE programs for the people they
+are talking to. You are the agent. A human will use what you build and tell you what they
 want. Read this file first, once per session. It tells you what exists, where it is, and
 what to read before each kind of work.
 
@@ -16,9 +16,9 @@ edit, every change to it needs a spec, and `love . --spec` is the test run.
 
 ## Who does what
 
-- **You** write, test and operate the game. You run the commands, read the errors, take the
+- **You** write, test and operate the program. You run the commands, read the errors, take the
   screenshots and judge them.
-- **The human** plays, and directs: the idea, the scope, how it should feel. They are not a
+- **The human** uses it, and directs: the idea, the scope, how it should feel. They are not a
   developer. Never ask them to open an editor, run a command, read a traceback or check
   something you can check yourself.
 
@@ -42,16 +42,16 @@ edit, every change to it needs a spec, and `love . --spec` is the test run.
 |---|---|
 | `AGENTS.md` | the rules. Short, and in force at all times |
 | `docs/` | the guides. `docs/README.md` indexes them by task |
-| `modules/core/` | the toolkit: vendored, general-purpose, **never edited for a game** |
+| `modules/core/` | the toolkit: vendored, general-purpose, **never edited for a program** |
 | `modules/core/manifest.lua` | every module as data: what it is for, its entry points, its tests. `Manifest.describe()` |
 | `modules/game/` | the game: `rules`, `systems`, `content/<kind>/` (data), `ui`, `tests`. Any other program has `modules/program/` here |
 | `assets/` | images, sounds, music, fonts, in a folder per kind |
-| `GAME_SPEC.md` | the game's agreed feature set. If it does not exist yet, writing it is the first task |
+| `GAME_SPEC.md` | the program's agreed feature set. If it does not exist yet, writing it is the first task |
 | `tools/` | `task.sh` (branches for workers), `package*.sh`, the bridge |
 | `.agents/skills/ai-love-game-dev/SKILL.md` (in the toolkit repository: `agent/skills/`) | the step-by-step workflow |
 
 The toolkit gives you three things: a **widget toolkit** in which every control has an id
-and can be driven and asserted without pixels; **game modules** to pull in instead of
+and can be driven and asserted without pixels; **program modules** to pull in instead of
 writing your own (state, commands and events; content, text and settings as data; grids,
 path finding, collision, steering and behaviour trees; scenes, camera, draw list and
 animation; saves, replay and multiplayer; assets, audio, physics and worker threads:
@@ -61,7 +61,7 @@ animation; saves, replay and multiplayer; assets, audio, physics and worker thre
 ## Commands you will use
 
 ```sh
-love .                 # run the game; the human plays it and pins moments for you (game_pin)
+love .                 # run the program; the human uses it and pins moments for you (game_pin)
 love . --test          # every suite on worker threads, no window; exit code is the verdict
 love . --test modules.game.tests.rules_suite     # one suite
 love . --shot /abs/out.png                       # one frame to a file, then exit
@@ -71,7 +71,7 @@ love . --drive /abs/plan.json                    # drive the real window with a 
 `--drive` needs the program to call `host.driver`, as `programs/notepad`, the
 `tools/new-program.sh` starters and the `tools/new-project.sh` scaffold do.
 
-With the game running you also have the MCP tools: `game_pin`, `game_resume`, `game_state`, `game_context`,
+With the program running you also have the MCP tools: `game_pin`, `game_resume`, `game_state`, `game_context`,
 `game_logs`, `game_events`, `game_test`, `game_reload`, `game_screenshot`, `game_time`,
 `game_control`, `game_text`, `game_text_edit`, `game_ui`, `game_act` (read and operate the
 interface as data instead of guessing pixels), `game_steps`, `game_watch`, `game_unwatch`,
@@ -81,7 +81,7 @@ interface as data instead of guessing pixels), `game_steps`, `game_watch`, `game
 
 | Before you | Read |
 |---|---|
-| write any code in a new game | `docs/FOUNDATION_FIRST.md`, then fill in `docs/FEATURE_SET_TEMPLATE.md` as `GAME_SPEC.md` with the human |
+| write any code in a new program | `docs/FOUNDATION_FIRST.md`, then fill in `docs/FEATURE_SET_TEMPLATE.md` as `GAME_SPEC.md` with the human |
 | create or move a file | `docs/GAME_STRUCTURE.md`: where each kind of thing lives |
 | write a rule, a system or a command | `docs/ARCHITECTURE.md` |
 | need a mechanism (a queue, a timer, a grid, a path, a save...) | `docs/MODULES.md`: there is probably a module, or a LÖVE built-in |
@@ -92,8 +92,8 @@ interface as data instead of guessing pixels), `game_steps`, `game_watch`, `game
 | call a `love.*` function | `docs/LOVE_API_INDEX.md`: `rg` the name for its current signature; do not guess one |
 | reach for FFI, C or a native library | `docs/NATIVE.md` |
 | do anything slow: network, saving, loading, generation, a long search | `docs/THREADING.md`: it belongs on a worker |
-| put a language model in the game (a game master, a talking character, an agent) | `docs/LLM.md`: the optional `modules/llm` (it needs `modules/web` and `modules/secrets`) |
-| connect the game to devices (sensors, lights, switches over MQTT) | `docs/IOT.md`: the optional `modules/iot` |
+| put a language model in the program (a game master, a talking character, an agent) | `docs/LLM.md`: the optional `modules/llm` (it needs `modules/web` and `modules/secrets`) |
+| connect the program to devices (sensors, lights, switches over MQTT) | `docs/IOT.md`: the optional `modules/iot` |
 | draw values over time (a sensor's history, a gauge, bars) on a dashboard or tool | `docs/CHARTS.md`: the optional `modules/charts` |
 | keep a sensor's or metric's history on disk so it survives a restart | `docs/RECORDER.md`: the optional `modules/recorder` |
 | call a web service (an HTTP API, a WebSocket feed) | `docs/WEB.md`: the optional `modules/web` |
@@ -114,7 +114,7 @@ front of you needs.
 ## How a session goes
 
 1. **Orient.** Read `GAME_SPEC.md` if it exists. Read the state: `game_state` and
-   `game_context` if the game is running, `git status` and `git log` either way.
+   `game_context` if the program is running, `git status` and `git log` either way.
 2. **Agree on the task.** Restate what the human asked for in one or two sentences. If it
    is unclear, or bigger than it sounds, ask before building. If the foundation it needs is
    missing (no world, no core loop), say that first.
@@ -124,7 +124,7 @@ front of you needs.
 5. **Write the test, then the change.** Run the one suite that covers it.
 6. **Verify at the cheapest level that can fail.** All suites before you report. One
    screenshot, looked at, if the change is visible.
-7. **Report.** What changed in the game and what to try, in the human's terms; then the
+7. **Report.** What changed in the program and what to try, in the human's terms; then the
    evidence: files, test result, screenshot path. List anything you noticed but did not
    touch, as a question.
 

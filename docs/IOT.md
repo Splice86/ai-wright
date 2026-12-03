@@ -1,14 +1,14 @@
-# IoT: devices in the game
+# IoT: devices in the program
 
-`modules/iot` connects a game to the devices around it: a temperature sensor shows up in the
+`modules/iot` connects a program to the devices around it: a temperature sensor shows up in the
 world, a button on the wall fires an event, a lever in the game turns on a real lamp. It is
-optional and separate from `modules/core`. A game that wants it copies `modules/iot` from the
-toolkit repository into its own `modules/`; a game that does not carries nothing.
+optional and separate from `modules/core`. A program that wants it copies `modules/iot` from the
+toolkit repository into its own `modules/`; a program that does not carries nothing.
 
 It also finds devices on the LAN (ONVIF cameras, UPnP, mDNS services): "Finding devices" below.
 
 It speaks **MQTT 3.1.1** to a broker on the LAN (Mosquitto, the Home Assistant add-on, or any
-other). It knows nothing about any game or any device: topics and payloads are the game's
+other). It knows nothing about any program or any device: topics and payloads are the program's
 business.
 
 ## The shape of it
@@ -20,10 +20,10 @@ game ── commands ── Client ──Channels──  Link (worker thread) �
 ```
 
 - **The frame never waits on the network.** The connection lives on a worker thread
-  (`docs/THREADING.md`). The game calls `client:receive()` once per frame and gets what has
+  (`docs/THREADING.md`). The program calls `client:receive()` once per frame and gets what has
   arrived; `publish` and `subscribe` return at once.
-- **A device's message enters the game as a command**, at a defined point, so a replay does not
-  depend on when the network delivered it. The game does this, in its update.
+- **A device's message enters the program as a command**, at a defined point, so a replay does not
+  depend on when the network delivered it. The program does this, in its update.
 - **Everything is testable with no network and no broker.** `Broker` is an in-memory broker
   that speaks the same bytes; the protocol itself (`Session`) is pure.
 
@@ -73,7 +73,7 @@ jobs:shutdown()
 | `delivered` | `topic`, `id` | the broker acknowledged a QoS 1 publish |
 | `offline` | `reason`, `retry_in` | the connection dropped or could not be made; it retries |
 | `refused` | `code`, `reason` | bad login, or not authorised: it stops, it does not retry |
-| `overflow` | `dropped` | messages were dropped because the game did not call `receive` |
+| `overflow` | `dropped` | messages were dropped because the program did not call `receive` |
 | `closed` | `reason` | the client is finished |
 
 `client:status()` is `"connecting"`, `"online"`, `"offline"`, `"refused"` or `"closed"`.
@@ -89,7 +89,7 @@ jobs:shutdown()
 - **Keep-alive**: an idle connection is pinged every `keepalive` seconds (30); a broker
   that stops answering is noticed within two keepalives.
 - **Reconnect** with backoff from `reconnect_min` (1 s) doubling to `reconnect_max` (30 s).
-- **Will**: a message the broker publishes if the game vanishes without closing
+- **Will**: a message the broker publishes if the program vanishes without closing
   (a crash, a pulled cable). `close()` does not send it.
 - Payloads are bytes. For structured data use `modules.core.json` on both ends.
 - **Size**: a packet from the broker larger than `max_packet` (1 MiB) ends the connection
@@ -113,7 +113,7 @@ broker.published                                           -- what the game sent
 broker:drop_all()                                          -- the network goes down
 ```
 
-The same in-process client is how a suite tests a game's device rules: no thread, no socket,
+The same in-process client is how a suite tests a program's device rules: no thread, no socket,
 no timing. `modules/iot/tests/` has examples of every path.
 
 ## Finding devices
@@ -220,7 +220,7 @@ fake responders on localhost. `modules/iot/tests/discovery_*_suite.lua` do all t
   Keep it in the player's settings or the environment, never in a content file or the repo.
 - Plain MQTT is unencrypted. It is for a broker on your own network. Do not point it at a
   broker on the internet.
-- Anyone who can publish to a topic the game subscribes to can drive what it does: validate
+- Anyone who can publish to a topic the program subscribes to can drive what it does: validate
   payloads in the command, as you would player input.
 
 ## The pieces
@@ -232,7 +232,7 @@ fake responders on localhost. `modules/iot/tests/discovery_*_suite.lua` do all t
 | `mqtt.session` | pure | the client protocol: bytes and time in, bytes and events out |
 | `mqtt.broker` | pure | an in-memory broker for tests |
 | `mqtt.link` | adapter | the TCP connection, keep-alive and reconnect; the worker's job |
-| `mqtt.client` | adapter | the game's handle: publish, subscribe, receive, status |
+| `mqtt.client` | adapter | the program's handle: publish, subscribe, receive, status |
 | `discovery` | adapter | the main-thread scan handle: merge, describe, `devices`, `done` |
 | `discovery.scan` | adapter | the worker job: send the multicasts, listen, emit observations |
 | `discovery.dns`, `.mdns` | pure | DNS messages with compression; a DNS-SD browser |

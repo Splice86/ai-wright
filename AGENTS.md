@@ -1,14 +1,14 @@
-# AI game development rules
+# AI program development rules
 
-**Who does what.** An LLM agent writes, tests and operates the game. A human plays it and
-talks to the agent, in its terminal or chat harness (there is no chat inside the game), to say
-what they want and how it feels. The human is the player and the director, not a developer. Never hand them a
+**Who does what.** An LLM agent writes, tests and operates the program. A human uses it and
+talks to the agent, in its terminal or chat harness (there is no chat inside the program), to say
+what they want and how it feels. The human is the user and the director, not a developer. Never hand them a
 development chore: opening an editor, clicking through a dialog, running a command, reading
 a traceback, or judging a screenshot for you. So the library, docs and tools must be
-callable, inspectable, testable and recoverable by an agent, and everything the game shows
+callable, inspectable, testable and recoverable by an agent, and everything the program shows
 must be built for a person.
 
-This is ai_love: an AI-first game development toolkit for LÖVE. This file is the same in
+This is ai_love: an AI-first toolkit for building LÖVE programs. This file is the same in
 the toolkit's own repository and in every game or program made from it (`tools/new-project.sh`
 and `tools/new-program.sh --kind dashboard|kiosk|llm` copy it). Follow these rules unless the human explicitly overrides them.
 
@@ -23,7 +23,7 @@ animation, shaders, audio, menus or a content pipeline. Use placeholder shapes u
 core loop is playable and tested.
 
 **Isolate tasks with git.** The controller stays on the integration branch and remains
-free to run the game, inspect state and direct work. Each worker gets a branch and
+free to run the program, inspect state and direct work. Each worker gets a branch and
 worktree via `tools/task.sh start`. Workers commit and report evidence; they do not merge
 or touch the controller's worktree. The controller reviews, tests and merges. Read
 `docs/BRANCH_WORKFLOW.md`.
@@ -48,7 +48,7 @@ Build what was asked for, and only that.
   must trace back to the request. Remove what does not.
 
 This holds for the toolkit too: use a module from `modules/core` as it is, and do not grow
-it for one game.
+it for one program.
 
 ## The boundary that matters
 
@@ -95,10 +95,10 @@ and the reasons are in `docs/GAME_STRUCTURE.md`; the rules are:
 
 - One concern per module. A module should be explainable in one sentence.
 - Prefer small, explicit APIs over configuration frameworks.
-- No module-level mutable game state. State belongs to a session/world/store.
+- No module-level mutable program state. State belongs to a session/world/store.
 - No hidden coupling: pass dependencies (clock, RNG, renderer, input, storage) in.
 - Data out: return plain tables with primitive fields and stable IDs.
-- Make modules portable: the same module should run in a game, a test, and a worker
+- Make modules portable: the same module should run in a program, a test, and a worker
   thread. Only adapters may call LÖVE.
 - A module does not `require` a sibling to reach its state. Modules meet through data: a
   command, an event, a value passed in. Shared services arrive in one context table.
@@ -142,13 +142,13 @@ Use the dev platform, not guesswork:
    says they pinned something, or "look at this", call `game_pin` first: it is the exact
    frame, state and note from the moment they paused on.
 2. Make the smallest change that can be verified.
-3. Prove the logic without a window: `love . --test`, or `game_test` in the running game.
-4. If the change is in a watched, reloadable module, the game reloads it when the file is
+3. Prove the logic without a window: `love . --test`, or `game_test` in the running program.
+4. If the change is in a watched, reloadable module, the program reloads it when the file is
    saved. Read the result in `game_logs` (kind `reload`), or call `game_reload` to force
    it and get the report. Restart only for the bootstrap, the host wiring or the bridge.
 5. If the change is visible, capture a new frame and compare it with the previous one.
 6. If the reload fails or the frame is wrong, roll back or fix the reported error. Do
-   not leave the game in a broken generation.
+   not leave the program in a broken generation.
 
 Never claim a visual change works from source alone: the screenshot is the evidence. Never
 use a screenshot to prove logic: the test is the evidence, and it is far cheaper.
@@ -171,7 +171,7 @@ commands and how to write each kind of suite are in `docs/TESTING.md`.
   created, before any other case.
 - Suites use `t.test`, `t.eq`, `t.near`, `t.ok`, `t.contains`, `t.skip`.
 - A suite named `*_suite.lua` must run on a worker thread: no graphics, audio or input devices.
-- Tests must not touch the player's save directory. Use a run-local or test identity.
+- Tests must not touch the user's save directory. Use a run-local or test identity.
 
 ## LÖVE API reference
 
@@ -205,10 +205,10 @@ The API is in `docs/UI_REFERENCE.md`.
 - A window driven by an agent should be marked with `modules.core.control`.
 - `locked` blocks human input and shows a banner; `warn` allows input with a warning.
 - Agent/accessibility/plan events carry `source = "agent"`; host events are human.
-- Lock the window with `game_control { mode = "locked" }` while you drive the game, and
+- Lock the window with `game_control { mode = "locked" }` while you drive the program, and
   set it back to `"off"` when you are done. Nothing locks it implicitly. Do not fake a
   lock by ignoring mouse events in one widget.
-- If the game has `GameInput`, pass it as `control.gameinput` so movement/action keys are
+- If the program has `GameInput`, pass it as `control.gameinput` so movement/action keys are
   disabled while locked.
 
 See `docs/AI_CONTROL.md`.
@@ -234,7 +234,7 @@ See `docs/AUDIT_AND_CONTROL.md`.
   commit or roll back.
 - Do not hot-reload shaders, audio, or GPU resources in place without a rebuild/dispose
   path. Treat them as an asset scope.
-- If a change touches the bootstrap, core loop, or the bridge itself, restart the game.
+- If a change touches the bootstrap, core loop, or the bridge itself, restart the program.
 
 The reload contract is in `docs/DEV_PLATFORM.md`.
 
@@ -262,7 +262,7 @@ The reload contract is in `docs/DEV_PLATFORM.md`.
 - Do not ask them what you can check yourself. Run the test, read the state, take the frame.
 - When you need their judgment (is it fun, is it readable, does it feel right), say exactly
   what to try and what to look at.
-- Report in their terms first (what changed in the game, what to try), then the evidence:
+- Report in their terms first (what changed in the program, what to try), then the evidence:
   files changed, test result, reload result, screenshot path.
-- They may be playing while you work. Keep the previous generation running when a change
+- They may be using it while you work. Keep the previous generation running when a change
   fails, and never leave the window locked after your turn.

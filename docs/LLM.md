@@ -1,9 +1,9 @@
 # LLM toolkit
 
-`modules/llm` lets a game talk to a language model and lets that model act in the game: a
+`modules/llm` lets a program talk to a language model and lets that model act in the program: a
 game master, a character to talk to, a director that watches the battle. It is optional and
-separate from `modules/core`. A game that wants it copies `modules/llm`, **`modules/web` and
-`modules/secrets`** from the toolkit repository into its own `modules/`; a game that does not
+separate from `modules/core`. A program that wants it copies `modules/llm`, **`modules/web` and
+`modules/secrets`** from the toolkit repository into its own `modules/`; a program that does not
 carries nothing.
 
 `modules/llm` is built on `modules/web` (`WEB.md`): its requests go through
@@ -12,7 +12,7 @@ fails at once with "modules.llm needs modules.web: copy modules/web ... beside m
 Its keys are kept with `modules/secrets` (`SECRETS.md`), with the same kind of message when
 that is missing.
 
-It knows nothing about any game. It has no prompts, no personas and no genre.
+It knows nothing about any program. It has no prompts, no personas and no genre.
 
 ## The shape of it
 
@@ -24,11 +24,11 @@ your game ──commands──┐                      ┌── provider config
      └── asks ────────────────┘              └── transport (socket | curl | https | fake)
 ```
 
-- **A model never touches the game.** It asks for a *tool*; a tool is one of the game's own
+- **A model never touches the program.** It asks for a *tool*; a tool is one of the program's own
   commands, on an allow-list. So a model acts through the same validated, recorded path as
   the player, a test and a replay.
 - **A request never blocks the frame.** It runs on a worker thread (`THREADING.md`). The
-  game polls once per frame and draws text as it streams in.
+  program polls once per frame and draws text as it streams in.
 - **A key is never where it can leak.** Configs hold a reference; the key lives in the
   system keychain or the environment (see "Credentials").
 - **Everything is testable with no network.** A transcript replays a model's replies, so an
@@ -226,7 +226,7 @@ module. Requests run on a worker thread, so the main thread keeps polling; `curl
 of milliseconds before the first streamed text (the cost of starting the process) compared with
 the socket.
 
-## Tools: how a model acts on the game
+## Tools: how a model acts on the program
 
 ```lua
 local tools = LLM.Tools.from_commands(commands, {
@@ -278,10 +278,10 @@ stop when it answers in words or a limit is reached.
 - **It always stops.** `steps`, `tool_calls`, `seconds` and `output_tokens` are limits, and
   hitting one ends the turn with an error (`step_limit`, `tool_call_limit`, `time_limit`,
   `token_limit`) instead of looping.
-- **Hooks into the game, all by injection.** `tools` (commands in), `watch(bus, names,
+- **Hooks into the program, all by injection.** `tools` (commands in), `watch(bus, names,
   describe)` (events in, as observations sent with the next message), `state` (a snapshot
   written into the prompt each step), `approve` (a gate before any tool runs).
-- **A reply enters the game as a command.** Dispatch one in `on_done`, as above. Then a
+- **A reply enters the program as a command.** Dispatch one in `on_done`, as above. Then a
   replay shows the same line without calling the model, and the simulation stays
   deterministic (`THREADING.md`, rule 3).
 - **Memory is bounded.** `limits.window` messages are kept; older turns are dropped whole,
@@ -291,7 +291,7 @@ stop when it answers in words or a limit is reached.
 `agent:status()` is `"idle"`, `"waiting"`, `"done"` or `"error"`; `agent:cancel()`,
 `agent:reset()`, `agent:observe(fact)`, `agent:result()`, `agent:error()`, `agent:messages()`.
 
-### What it looks like in a game
+### What it looks like in a program
 
 | Use | System prompt | Tools | Hears |
 |---|---|---|---|
@@ -301,7 +301,7 @@ stop when it answers in words or a limit is reached.
 | A companion who comments | a persona | none | whatever is worth a remark |
 | A quest writer, between sessions | "propose a quest from this state" | `add_quest` | nothing: it is sent the state once |
 
-In every row the model proposes and the game's commands decide. Give an agent the smallest
+In every row the model proposes and the program's commands decide. Give an agent the smallest
 set of tools that does its job.
 
 ## Conversation: a character to talk to
@@ -320,7 +320,7 @@ innkeeper:update(dt)
 ```
 
 A persona is data, so it lives in `modules/game/content/personas/<id>.lua` with the rest of
-the game's content:
+the program's content:
 
 ```lua
 return {
@@ -368,7 +368,7 @@ no window and no network (one case runs only against a real server).
 | Piece | Kind | May not |
 |---|---|---|
 | `message`, `sse`, `dialects/*`, `tools`, `agent`, `conversation`, `transcript`, `providers` | pure | call `love.*`, open a file or a socket |
-| `client`, `credentials`, `transport` (a re-export of `modules.web.transport`), `media` | adapter | hold game state or policy |
+| `client`, `credentials`, `transport` (a re-export of `modules.web.transport`), `media` | adapter | hold program state or policy |
 | `ui/providers` | UI | own provider data or keys |
 
 `modules/llm/manifest.lua` lists every piece as data, in the shape of the core manifest.

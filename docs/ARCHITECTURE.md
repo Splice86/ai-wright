@@ -1,7 +1,7 @@
 # Architecture
 
-How the parts of a game are kept apart and how they talk. The agent builds and operates
-the game; the human plays it and directs. So the agent must be able to discover modules,
+How the parts of a program are kept apart and how they talk. The agent builds and operates
+the program; the human uses it and directs. So the agent must be able to discover modules,
 choose a structure, act, test, observe and recover without a person reading code, clicking
 through an editor, or interpreting a screenshot for it.
 
@@ -61,7 +61,7 @@ and architecture unless stated otherwise.
 
 Dependencies point inward: mechanics must not import UI, LÖVE or storage. MVC fits
 turn-based/strategy/UI-heavy games; Clean Architecture’s layers fit multi-platform or
-heavily tested projects. Do not add either as ceremony for a small game; the four-layer
+heavily tested projects. Do not add either as ceremony for a small program; the four-layer
 boundary above is enough.
 
 ## Fixed timestep is the default for simulation
@@ -109,7 +109,7 @@ presentation.
 
 ## Agent-first constraints
 
-Because an agent, not a person, develops and operates the game:
+Because an agent, not a person, develops and operates the program:
 
 - **No interactive setup.** Everything must be callable from code or a tool.
 - **No “open the editor and click X.”** Provide `capabilities()`/`describe()` data.

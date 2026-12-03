@@ -1,8 +1,8 @@
-# Video: live streams in a game or a tool
+# Video: live streams in a program or a tool
 
 `modules/video` shows live video: an IP camera over RTSP first, and anything else ffmpeg can
 open (an MJPEG feed over HTTP, a webcam at `/dev/video0`, a file). It is optional and separate
-from `modules/core`. A game or a tool that wants it copies `modules/video` into its own
+from `modules/core`. A program or a tool that wants it copies `modules/video` into its own
 `modules/`; one that does not carries nothing.
 
 It needs the **`ffmpeg` program** on the PATH (or `ffmpeg = "/path/to/ffmpeg"`). Nothing is
@@ -20,13 +20,13 @@ camera ── RTSP ── ffmpeg ──stdout: raw RGBA──  Feed (worker thre
 ```
 
 - **The frame never waits on the camera.** ffmpeg and the reading live on a worker thread
-  (`docs/THREADING.md`). The game calls `stream:update()` once per frame and gets the newest
+  (`docs/THREADING.md`). The program calls `stream:update()` once per frame and gets the newest
   picture there is, or none.
-- **Latest frame only.** At most one frame waits for the game. A game that looks away for a
+- **Latest frame only.** At most one frame waits for the program. A program that looks away for a
   second gets the picture from *now* when it looks back, not a second of backlog.
 - **No allocation per frame.** Three ImageData buffers go round between the worker and the
-  game; the GPU texture is made once and refilled with `Image:replacePixels`.
-- **ffmpeg scales and limits the rate**, so the game gets exactly `width` x `height` at no
+  program; the GPU texture is made once and refilled with `Image:replacePixels`.
+- **ffmpeg scales and limits the rate**, so the program gets exactly `width` x `height` at no
   more than `fps`, whatever the camera sends. Ask for the size you will draw at.
 
 ## The quickest start
@@ -131,7 +131,7 @@ frame, and many networks drop UDP. Set `transport = "udp"` only for a camera tha
   there for anything you log yourself.
 - ffmpeg's stderr goes to a new file in a fresh directory only this user can enter
   (`mktemp -d`, mode 0700, created with `umask 077`), trimmed to 64 KB, and deleted with its
-  directory when ffmpeg ends. If the game is killed before it can close the stream, that
+  directory when ffmpeg ends. If the program is killed before it can close the stream, that
   directory (`$TMPDIR/ai_love-video.*/`) is left behind.
 - A wrong password stops the stream (`closed`, "the camera refused the user name or password
   (401)") instead of retrying: many cameras lock the account after a few failed logins.
@@ -139,8 +139,8 @@ frame, and many networks drop UDP. Set `transport = "udp"` only for a camera tha
   local user can read a process's command line (`ps`, `/proc/<pid>/cmdline`) while it runs.
   ffmpeg has no way to take an input URL from a file or from stdin (its `-/option file` form
   does not apply to `-i` or to protocol options such as `headers`, as of ffmpeg 7.1). On a
-  machine you share, give the game a **view-only camera account**, or mount `/proc` with
-  `hidepid=2`. Keep the password out of the game's files: load it with the game's settings or
+  machine you share, give the program a **view-only camera account**, or mount `/proc` with
+  `hidepid=2`. Keep the password out of the program's files: load it with the program's settings or
   credentials store, never in content or code.
 
 ## Stopping, failures and reconnecting
@@ -148,12 +148,12 @@ frame, and many networks drop UDP. Set `transport = "udp"` only for a camera tha
 - `close()` kills ffmpeg (SIGKILL; its output is being thrown away) from the main thread, so a
   worker blocked in a read returns at once; the worker reaps the process. The suite checks with
   `pgrep` that no ffmpeg is left, after `close()`, after `jobs:shutdown()` without a close, and
-  after a kill. If the game itself dies, ffmpeg's next write fails on the broken pipe and it
+  after a kill. If the program itself dies, ffmpeg's next write fails on the broken pipe and it
   exits; an ffmpeg still waiting on a silent camera exits at its own 5 s socket timeout.
 - **Unreachable** (refused, timed out, unknown host, 404) and **the stream ended** are
   `offline` with `retry_in`, retried with backoff 1, 2, 4 ... 30 s; a frame resets the backoff.
 - **Stalled**: the worker cannot tell a quiet camera from a slow one (it is blocked reading), so
-  the game side times it. No frame for `stall_after` seconds is `stalled`; for `restart_after`
+  the program side times it. No frame for `stall_after` seconds is `stalled`; for `restart_after`
   seconds (or no first picture in that long), ffmpeg is killed and started again, and the
   `offline` reason says why ("no frame for 15s").
 - **ffmpeg missing** is `closed`, "ffmpeg is not installed (not found on the PATH)": retrying
@@ -169,7 +169,7 @@ frame, and many networks drop UDP. Set `transport = "udp"` only for a camera tha
   millisecond, once per close, never per frame.
 - Where LuaJIT's FFI is off, the worker makes a new ImageData per frame, which costs several times
   more than copying into a pooled one.
-- A finished frame waits for the game's next `update`: up to one game frame (16.7 ms at 60 Hz).
+- A finished frame waits for the program's next `update`: up to one program frame (16.7 ms at 60 Hz).
   The camera's own latency (encoder, network, its buffer) comes on top and is typically
   150-500 ms for RTSP; `-fflags nobuffer -flags low_delay` keeps ffmpeg from adding more.
 

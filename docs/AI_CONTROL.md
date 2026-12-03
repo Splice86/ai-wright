@@ -7,8 +7,8 @@ state explicit and enforces it at the input boundary.
 
 | Mode | Human input | Banner | Use |
 |---|---|---|---|
-| `locked` | dropped | strong “INPUT LOCKED” | the agent is driving; the player must not interfere |
-| `warn` | allowed | amber “INPUT SHARED” | the agent may act, but the player is warned |
+| `locked` | dropped | strong “INPUT LOCKED” | the agent is driving; the human must not interfere |
+| `warn` | allowed | amber “INPUT SHARED” | the agent may act, but the human is warned |
 | `off` | allowed | none | normal operation |
 
 `locked` still accepts events tagged `source = "agent"` or `"system"`. Automation,
@@ -54,7 +54,7 @@ dev = host.dev({
 ```
 
 Nothing locks the window implicitly. The agent sets the mode with the `game_control`
-tool: `locked` before it drives the game, `off` when it is done.
+tool: `locked` before it drives the program, `off` when it is done.
 
 ```json
 {"mode":"warn"}
