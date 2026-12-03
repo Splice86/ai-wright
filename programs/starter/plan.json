@@ -1,0 +1,24 @@
+{
+  "report": "/tmp/ai_love-starter-report.json",
+  "steps": [
+    { "action": "note", "text": "the shell composes sidebar, toolbar, page and status; drive it like any other program" },
+    { "action": "check", "target": "#desktop:sidebar", "expect": { "exists": true } },
+    { "action": "check", "target": "#toolbar:new", "expect": { "exists": true, "label": "New project" } },
+
+    { "action": "click", "target": "#desktop:sidebar:2" },
+    { "action": "check", "target": "#details:name", "expect": { "exists": true, "value": "Untitled project" } },
+    { "action": "set_value", "target": "#details:name", "value": "Grace Hopper" },
+    { "action": "check", "target": "#details:name", "expect": { "value": "Grace Hopper" } },
+
+    { "action": "press", "target": "#toolbar:theme" },
+    { "action": "check", "target": "#details:save", "expect": { "exists": true } },
+
+    { "action": "click", "target": "#desktop:sidebar:3" },
+    { "action": "check", "target": "#details:name", "expect": { "exists": false } },
+    { "action": "press", "target": "#activity:clear" },
+    { "action": "wait", "seconds": 0.5 },
+    { "action": "check", "target": "#activity:list", "expect": { "exists": true } },
+
+    { "action": "shot", "path": "/tmp/ai_love-starter.png" }
+  ]
+}

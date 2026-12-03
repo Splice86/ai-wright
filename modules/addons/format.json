@@ -1,0 +1,103 @@
+{
+  "about": "The ai_love add-on manifest format, for hosts that are not Lua. It mirrors modules/addons/format.lua (the definition; modules/addons/tests/format_suite.lua fails when they differ). Patterns use only anchors, bracket classes with ranges and + * ?, which Lua patterns and regular expressions read the same way. default_from names a field whose value, in a list, is the default (files = [entry]). path: true means relative, with no empty, '.' or '..' segment.",
+  "fields": [
+    {
+      "key": "name",
+      "max": 64,
+      "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
+      "required": true,
+      "type": "string"
+    },
+    {
+      "key": "version",
+      "max": 64,
+      "pattern": "^[0-9]+[.][0-9]+[.][0-9]+[-+]?[0-9A-Za-z.+-]*$",
+      "required": true,
+      "type": "string"
+    },
+    {
+      "key": "description",
+      "max": 300,
+      "required": true,
+      "type": "string"
+    },
+    {
+      "default": "module",
+      "key": "kind",
+      "max": 32,
+      "pattern": "^[a-z][a-z0-9_-]*$",
+      "type": "string"
+    },
+    {
+      "default": [],
+      "items": {
+        "max": 32,
+        "pattern": "^[a-z0-9][a-z0-9_.:-]*$",
+        "type": "string"
+      },
+      "key": "labels",
+      "max": 16,
+      "type": "array"
+    },
+    {
+      "default": "program.lua",
+      "key": "entry",
+      "max": 128,
+      "path": true,
+      "pattern": "^[A-Za-z0-9_][A-Za-z0-9_./-]*[.]lua$",
+      "type": "string"
+    },
+    {
+      "default_from": "entry",
+      "items": {
+        "max": 128,
+        "path": true,
+        "pattern": "^[A-Za-z0-9_][A-Za-z0-9_./-]*$",
+        "type": "string"
+      },
+      "key": "files",
+      "max": 256,
+      "type": "array"
+    },
+    {
+      "default": {},
+      "fields": [
+        {
+          "key": "ai_love",
+          "max": 32,
+          "pattern": "^[>=^]*[0-9]+[0-9.]*$",
+          "type": "string"
+        },
+        {
+          "items": {
+            "max": 128,
+            "pattern": "^[A-Za-z_][A-Za-z0-9_.]*$",
+            "type": "string"
+          },
+          "key": "modules",
+          "max": 64,
+          "type": "array"
+        }
+      ],
+      "key": "requires",
+      "type": "object"
+    },
+    {
+      "default": [],
+      "items": {
+        "max": 32,
+        "pattern": "^[a-z][a-z0-9_.:-]*$",
+        "type": "string"
+      },
+      "key": "permissions",
+      "max": 32,
+      "type": "array"
+    },
+    {
+      "key": "needs",
+      "type": "object"
+    }
+  ],
+  "file": "manifest.json",
+  "format": "ai_love add-on manifest"
+}

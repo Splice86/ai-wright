@@ -1,0 +1,11 @@
+{
+  "report": "/tmp/ai_love-kiosk-starter-report.json",
+  "steps": [
+    { "action": "note", "text": "the core loop: a finger presses the big button and the panel counts it" },
+    { "action": "check", "target": "#kiosk:button", "expect": { "exists": true, "label": "Press" } },
+    { "action": "check", "target": "#kiosk:count", "expect": { "value": "Pressed 0 times" } },
+    { "action": "tap", "target": "#kiosk:button" },
+    { "action": "check", "target": "#kiosk:count", "expect": { "value": "Pressed 1 time" } },
+    { "action": "shot", "path": "/tmp/ai_love-kiosk-starter.png" }
+  ]
+}

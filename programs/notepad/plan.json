@@ -1,0 +1,37 @@
+{
+  "report": "/tmp/ai_love-notepad-report.json",
+  "steps": [
+    { "action": "note", "text": "the goto example: edit, save to a real path, undo, redo, open, theme" },
+    { "action": "focus", "target": "#notepad:editor" },
+    { "action": "type", "text": "Hello, notepad." },
+    { "action": "check", "target": "#notepad:editor", "expect": { "value": "Hello, notepad." } },
+    { "action": "check", "target": "#notepad:status", "expect": { "value": "modified" } },
+
+    { "action": "press", "target": "#toolbar:save" },
+    { "action": "check", "target": "#fd:notepad:save:name", "expect": { "exists": true } },
+    { "action": "set_value", "target": "#fd:notepad:save:name", "value": "notepad-example.txt" },
+    { "action": "press", "target": "#fd:notepad:save:ok" },
+    { "action": "wait", "seconds": 0.3 },
+    { "action": "check", "target": "#notepad:status", "expect": { "value": "saved" } },
+    { "action": "focus", "target": "#notepad:editor" },
+
+    { "action": "type", "text": " More." },
+    { "action": "check", "target": "#notepad:editor", "expect": { "value": "Hello, notepad. More." } },
+    { "action": "check", "target": "#notepad:status", "expect": { "value": "modified" } },
+    { "action": "key", "key": "ctrl+z" },
+    { "action": "check", "target": "#notepad:status", "expect": { "value": "modified" } },
+    { "action": "key", "key": "ctrl+shift+z" },
+    { "action": "check", "target": "#notepad:editor", "expect": { "value": "Hello, notepad. More." } },
+
+    { "action": "press", "target": "#toolbar:save" },
+    { "action": "check", "target": "#notepad:status", "expect": { "value": "saved" } },
+    { "action": "press", "target": "#toolbar:open" },
+    { "action": "check", "target": "#fd:notepad:open:cancel", "expect": { "exists": true } },
+    { "action": "press", "target": "#fd:notepad:open:cancel" },
+    { "action": "focus", "target": "#notepad:editor" },
+
+    { "action": "press", "target": "#toolbar:theme" },
+    { "action": "check", "target": "#toolbar:theme", "expect": { "exists": true } },
+    { "action": "shot", "path": "/tmp/ai_love-notepad.png" }
+  ]
+}

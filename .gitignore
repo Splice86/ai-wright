@@ -1,0 +1,28 @@
+# packaged builds
+dist/
+*.love
+*.tar.gz
+*.zip
+
+# editor and OS noise
+.vscode/
+.idea/
+.DS_Store
+__pycache__/
+
+# AI development platform runtime
+.ai-love/run/
+.ai-love/pi-sessions/
+.ai-love/sessions/
+
+# offline wiki archive cache, and the pages tools/fetch-love-wiki.sh writes
+/.wiki-cache/
+/docs/love2d-wiki/
+
+# local agent settings and worktrees
+
+# personal agent setup (general versions are in agent/)
+/.claude/
+/.pi/
+/.agents/
+/.mcp.json

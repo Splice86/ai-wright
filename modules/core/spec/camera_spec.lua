@@ -1,0 +1,65 @@
+local Camera = require("modules.core.camera")
+
+return function(t)
+  t.test("world and screen map both ways, at any zoom", function()
+    local cam = Camera.new({ width = 800, height = 600, x = 1000, y = 500, zoom = 2 })
+    local sx, sy = cam:to_screen(1000, 500)
+    t.eq(sx, 400); t.eq(sy, 300)
+    sx, sy = cam:to_screen(1010, 500)
+    t.eq(sx, 420)
+    local wx, wy = cam:to_world(420, 300)
+    t.eq(wx, 1010); t.eq(wy, 500)
+    local x, y, w, h = cam:visible()
+    t.eq(x, 800); t.eq(y, 350); t.eq(w, 400); t.eq(h, 300)
+    local tx, ty, scale = cam:transform()
+    t.eq(scale, 2); t.eq(tx, 400 - 2000); t.eq(ty, 300 - 1000)
+  end)
+
+  t.test("the view stays inside its bounds, and a small world is centred", function()
+    local cam = Camera.new({ width = 800, height = 600, bounds = { x = 0, y = 0, w = 2000, h = 1000 } })
+    cam:look_at(-500, 5000)
+    t.eq(cam.x, 400); t.eq(cam.y, 700)
+    cam:set_bounds(0, 0, 300, 200)
+    t.eq(cam.x, 150); t.eq(cam.y, 100)
+  end)
+
+  t.test("zooming on a point keeps that point still", function()
+    local cam = Camera.new({ width = 800, height = 600, x = 0, y = 0 })
+    local before_x, before_y = cam:to_world(600, 200)
+    cam:set_zoom(3, 600, 200)
+    local after_x, after_y = cam:to_world(600, 200)
+    t.near(after_x, before_x, 1e-9); t.near(after_y, before_y, 1e-9)
+    cam:set_zoom(1000)
+    t.eq(cam.zoom, 10, "zoom is clamped")
+  end)
+
+  t.test("follow respects the dead zone and converges regardless of frame rate", function()
+    local cam = Camera.new({ width = 800, height = 600 })
+    cam:follow(30, 0, 0.016, { deadzone_w = 100, deadzone_h = 100 })
+    t.eq(cam.x, 0, "inside the dead zone nothing moves")
+    local a, b = Camera.new({}), Camera.new({})
+    a:follow(100, 0, 0.1)
+    for _ = 1, 10 do b:follow(100, 0, 0.01) end
+    t.near(a.x, b.x, 1e-9)
+    a:follow(100, 0)
+    t.eq(a.x, 100, "no dt snaps")
+  end)
+
+  t.test("shake fades to nothing, replays exactly, and never moves a click", function()
+    local function run()
+      local cam = Camera.new({ width = 800, height = 600 })
+      cam:shake(10, 0.5)
+      local trace = {}
+      for index = 1, 40 do cam:update(1 / 60); trace[index] = cam.shake_x end
+      return cam, trace
+    end
+    local cam, first = run()
+    local _, second = run()
+    for index = 1, 40 do t.eq(first[index], second[index]) end
+    t.ok(math.abs(first[3]) <= 10)
+    t.eq(cam.shake_x, 0); t.eq(cam.shake_y, 0)
+    cam:shake(10, 0.5); cam:update(0.1)
+    local wx = cam:to_world(400, 300)
+    t.eq(wx, cam.x)
+  end)
+end

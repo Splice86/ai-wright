@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "ai-love-game": {
+      "command": "love",
+      "args": ["tools/bridge", "--root", "."],
+      "cwd": "."
+    }
+  }
+}

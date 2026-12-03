@@ -1,0 +1,18 @@
+{
+  "report": "/tmp/ai_love-actions-report.json",
+  "steps": [
+    { "action": "tap", "target": "#pages:2" },
+    { "action": "set_value", "target": "#name", "value": "Grace Hopper" },
+    { "action": "check", "target": "#name", "expect": { "value": "Grace Hopper" } },
+    { "action": "tap", "target": "#pages:1" },
+    { "action": "check", "target": "#check", "expect": { "value": true } },
+    { "action": "tap", "target": "#check" },
+    { "action": "check", "target": "#check", "expect": { "value": false } },
+    { "action": "press", "target": "#toggle" },
+    { "action": "increment", "target": "#workers" },
+    { "action": "check", "target": "#workers", "expect": { "value": 5 } },
+    { "action": "decrement", "target": "#workers" },
+    { "action": "check", "target": "#workers", "expect": { "value": 4 } },
+    { "action": "shot", "path": "/tmp/ai_love-actions.png" }
+  ]
+}
