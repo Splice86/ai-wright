@@ -1,4 +1,4 @@
-# Game feature set
+# Program feature set
 
 ## One-sentence pitch
 

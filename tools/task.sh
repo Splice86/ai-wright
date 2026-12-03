@@ -2,7 +2,7 @@
 # Isolated task branches for LLM workers.
 #
 # The controller stays on the integration branch (usually main) and remains free to run
-# the game, inspect state and direct work. Each worker gets a branch and a separate
+# the program, inspect state and direct work. Each worker gets a branch and a separate
 # worktree, so two agents do not share files, builds, runs or .ai-love state.
 #
 #   tools/task.sh start "hud selection" "Add range selection and keyboard focus"
@@ -151,7 +151,7 @@ case "${1:-}" in
     echo "merging $branch into $base"
     ( cd "$root" && git checkout "$base" && git merge "$@" "$branch" )
     echo
-    echo "next: run the game/tests in $root, inspect state + screenshot, then:"
+    echo "next: run the program/tests in $root, inspect state + screenshot, then:"
     echo "  tools/task.sh remove $slug"
     ;;
 

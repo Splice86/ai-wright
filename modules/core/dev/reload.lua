@@ -1,6 +1,6 @@
 -- Hot reload of Lua modules, with a transaction and rollback.
 --
--- This is for reloadable presentation and gameplay layers, not for the bootstrap.
+-- This is for reloadable presentation and program layers, not for the bootstrap.
 -- The stable main.lua should keep `love.*` callbacks and dispatch into a reloadable
 -- Program/scene; then this module can replace the modules underneath without touching the
 -- host callbacks.
@@ -8,14 +8,14 @@
 --   local reload = Reload.new({
 --     snapshot = function() return state:snapshot() end,
 --     restore = function(s) state:restore(s) end,
---     rebuild = function() Program = require("modules.game.program"); Program.load() end,
+--     rebuild = function() Program = require("modules.program.program"); Program.load() end,
 --     smoke = function() Program.update(0); Program.draw() end,
---     watch = { "modules/game/ui/", "modules/game/rules.lua" },
+--     watch = { "modules/program/ui/", "modules/program/rules.lua" },
 --   })
 --   -- in update:
 --   reload:update()
 --   -- on a bridge request:
---   local report = reload:apply({ "modules/game/ui/hud.lua" })
+--   local report = reload:apply({ "modules/program/ui/hud.lua" })
 --
 -- A reload is: snapshot -> invalidate old modules -> require new code ->
 -- rebuild -> smoke -> commit. Any failure restores package.loaded and rebuilds the
@@ -123,8 +123,8 @@ local function lua_files(dir)
 end
 
 --- Check watched paths. A changed file is queued; the apply happens at the next safe
---- update. This is what reloads the game when the agent, or anyone, saves a file: no
---- harness has to tell the game what changed. The disk is read at most once per `interval`.
+--- update. This is what reloads the program when the agent, or anyone, saves a file: no
+--- harness has to tell the program what changed. The disk is read at most once per `interval`.
 function Reload:tick_watch()
   self.stamp, self.list = self.stamp or file_stamp, self.list or lua_files
   local now = self.now()

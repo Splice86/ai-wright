@@ -28,7 +28,7 @@ local control = Control.new({
   dim = true,
   gameinput = keys,           -- optional GameInput; disabled while locked
   on_change = function(mode)
-    game:pause(mode == "locked")
+    program:pause(mode == "locked")
   end,
 }):install()
 ```
@@ -53,7 +53,7 @@ dev = host.dev({
 })
 ```
 
-Nothing locks the window implicitly. The agent sets the mode with the `game_control`
+Nothing locks the window implicitly. The agent sets the mode with the `program_control`
 tool: `locked` before it drives the program, `off` when it is done.
 
 ```json
@@ -71,7 +71,7 @@ When locked, human-generated input events are dropped before they reach the rout
 Agent events still work, including clicks, typing, accessibility actions and plan steps.
 `ui:action` from the accessibility bridge is treated as agent/system input.
 
-The game-side `GameInput` is disabled when passed as `gameinput`, so movement and action
+The program-side `GameInput` is disabled when passed as `gameinput`, so movement and action
 keys do not stay active behind the lock. On unlock they are enabled again.
 
 ## Why a banner and not only a lock

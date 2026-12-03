@@ -74,7 +74,7 @@ function host.watchdog(opts)
 end
 
 --- Room for LuaJIT's compiled code. Its defaults (1,000 traces, 512 KB) are small for a
---- game: when they fill, every compiled trace is thrown away and the hot loops compile
+--- program: when they fill, every compiled trace is thrown away and the hot loops compile
 --- again, which can be a stall of a fifth of a second or more in the middle of play.
 function host.jit_budget(traces, megabytes)
   if not (jit and jit.opt and jit.opt.start) then return false end
@@ -82,7 +82,7 @@ function host.jit_budget(traces, megabytes)
   return true
 end
 
---- A worker thread that died raises in LÖVE's default `love.threaderror`, which ends the game. The
+--- A worker thread that died raises in LÖVE's default `love.threaderror`, which ends the program. The
 --- pool (`jobs.lua`) already fails that thread's job, so here the death is logged as a fact (`thread_error`)
 --- instead. A program's own `love.threaderror` is left alone. `host.start` calls this; the dev layer
 --- (`dev.install`) adds the ledger and the bridge on top.
@@ -108,7 +108,7 @@ end
 --- `quit(code, reason)` logs `exit` and then ends the process;
 --- use it everywhere instead of `love.event.quit`.
 --- Also gives LuaJIT room for its compiled code (`host.jit_budget`), and logs a dead worker thread
---- instead of ending the game (`host.contain_thread_errors`).
+--- instead of ending the program (`host.contain_thread_errors`).
 function host.start(opts)
   opts = opts or {}
   local argv = opts.argv or arg or {}
@@ -249,7 +249,7 @@ function host.dev(opts)
   end
   local ok, Dev = pcall(require, "modules.core.dev")
   if not ok then
-    -- Absent is expected (a packaged game). Present but broken is a bug, and must be loud.
+    -- Absent is expected (a packaged program). Present but broken is a bug, and must be loud.
     if tostring(Dev):find("^module 'modules%.core%.dev[%.init]*' not found") then return nil end
     error(Dev, 0)
   end

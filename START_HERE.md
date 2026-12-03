@@ -5,14 +5,14 @@ are talking to. You are the agent. A human will use what you build and tell you 
 want. Read this file first, once per session. It tells you what exists, where it is, and
 what to read before each kind of work.
 
-**Which repository is this?** The same files live in two places. A *game* (made by
-`tools/new-project.sh`) has `modules/game/` at its root: there you build the game and never
-edit `modules/core`. A *program* made by `tools/new-program.sh --kind dashboard|kiosk|llm` is
-laid out the same way with `modules/program/` in place of `modules/game/`, and carries the
-optional packages its kind needs beside `modules/core` (`modules/charts`, `modules/kiosk`,
-`modules/llm`, ...): those are vendored too. The *toolkit's own repository* has `programs/`, `plans/` and
-`modules/core/spec/`: there the toolkit itself is the work, `modules/core` is what you
-edit, every change to it needs a spec, and `love . --spec` is the test run.
+**Which repository is this?** The same files live in two places. A *program* (made by
+`tools/new-project.sh` or `tools/new-program.sh --kind dashboard|kiosk|llm`) has
+`modules/program/` at its root: there you build the program and never edit `modules/core`.
+It carries the optional packages its kind needs beside `modules/core` (`modules/charts`,
+`modules/kiosk`, `modules/llm`, ...): those are vendored too. The *toolkit's own repository*
+has `programs/`, `plans/` and `modules/core/spec/`: there the toolkit itself is the work,
+`modules/core` is what you edit, every change to it needs a spec, and `love . --spec` is the
+test run.
 
 ## Who does what
 
@@ -31,7 +31,7 @@ edit, every change to it needs a spec, and `love . --spec` is the test run.
 2. **Keep things apart.** Rules know nothing about pixels. Screens own no rules. What a
    particular unit, item or level *is* lives in a data file in its own folder, not in code.
    Media are found by id. Dependencies are passed in. The layout is in
-   `docs/GAME_STRUCTURE.md`.
+   `docs/PROGRAM_STRUCTURE.md`.
 3. **Prove it without a window first.** A rule or a screen is tested by a suite on a worker
    thread, in milliseconds. A window is for what only a window can show; a screenshot is
    for how something looks. The ladder is in `docs/TESTING.md`.
@@ -44,11 +44,11 @@ edit, every change to it needs a spec, and `love . --spec` is the test run.
 | `docs/` | the guides. `docs/README.md` indexes them by task |
 | `modules/core/` | the toolkit: vendored, general-purpose, **never edited for a program** |
 | `modules/core/manifest.lua` | every module as data: what it is for, its entry points, its tests. `Manifest.describe()` |
-| `modules/game/` | the game: `rules`, `systems`, `content/<kind>/` (data), `ui`, `tests`. Any other program has `modules/program/` here |
+| `modules/program/` | the program: `rules`, `systems`, `content/<kind>/` (data), `ui`, `tests`. |
 | `assets/` | images, sounds, music, fonts, in a folder per kind |
-| `GAME_SPEC.md` | the program's agreed feature set. If it does not exist yet, writing it is the first task |
+| `PROGRAM_SPEC.md` | the program's agreed feature set. If it does not exist yet, writing it is the first task |
 | `tools/` | `task.sh` (branches for workers), `package*.sh`, the bridge |
-| `.agents/skills/ai-love-game-dev/SKILL.md` (in the toolkit repository: `agent/skills/`) | the step-by-step workflow |
+| `.agents/skills/ai-love-program-dev/SKILL.md` (in the toolkit repository: `agent/skills/`) | the step-by-step workflow |
 
 The toolkit gives you three things: a **widget toolkit** in which every control has an id
 and can be driven and asserted without pixels; **program modules** to pull in instead of
@@ -61,9 +61,9 @@ animation; saves, replay and multiplayer; assets, audio, physics and worker thre
 ## Commands you will use
 
 ```sh
-love .                 # run the program; the human uses it and pins moments for you (game_pin)
+love .                 # run the program; the human uses it and pins moments for you (program_pin)
 love . --test          # every suite on worker threads, no window; exit code is the verdict
-love . --test modules.game.tests.rules_suite     # one suite
+love . --test modules.program.tests.rules_suite     # one suite
 love . --shot /abs/out.png                       # one frame to a file, then exit
 love . --drive /abs/plan.json                    # drive the real window with a plan
 ```
@@ -71,18 +71,18 @@ love . --drive /abs/plan.json                    # drive the real window with a 
 `--drive` needs the program to call `host.driver`, as `programs/notepad`, the
 `tools/new-program.sh` starters and the `tools/new-project.sh` scaffold do.
 
-With the program running you also have the MCP tools: `game_pin`, `game_resume`, `game_state`, `game_context`,
-`game_logs`, `game_events`, `game_test`, `game_reload`, `game_screenshot`, `game_time`,
-`game_control`, `game_text`, `game_text_edit`, `game_ui`, `game_act` (read and operate the
-interface as data instead of guessing pixels), `game_steps`, `game_watch`, `game_unwatch`,
-`game_watches`, `game_wait` (what the human did, and waking when they do it).
+With the program running you also have the MCP tools: `program_pin`, `program_resume`, `program_state`, `program_context`,
+`program_logs`, `program_events`, `program_test`, `program_reload`, `program_screenshot`, `program_time`,
+`program_control`, `program_text`, `program_text_edit`, `program_ui`, `program_act` (read and operate the
+interface as data instead of guessing pixels), `program_steps`, `program_watch`, `program_unwatch`,
+`program_watches`, `program_wait` (what the human did, and waking when they do it).
 
 ## Before you do anything, read
 
 | Before you | Read |
 |---|---|
-| write any code in a new program | `docs/FOUNDATION_FIRST.md`, then fill in `docs/FEATURE_SET_TEMPLATE.md` as `GAME_SPEC.md` with the human |
-| create or move a file | `docs/GAME_STRUCTURE.md`: where each kind of thing lives |
+| write any code in a new program | `docs/FOUNDATION_FIRST.md`, then fill in `docs/FEATURE_SET_TEMPLATE.md` as `PROGRAM_SPEC.md` with the human |
+| create or move a file | `docs/PROGRAM_STRUCTURE.md`: where each kind of thing lives |
 | write a rule, a system or a command | `docs/ARCHITECTURE.md` |
 | need a mechanism (a queue, a timer, a grid, a path, a save...) | `docs/MODULES.md`: there is probably a module, or a LÖVE built-in |
 | write or run a test | `docs/TESTING.md` |
@@ -113,8 +113,8 @@ front of you needs.
 
 ## How a session goes
 
-1. **Orient.** Read `GAME_SPEC.md` if it exists. Read the state: `game_state` and
-   `game_context` if the program is running, `git status` and `git log` either way.
+1. **Orient.** Read `PROGRAM_SPEC.md` if it exists. Read the state: `program_state` and
+   `program_context` if the program is running, `git status` and `git log` either way.
 2. **Agree on the task.** Restate what the human asked for in one or two sentences. If it
    is unclear, or bigger than it sounds, ask before building. If the foundation it needs is
    missing (no world, no core loop), say that first.
@@ -131,6 +131,6 @@ front of you needs.
 ## When you are unsure
 
 - Whether to add something that was not asked for: **do not; ask.**
-- Where something goes: `docs/GAME_STRUCTURE.md`, "Where things go".
+- Where something goes: `docs/PROGRAM_STRUCTURE.md`, "Where things go".
 - Whether a module exists: `Manifest.describe()`.
 - Whether it works: run the test. Do not reason about it; do not ask the human.

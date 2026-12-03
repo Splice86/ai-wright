@@ -3,7 +3,7 @@
 Every control in `modules/core` works with a finger alone. There is no second widget path: the
 first finger is the pointer a mouse would be, and the differences a finger needs are decided in
 `touch.lua`. This page says what a finger does, how to turn on the on-screen keyboard and
-finger-sized controls, how a game or a canvas gets pinch-zoom and other gestures, and how all of
+finger-sized controls, how a program or a canvas gets pinch-zoom and other gestures, and how all of
 it is tested without a window.
 
 Targets: Linux touch panels and kiosks (often with no hardware keyboard and no system on-screen
@@ -118,7 +118,7 @@ a single-line field selects, as a mouse does.
 
 ## Panning a view: `pannable` zones
 
-Anything that is a window onto something bigger -- a game world, a node graph, a map, a long
+Anything that is a window onto something bigger -- a program world, a node graph, a map, a long
 menu -- opts in on its zone and asks for the frame's movement:
 
 ```lua
@@ -148,7 +148,7 @@ offset })` registers a pannable zone (before the rows) and returns the new offse
 submenus, context menus and `select` dropdowns longer than the window are cut to it and
 scroll by finger, wheel and arrow keys; their rows still tap. Short menus do not pan.
 
-### A game world (`modules/core/camera.lua`)
+### A program world (`modules/core/camera.lua`)
 
 ```lua
 ui:zone({ id = "world", rect = view_rect, role = "canvas", pannable = true, zoomable = true })
@@ -183,7 +183,7 @@ Cards and ports are draggable zones, so a finger still moves a node and draws a 
 finger on empty canvas pans (a mouse's left drag there stays the marquee, and its middle drag
 stays its own pan).
 
-## Gestures for games and canvases
+## Gestures for programs and canvases
 
 For more than pan and pinch (taps with counts, long press, swipes with a direction, rotation),
 use the recogniser.

@@ -362,7 +362,7 @@ function Slot:faults()
   return self.fault_list
 end
 
---- For game_state and status reports: plain data.
+--- For program_state and status reports: plain data.
 function Slot:snapshot()
   local current = self:current()
   local faults = {}

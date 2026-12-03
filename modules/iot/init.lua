@@ -1,6 +1,6 @@
--- modules.iot: connect a game to devices. Optional, and a sibling of `modules/core`, not part
--- of it: a game that talks to sensors, lights or switches copies `modules/iot` beside `core`;
--- a game that does not carries nothing.
+-- modules.iot: connect a program to devices. Optional, and a sibling of `modules/core`, not part
+-- of it: a program that talks to sensors, lights or switches copies `modules/iot` beside `core`;
+-- a program that does not carries nothing.
 --
 --   local IoT = require("modules.iot")
 --   local mqtt = IoT.mqtt.Client.new({ jobs = jobs, host = "192.168.1.10", client_id = "panel" })

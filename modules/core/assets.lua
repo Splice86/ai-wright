@@ -1,7 +1,7 @@
 -- Assets: images, sounds, fonts and shaders by id, loaded once, released as a set.
 --
 -- Media live in `assets/`, grouped by kind, and are never loaded by the code that uses
--- them. Game code and content name an asset by id; this module is the only place a path
+-- them. Program code and content name an asset by id; this module is the only place a path
 -- becomes a LÖVE object:
 --
 --   assets/
@@ -29,7 +29,7 @@
 --   local done, total = assets:load_some(4)           -- a few per frame, behind a progress bar
 --   assets:release()                                  -- before a reload, or on quit
 --
--- A missing or broken file is an error in `assets:errors()` and a placeholder in the game,
+-- A missing or broken file is an error in `assets:errors()` and a placeholder in the program,
 -- not a crash: `get` then returns nil and the reason, and the caller draws a box. With no
 -- window (a test, a worker thread, `--test`) there are no loaders, every asset is a small
 -- descriptor table, and code that only passes handles around runs unchanged.

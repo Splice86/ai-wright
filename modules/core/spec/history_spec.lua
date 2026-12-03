@@ -204,9 +204,9 @@ return function(t)
         snapshot = function() return e.store:snapshot() end,
       }
     end
-    local game = sim()
+    local program = sim()
     local recorder = Replay.recorder({ seed = 1, step = 0.1 })
-    recorder:watch(game.bus)
+    recorder:watch(program.bus)
     local plan = {
       [0] = { "spawn", { x = 0 } }, [1] = { "move", { id = "u1", x = 1 } }, [2] = { "move", { id = "u1", x = 2 } },
       [6] = { "move", { id = "u1", x = 3 } }, [7] = { "history.undo", {} }, [8] = { "history.undo", {} },
@@ -214,11 +214,11 @@ return function(t)
       [12] = { "spawn", { x = 9 } }, [13] = { "history.end", {} }, [14] = { "history.undo", {} },
     }
     for tick = 0, 19 do
-      if plan[tick] then game.dispatch(plan[tick][1], plan[tick][2], { tick = tick }) end
-      game.step()
+      if plan[tick] then program.dispatch(plan[tick][1], plan[tick][2], { tick = tick }) end
+      program.step()
     end
-    t.eq(game.e.store:get("units.u1.x"), 2, "two undos took back the late move and the drag; redo the drag")
-    local recording = recorder:finish(20, Replay.hash(game.snapshot()))
+    t.eq(program.e.store:get("units.u1.x"), 2, "two undos took back the late move and the drag; redo the drag")
+    local recording = recorder:finish(20, Replay.hash(program.snapshot()))
     local result = Replay.run(recording, { setup = sim })
     t.ok(result.ok, "replay diverged")
     t.eq(#result.refused, 0)

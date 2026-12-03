@@ -26,17 +26,17 @@ local function sim(seed, opts)
 end
 
 local function play(seed)
-  local game = sim(seed)
+  local program = sim(seed)
   local recorder = Replay.recorder({ seed = seed, step = 0.1, content = "v1" })
-  recorder:watch(game.bus)
+  recorder:watch(program.bus)
   for tick = 0, 59 do
-    if tick == 5 then game.dispatch("speed", { value = 10 }, { tick = tick }) end
-    if tick == 30 then game.dispatch("stop", nil, { tick = tick }) end
-    if tick == 31 then game.dispatch("speed", { value = "fast" }, { tick = tick }) end      -- refused: not recorded
-    game.step(0.1)
-    if (tick + 1) % 20 == 0 then recorder:checkpoint(tick + 1, Replay.hash(game.snapshot())) end
+    if tick == 5 then program.dispatch("speed", { value = 10 }, { tick = tick }) end
+    if tick == 30 then program.dispatch("stop", nil, { tick = tick }) end
+    if tick == 31 then program.dispatch("speed", { value = "fast" }, { tick = tick }) end      -- refused: not recorded
+    program.step(0.1)
+    if (tick + 1) % 20 == 0 then recorder:checkpoint(tick + 1, Replay.hash(program.snapshot())) end
   end
-  return recorder:finish(60, Replay.hash(game.snapshot())), game
+  return recorder:finish(60, Replay.hash(program.snapshot())), program
 end
 
 return function(t)
@@ -59,12 +59,12 @@ return function(t)
   end)
 
   t.test("a recorded session replays to the same state, after a JSON round trip", function()
-    local recording, game = play(42)
+    local recording, program = play(42)
     t.eq(#recording.commands, 2, "only accepted commands are recorded")
     local result = Replay.run(json.decode(json.encode(recording)), { setup = function(seed) return sim(seed) end })
     t.eq(result.ok, true, json.encode(result.mismatches))
     t.eq(result.ticks, 60)
-    t.eq(result.hash, Replay.hash(game.snapshot()))
+    t.eq(result.hash, Replay.hash(program.snapshot()))
     t.eq(result.sim.state.speed, 0)
   end)
 
@@ -74,10 +74,10 @@ return function(t)
     t.eq(result.ok, false)
     t.eq(result.first_mismatch, 20)
     t.eq(#result.mismatches, 3)
-    t.eq(Replay.run(recording, { setup = function(seed) return sim(seed + 1) end }).ok, false, "another seed is another game")
+    t.eq(Replay.run(recording, { setup = function(seed) return sim(seed + 1) end }).ok, false, "another seed is another program")
   end)
 
-  t.test("a command the game no longer accepts is reported, not skipped silently", function()
+  t.test("a command the program no longer accepts is reported, not skipped silently", function()
     local recording = play(7)
     local result = Replay.run(recording, { setup = function(seed) return sim(seed, { forget_stop = true }) end })
     t.eq(result.ok, false)
@@ -86,13 +86,13 @@ return function(t)
   end)
 
   t.test("a recording can be built from a command history, and replayed part-way", function()
-    local game = sim(3)
-    game.dispatch("speed", { value = 2 }, { tick = 0 })
-    game.dispatch("speed", { value = 4 }, { tick = 0 })
-    for _ = 1, 10 do game.step(0.1) end
+    local program = sim(3)
+    program.dispatch("speed", { value = 2 }, { tick = 0 })
+    program.dispatch("speed", { value = 4 }, { tick = 0 })
+    for _ = 1, 10 do program.step(0.1) end
     local history = { { ok = true, tick = 0, name = "speed", payload = { value = 2 } }, { ok = true, tick = 0, name = "speed", payload = { value = 4 } },
       { ok = false, tick = 3, name = "speed", payload = {} }, { ok = true, name = "speed", payload = { value = 9 } } }
-    local recording = Replay.from_history(history, { seed = 3, step = 0.1, ticks = 10, final = Replay.hash(game.snapshot()) })
+    local recording = Replay.from_history(history, { seed = 3, step = 0.1, ticks = 10, final = Replay.hash(program.snapshot()) })
     t.eq(#recording.commands, 2, "failed commands and commands with no tick are left out")
     local seen = 0
     local result = Replay.run(recording, { setup = function(seed) return sim(seed) end, on_tick = function() seen = seen + 1 end })
@@ -128,17 +128,17 @@ return function(t)
   -- hash is after them. Both are checked.
   t.test("a checkpoint at tick N is before tick N's commands; the final hash is after them", function()
     local function run_session()
-      local game = sim(3)
+      local program = sim(3)
       local recorder = Replay.recorder({ seed = 3, step = 0.1 })
-      recorder:watch(game.bus)
+      recorder:watch(program.bus)
       for tick = 0, 9 do
-        if tick == 5 then game.dispatch("speed", { value = 4 }, { tick = tick }) end
-        game.step(0.1)
-        if tick + 1 == 5 then recorder:checkpoint(5, Replay.hash(game.snapshot())) end   -- right after the step
+        if tick == 5 then program.dispatch("speed", { value = 4 }, { tick = tick }) end
+        program.step(0.1)
+        if tick + 1 == 5 then recorder:checkpoint(5, Replay.hash(program.snapshot())) end   -- right after the step
       end
-      recorder:checkpoint(10, Replay.hash(game.snapshot()))                             -- after the last step
-      game.dispatch("stop", nil, { tick = 10 })                                          -- a command at the last tick
-      return recorder:finish(10, Replay.hash(game.snapshot()))
+      recorder:checkpoint(10, Replay.hash(program.snapshot()))                             -- after the last step
+      program.dispatch("stop", nil, { tick = 10 })                                          -- a command at the last tick
+      return recorder:finish(10, Replay.hash(program.snapshot()))
     end
     local recording = run_session()
     local result = Replay.run(recording, { setup = function(seed) return sim(seed) end })

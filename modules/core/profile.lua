@@ -6,7 +6,7 @@
 --   local Profile = require("modules.core.profile")
 --   local profile = Profile.new({ clock = love.timer.getTime })
 --   world.profiler = profile          -- ecs and store time each system by name when set
---   game.profiler = profile
+--   program.profiler = profile
 --
 --   function love.update(dt)
 --     profile:frame(dt)               -- once per frame
@@ -23,11 +23,11 @@
 --   -- report.scopes = { { name, avg, max, calls, share } }, slowest first
 --   print(table.concat(Profile.format(report), "\n"))
 --
--- Put `profile:report()` in `game_state` while tuning, so before and after are data in the
+-- Put `profile:report()` in `program_state` while tuning, so before and after are data in the
 -- same place. A scope costs two clock reads; remove a scope from a hot inner loop once it
 -- has told you what you needed.
 --
--- Boundaries: pure Lua, no love.*. The clock is passed in (`love.timer.getTime` in a game,
+-- Boundaries: pure Lua, no love.*. The clock is passed in (`love.timer.getTime` in a program,
 -- a fake in a test); the default is `os.clock`, which measures CPU time and is good enough
 -- to compare two runs. It observes and never changes behaviour.
 local Profile = {}

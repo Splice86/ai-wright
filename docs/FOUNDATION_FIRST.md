@@ -1,13 +1,13 @@
 # Foundation first
 
 The default failure mode is starting with the most visible thing: character art, animation, shaders, detailed UI, or a content pipeline.
-That produces a game that looks almost real and cannot be played, tested or extended.
+That produces a program that looks almost real and cannot be played, tested or extended.
 
 Build in this order unless the user explicitly overrides it.
 
 ## 0. Define the feature set before code
 
-Write a short `GAME_SPEC.md` (copy `docs/FEATURE_SET_TEMPLATE.md`) with:
+Write a short `PROGRAM_SPEC.md` (copy `docs/FEATURE_SET_TEMPLATE.md`) with:
 
 - the core loop in one paragraph;
 - the smallest playable win/lose condition;
@@ -21,7 +21,7 @@ Write a short `GAME_SPEC.md` (copy `docs/FEATURE_SET_TEMPLATE.md`) with:
 No feature is “in” until it has an acceptance test. If the human has not defined the
 feature set, propose a small MVP and ask them to confirm it. Do not infer a huge scope from
 a genre name: "a tower defence" is not a request for an upgrade tree, a shop and a level
-select. What is not in `GAME_SPEC.md` is not built (`AGENTS.md`, "Stay in scope").
+select. What is not in `PROGRAM_SPEC.md` is not built (`AGENTS.md`, "Stay in scope").
 
 **Foundation gate:** a named core loop, a win/lose condition, and a list of out-of-scope
 features.
@@ -48,7 +48,7 @@ restore it.
 ## 2. World loading
 
 - Load the smallest real world representation: a grid, tile map, or cell field, from a
-  data file under `modules/game/content/maps/` (`modules.core.grid`, `modules.core.content`).
+  data file under `modules/program/content/maps/` (`modules.core.grid`, `modules.core.content`).
 - Validate it: bounds, blocked cells, spawn points, objectives.
 - Spawn one or two placeholder entities.
 - Render nothing yet, or draw debug rectangles only.
@@ -78,17 +78,17 @@ Only now add:
 - the smallest win/lose loop;
 - a screenshot plan for the gray-box state.
 
-**Foundation gate:** the game can be played start-to-finish with rectangles and labels.
+**Foundation gate:** the program can be played start-to-finish with rectangles and labels.
 The screenshot is evidence, not the goal.
 
 ## 5. Content and rules expansion
 
 - Add unit types, weapons, costs or abilities as data: one file each under
-  `modules/game/content/<kind>/`.
+  `modules/program/content/<kind>/`.
 - Add systems for combat, production, economy, AI or objectives.
 - Keep each new rule behind a test.
 - Add content validation; do not let one bad entry crash a mission.
-- Use `game_state`/context to expose counts and key values.
+- Use `program_state`/context to expose counts and key values.
 
 **Foundation gate:** adding a unit is a new data file and nothing else; adding a rule is
 one generic rule plus a test. Neither is a branch on a kind's name.
@@ -111,7 +111,7 @@ Only after the simulation and interaction are stable:
 - add LOD, pooling and batching if measured;
 - capture before/after screenshots.
 
-**Foundation gate:** visual changes do not change gameplay behavior; tests still pass.
+**Foundation gate:** visual changes do not change program behavior; tests still pass.
 
 ## 8. Polish and packaging
 
@@ -143,9 +143,9 @@ before the core loop works. Add extension points when a second real use exists.
 - Add a shader before the world loads.
 - Build a content pipeline before content exists.
 - Add a save system before there is state worth saving.
-- Add a menu before the game has a loop.
+- Add a menu before the program has a loop.
 - Create a “flexible” abstraction for one caller.
-- Copy a large game’s architecture because it is large.
+- Copy a large program’s architecture because it is large.
 - Claim a feature works without a test or a deterministic plan.
 - Add a screen, a control, an option or an effect that was not asked for.
 
@@ -167,7 +167,7 @@ Example:
 
 ## Acceptance checklist
 
-- [ ] `GAME_SPEC.md` exists and names the MVP and out-of-scope features.
+- [ ] `PROGRAM_SPEC.md` exists and names the MVP and out-of-scope features.
 - [ ] The simulation runs headless and deterministically.
 - [ ] The world loads and validates.
 - [ ] Selection, movement and the core order work with placeholders.

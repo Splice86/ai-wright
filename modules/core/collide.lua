@@ -13,7 +13,7 @@
 --   for _, hit in ipairs(hits) do if hit.ny == -1 then on_ground = true end end
 --
 -- This is the arcade model: boxes, no rotation, no stacking physics, and it is exact and
--- repeatable. When a game needs rotation, joints, friction or piles of bodies, use LÖVE's
+-- repeatable. When a program needs rotation, joints, friction or piles of bodies, use LÖVE's
 -- built-in `love.physics` (Box2D) behind an adapter instead of growing this module; it is
 -- compiled, tested and already there. Do not mix the two for the same bodies.
 --

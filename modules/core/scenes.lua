@@ -1,10 +1,10 @@
--- Scenes: the stack of screens a game is in (title, play, pause, inventory, game over).
+-- Scenes: the stack of screens a program is in (title, play, pause, inventory, program over).
 --
 --   local Scenes = require("modules.core.scenes")
---   local scenes = Scenes.new({ context = { game = game, ui = ui } })
---   scenes:register("title", require("modules.game.scenes.title"))    -- a factory
---   scenes:register("play",  require("modules.game.scenes.play"))
---   scenes:register("pause", require("modules.game.scenes.pause"))
+--   local scenes = Scenes.new({ context = { program = program, ui = ui } })
+--   scenes:register("title", require("modules.program.scenes.title"))    -- a factory
+--   scenes:register("play",  require("modules.program.scenes.play"))
+--   scenes:register("pause", require("modules.program.scenes.pause"))
 --   scenes:push("title")
 --
 --   -- host adapter: three thin calls
@@ -19,7 +19,7 @@
 --   update(self, dt)    draw(self, ...)
 --   snapshot(self) -> data,  restore(self, data)   to survive a reload
 -- and two flags: `transparent = true` draws the scene underneath first (a pause menu over
--- the game); `update_below = true` keeps the scene underneath updating.
+-- the program); `update_below = true` keeps the scene underneath updating.
 --
 -- Scenes do not require each other. One asks the stack for another by name
 -- (`self.scenes:push("pause")`), so any scene can be replaced or tested alone, and
@@ -107,7 +107,7 @@ end
 --- How many scenes are on the stack.
 function Scenes:depth() return #self.stack end
 
---- The stack as names, bottom first: what an agent reads to know where the game is.
+--- The stack as names, bottom first: what an agent reads to know where the program is.
 function Scenes:names()
   local out = {}
   for index, entry in ipairs(self.stack) do out[index] = entry.name end

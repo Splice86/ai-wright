@@ -126,13 +126,13 @@ return function(t)
     finish(jobs, stream)
   end)
 
-  live(t, "only the newest frame is kept: a game that looks away does not fall behind", function()
+  live(t, "only the newest frame is kept: a program that looks away does not fall behind", function()
     local input = testsrc({ realtime = false, rate = 30 })   -- as fast as ffmpeg can make them
     local jobs, stream = setup(t, { input = input, width = 160, height = 120 })
     if not jobs then return end
     t.ok(pump(jobs, stream, function() return stream:imagedata() ~= nil end, 5), "first frame")
     local before = stream:status().seq
-    -- The game is busy: it does not call update while the worker makes at least 20 frames.
+    -- The program is busy: it does not call update while the worker makes at least 20 frames.
     -- Peek (without taking) to see how far the worker has got; never more than one waits.
     local deadline, waiting, most = clock() + 5, nil, 0
     while clock() < deadline do

@@ -1,5 +1,5 @@
--- Client: the game's handle on one WebSocket connection. It never blocks: the connection
--- lives on a worker thread, and the game reads what arrived once per frame.
+-- Client: the program's handle on one WebSocket connection. It never blocks: the connection
+-- lives on a worker thread, and the program reads what arrived once per frame.
 --
 --   local Jobs = require("modules.core.jobs")
 --   local WS = require("modules.web.ws.client")
@@ -18,7 +18,7 @@
 --
 -- The events are the session's (see `session.lua`): open, message, pong, refused, offline
 -- (with reason, code and retry_in), plus dropped (a send the link could not take), overflow
--- (messages dropped because the game did not read them) and closed.
+-- (messages dropped because the program did not read them) and closed.
 --
 -- A message sent before the connection opens, or while it is down, is queued (up to
 -- `queue_limit`) and sent when it opens. A protocol that must say something first on every

@@ -1,4 +1,4 @@
--- Tools, the agent loop, transcripts and conversations, with the game's real command and
+-- Tools, the agent loop, transcripts and conversations, with the program's real command and
 -- event modules and no network at all.
 local json = require("modules.core.json")
 local Commands = require("modules.core.commands")
@@ -9,8 +9,8 @@ local Message = require("modules.llm.message")
 local Tools = require("modules.llm.tools")
 local Transcript = require("modules.llm.transcript")
 
---- A tiny game: gold and a bag, changed only through commands.
-local function game()
+--- A tiny program: gold and a bag, changed only through commands.
+local function program()
   local state = { gold = 10, bag = {} }
   local commands = Commands.new({ state = state })
   commands:define("give_item", {
@@ -45,7 +45,7 @@ end
 
 return function(t)
   t.test("a tool checks its arguments and reports refusals as data", function()
-    local _, _, tools = game()
+    local _, _, tools = program()
     t.eq(table.concat(tools:names(), ","), "give_item,spend", "only the allow-list is exposed")
     t.eq(tools:has("delete_save"), false)
     local result, why = tools:call("give_item", { item = "potion", count = 9 })
@@ -63,7 +63,7 @@ return function(t)
   end)
 
   t.test("the agent runs a tool through a real command, then answers", function()
-    local state, commands, tools = game()
+    local state, commands, tools = program()
     local script = Transcript.new()
     script:reply({ Message.text("One moment."), Message.tool_call("c1", "give_item", { item = "potion", count = 2 }) })
     script:reply("Two potions, as promised.")
@@ -91,7 +91,7 @@ return function(t)
   end)
 
   t.test("a failed or refused tool call goes back to the model as an error, not a crash", function()
-    local state, _, tools = game()
+    local state, _, tools = program()
     local script = Transcript.new()
     script:reply({ Message.tool_call("c1", "spend", { amount = 500 }) })
     script:reply({ Message.tool_call("c2", "give_item", { item = "crown" }) })
@@ -109,7 +109,7 @@ return function(t)
   end)
 
   t.test("limits stop a model that never stops asking", function()
-    local _, _, tools = game()
+    local _, _, tools = program()
     local script = Transcript.new()
     for index = 1, 50 do script:reply({ Message.tool_call("c" .. index, "give_item", { item = "rock" }) }) end
     local client = script:client()

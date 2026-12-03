@@ -8,7 +8,7 @@ local SCHEMA = {
   { id = "audio.master", label = "Master volume", type = "number", min = 0, max = 1, step = 0.1, default = 1 },
   { id = "audio.music", label = "Music", type = "number", min = 0, max = 1, default = 0.7 },
   { id = "video.fullscreen", label = "Fullscreen", type = "boolean", default = false },
-  { id = "game.difficulty", label = "Difficulty", type = "choice", options = { "easy", "normal", "hard" }, default = "normal" },
+  { id = "program.difficulty", label = "Difficulty", type = "choice", options = { "easy", "normal", "hard" }, default = "normal" },
 }
 
 local function memory_store()
@@ -26,28 +26,28 @@ return function(t)
     t.eq(settings:set("audio.master", 0.4), true)
     local ok, why = settings:set("audio.master", 3)
     t.eq(ok, false); t.contains(why, "at most 1")
-    ok, why = settings:set("game.difficulty", "nightmare")
+    ok, why = settings:set("program.difficulty", "nightmare")
     t.eq(ok, false); t.contains(why, "not one of the options")
     ok, why = settings:set("video.vsync", true)
     t.contains(why, "unknown setting")
     t.eq(table.concat(heard, " "), "audio.master=0.4", "the repeat and the refusals were not announced")
     settings:reset()
     t.eq(settings:get("audio.master"), 1)
-    t.eq(table.concat(settings:sections(), ","), "audio,video,game")
+    t.eq(table.concat(settings:sections(), ","), "audio,video,program")
     t.eq(#settings:in_section("audio"), 2)
   end)
 
   t.test("apply pushes every value to the host; save and load round trip; a stale file cannot break startup", function()
     local store = memory_store()
     local settings = Settings.new({ schema = SCHEMA, store = store })
-    settings:set("game.difficulty", "hard"); settings:set("video.fullscreen", true)
+    settings:set("program.difficulty", "hard"); settings:set("video.fullscreen", true)
     t.eq(settings:save(), true)
     local later = Settings.new({ schema = SCHEMA, store = store })
     local applied = {}
     later:on_change(function(id, value) applied[id] = value end)
     t.eq(later:load(), true)
     later:apply()
-    t.eq(applied["game.difficulty"], "hard"); t.eq(applied["audio.music"], 0.7); t.eq(applied["video.fullscreen"], true)
+    t.eq(applied["program.difficulty"], "hard"); t.eq(applied["audio.music"], 0.7); t.eq(applied["video.fullscreen"], true)
     local ok, problems = later:from_table({ values = { ["audio.master"] = 9, ["old.option"] = 1, ["audio.music"] = 0.2 } })
     t.eq(ok, false); t.eq(#problems, 2)
     t.eq(later:get("audio.music"), 0.2, "the values that still fit were taken")
@@ -82,7 +82,7 @@ return function(t)
     local saves = 0
     local view = SettingsView.new({ settings = settings, input = keys, on_changed = function() saves = saves + 1 end })
     local screen = Testkit.screen(function(ui) view:draw(ui, { x = 20, y = 20, w = 600, h = 560 }) end).frame()
-    for _, id in ipairs({ "settings:audio.master", "settings:audio.music", "settings:video.fullscreen", "settings:game.difficulty",
+    for _, id in ipairs({ "settings:audio.master", "settings:audio.music", "settings:video.fullscreen", "settings:program.difficulty",
       "settings:bind:jump", "settings:bind:fire", "settings:reset" }) do
       t.ok(screen.bot:find("#" .. id), "missing " .. id)
     end

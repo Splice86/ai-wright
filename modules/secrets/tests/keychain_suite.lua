@@ -39,7 +39,7 @@ return function(t)
   t.test("every keychain tool gets the value on standard input, never on the command line", function()
     for _, case in ipairs({ { kind = "secret-tool" }, { kind = "security" }, { kind = "dpapi", dir = "C:\\Users\\me" } }) do
       local popen, calls = fake_popen()
-      local backend = Backends.keychain({ kind = case.kind, popen = popen, dir = case.dir, service = "my game" })
+      local backend = Backends.keychain({ kind = case.kind, popen = popen, dir = case.dir, service = "my program" })
       t.eq(backend.set("camera/front-door", SECRET), true, case.kind)
       backend.get("camera/front-door"); backend.delete("camera/front-door")
       t.eq(#calls, 3)

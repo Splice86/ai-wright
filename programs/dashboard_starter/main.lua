@@ -26,7 +26,7 @@ local View = require("modules.program.ui")
 local run, shooter, driver, desktop, handlers, jobs, rec, dev
 local program = { series = nil, next_t = nil }
 
--- Wall-clock seconds that never go back: the recorder keeps history across restarts, so game time (which starts
+-- Wall-clock seconds that never go back: the recorder keeps history across restarts, so program time (which starts
 -- at zero each run) would be refused as "time went backwards".
 local started_wall, started_timer
 local function now() return started_wall + (love.timer.getTime() - started_timer) end

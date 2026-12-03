@@ -1,7 +1,7 @@
 -- Messages: what is said to a model and what it says back, as plain data.
 --
 -- One neutral shape for every provider. A dialect turns it into a wire format and back, so
--- nothing else in a game ever sees an API's own layout.
+-- nothing else in a program ever sees an API's own layout.
 --
 --   local Message = require("modules.llm.message")
 --   local history = {
@@ -18,7 +18,7 @@
 --   { type = "tool_result", id, name, result, is_error }   the answer it gets back
 --
 -- Everything is numbers, strings, booleans and tables of those, so a conversation saves
--- with the game and replays in a test. Reading an image file or the screen needs a host,
+-- with the program and replays in a test. Reading an image file or the screen needs a host,
 -- and lives in `modules.llm.media`.
 --
 -- Boundaries: pure Lua, no love.*, no I/O, no provider knowledge.

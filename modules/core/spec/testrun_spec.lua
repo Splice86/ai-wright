@@ -41,11 +41,11 @@ return function(t)
   end)
 
   t.test("suite names are the bare words after --test, as modules or as paths", function()
-    local parsed = TestRun.parse({ "game", "--test", "modules.game.tests.rules_suite",
-      "modules/game/tests/ui_suite.lua", "--report", "/tmp/r.json", "--jobs", "2", "--timeout", "5", "stray" })
-    t.eq(#parsed.suites, 2, "the game directory, flag values and words after a flag are not suites")
-    t.eq(parsed.suites[1], "modules.game.tests.rules_suite")
-    t.eq(parsed.suites[2], "modules.game.tests.ui_suite")
+    local parsed = TestRun.parse({ "program", "--test", "modules.program.tests.rules_suite",
+      "modules/program/tests/ui_suite.lua", "--report", "/tmp/r.json", "--jobs", "2", "--timeout", "5", "stray" })
+    t.eq(#parsed.suites, 2, "the program directory, flag values and words after a flag are not suites")
+    t.eq(parsed.suites[1], "modules.program.tests.rules_suite")
+    t.eq(parsed.suites[2], "modules.program.tests.ui_suite")
     t.eq(parsed.report, "/tmp/r.json")
     t.eq(parsed.jobs, 2)
     t.eq(parsed.timeout, 5)
@@ -57,7 +57,7 @@ return function(t)
     local names = TestRun.discover(fake_fs({
       modules = {
         core = { ["widgets.lua"] = true },
-        game = { ["rules.lua"] = true, tests = {
+        program = { ["rules.lua"] = true, tests = {
           ["rules_suite.lua"] = true, ["helper.lua"] = true, ["notes.md"] = true,
           combat = { ["damage_suite.lua"] = true },
         } },
@@ -65,8 +65,8 @@ return function(t)
       },
       tests = { ["smoke_suite.lua"] = true },
     }))
-    t.eq(table.concat(names, " "), "modules.editor.tests.doc_suite modules.game.tests.combat.damage_suite "
-      .. "modules.game.tests.rules_suite tests.smoke_suite")
+    t.eq(table.concat(names, " "), "modules.editor.tests.doc_suite modules.program.tests.combat.damage_suite "
+      .. "modules.program.tests.rules_suite tests.smoke_suite")
     t.eq(#TestRun.discover(fake_fs({ modules = { core = {} } })), 0)
   end)
 

@@ -112,7 +112,7 @@ function love.update(dt) slot:update(dt) end
 function love.draw() if not slot:draw(w, h) then love.graphics.origin() end end
 loader:list({ labels = { "room1" } })           -- { { name, version, kind, labels, description, ok, problems } }
 slot:current(); slot:ctx()                        -- what is in front; the ctx it was built with (its Ui)
-slot:faults(); slot:snapshot()                    -- the last 20 failures; plain data for game_state
+slot:faults(); slot:snapshot()                    -- the last 20 failures; plain data for program_state
 ```
 
 **The switch** builds the new add-on while the old one is still in front. Only when that

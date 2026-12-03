@@ -144,7 +144,7 @@ return function(t)
     audio:define("click")
     t.eq(audio:play("shot", { x = 12, y = 1.5, z = -4 }), true)
     t.eq(voices[1].x, 12); t.eq(voices[1].y, 1.5); t.eq(voices[1].z, -4); t.eq(voices[1].near, 2); t.eq(voices[1].far, 40)
-    audio:play("shot", { x = 640, y = 200 })                       -- a 2D game gives two numbers
+    audio:play("shot", { x = 640, y = 200 })                       -- a 2D program gives two numbers
     t.eq(voices[2].z, 0)
     audio:play("click")                                            -- no place: heard as it is
     t.eq(voices[3].x, nil)

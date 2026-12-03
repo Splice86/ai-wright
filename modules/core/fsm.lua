@@ -1,6 +1,6 @@
 -- Finite state machine with a pushdown stack.
 --
--- Use for AI modes, player states, game flow and menus. States are data: enter/exit/update
+-- Use for AI modes, player states, program flow and menus. States are data: enter/exit/update
 -- callbacks plus named transitions. The stack is for pause/dialog/settings return paths.
 --
 --   local FSM = require("modules.core.fsm")
@@ -24,7 +24,7 @@
 --
 -- Boundaries: pure Lua, no love.*. The machine holds a state *name*, so it serializes
 -- (`to_table`/`from_table`); the callbacks are behaviour and are rebuilt by the owner.
--- Game states belong in the game module. For screens, use `modules.core.scenes`.
+-- Program states belong in the program module. For screens, use `modules.core.scenes`.
 local FSM = {}
 FSM.__index = FSM
 

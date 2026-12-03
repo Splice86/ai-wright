@@ -37,7 +37,7 @@ return function(t)
     end
   end)
 
-  t.test("an offset puts the box where the game wants it", function()
+  t.test("an offset puts the box where the program wants it", function()
     local p = Anchors.new():place({ { id = 1, sx = 100, sy = 100, w = 40, h = 10, ox = -20, oy = -18 } }, { screen = SCREEN })[1]
     t.eq(p.bx, 80); t.eq(p.by, 82)
   end)

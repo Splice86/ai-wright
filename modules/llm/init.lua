@@ -1,8 +1,8 @@
--- modules.llm: talk to a language model from a game, and let it act through the game's
+-- modules.llm: talk to a language model from a program, and let it act through the program's
 -- own commands.
 --
--- Optional, and a sibling of `modules/core`, not part of it. A game that wants a game
--- master, a character to talk to or an agent of any kind requires it; a game that does not
+-- Optional, and a sibling of `modules/core`, not part of it. A program that wants a program
+-- master, a character to talk to or an agent of any kind requires it; a program that does not
 -- carries nothing.
 --
 --   local LLM = require("modules.llm")

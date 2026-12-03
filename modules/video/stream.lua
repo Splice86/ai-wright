@@ -1,5 +1,5 @@
--- Stream: the game's handle on one live video source. It never blocks: ffmpeg and the reading
--- live on a worker thread, and the game takes the newest frame once per frame.
+-- Stream: the program's handle on one live video source. It never blocks: ffmpeg and the reading
+-- live on a worker thread, and the program takes the newest frame once per frame.
 --
 --   local Jobs = require("modules.core.jobs")
 --   local Stream = require("modules.video.stream")
@@ -87,7 +87,7 @@ local function set_state(self, events, state, extra)
 end
 
 -- Frames per second from the worker's sequence numbers over the last second or so, so a
--- frame the game skipped still counts.
+-- frame the program skipped still counts.
 local function measure(self, seq, at)
   local rate = self.rate
   rate[#rate + 1] = { seq = seq, at = at }
@@ -112,7 +112,7 @@ end
 function Stream:update()
   local events = {}
   if self.state == "closed" then
-    -- Closed by the game: let the worker's last messages drain away, show nothing more.
+    -- Closed by the program: let the worker's last messages drain away, show nothing more.
     while self.frames:pop() do end
     while true do
       local e = self.events:pop()
@@ -225,11 +225,11 @@ end
 --- Stop: tell the worker, and end ffmpeg so a read in progress returns at once. The worker
 --- reaps the process and ends; `update` reports "closed". Safe to call twice.
 function Stream:close()
-  if self.closed_by_game then
+  if self.closed_by_program then
     if self.pid then Process.kill(self.pid) end
     return
   end
-  self.closed_by_game = true
+  self.closed_by_program = true
   self.control:push({ op = "close" })
   -- The worker may have started ffmpeg since the last update: find out which one.
   while true do

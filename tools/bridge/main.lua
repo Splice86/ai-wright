@@ -1,17 +1,17 @@
--- The ai_love MCP bridge: the agent's game_* tools into a running game.
+-- The ai_love MCP bridge: the agent's program_* tools into a running program.
 --
---   love tools/bridge --root /path/to/game [--run DIR] [--name NAME]
---   love tools/bridge --test        the bridge's own tests (a fake game, no window)
+--   love tools/bridge --root /path/to/program [--run DIR] [--name NAME]
+--   love tools/bridge --test        the bridge's own tests (a fake program, no window)
 --
 -- An MCP server over stdio, run by LÖVE with no window (conf.lua disables every module it
 -- does not use). An MCP client (Pi, Claude Code, anything that speaks MCP) starts it; the
--- agent then reaches the game in the same directory through the run directory's files.
+-- agent then reaches the program in the same directory through the run directory's files.
 --
 -- `--root`, not `--game`: LÖVE itself reads `--game DIR` anywhere on its command line and
 -- runs DIR instead of this bridge.
 --
 -- stdout carries only protocol JSON; diagnostics go to stderr. A thread reads stdin, so the
--- main loop keeps polling the game while it waits for the agent. On stdin EOF the bridge
+-- main loop keeps polling the program while it waits for the agent. On stdin EOF the bridge
 -- answers what is still in flight and exits 0.
 
 local USAGE = "usage: love tools/bridge [--root DIR] [--run DIR] [--name NAME] | --test"
@@ -39,7 +39,7 @@ local function parse(argv, cwd)
   return out
 end
 
--- The toolkit beside this bridge (tools/bridge/../..) provides modules.core; the game root
+-- The toolkit beside this bridge (tools/bridge/../..) provides modules.core; the program root
 -- is the fallback, for a bridge copied somewhere else.
 local function add_path(dir)
   package.path = package.path .. ";" .. dir .. "/?.lua;" .. dir .. "/?/init.lua"
@@ -58,7 +58,7 @@ local function serve(opts, cwd)
   local Protocol = require("modules.core.dev.protocol")
   local Mcp = require("mcp")
   local protocol = Protocol.new({ dir = opts.run, name = opts.name, side = "bridge" })
-  for _, file in ipairs({ protocol.to_game, protocol.to_bridge }) do
+  for _, file in ipairs({ protocol.to_program, protocol.to_bridge }) do
     local handle = io.open(file, "ab")
     if handle then handle:close() end
   end

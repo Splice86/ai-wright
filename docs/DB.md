@@ -35,7 +35,7 @@ Every call returns a **handle** at once. `db:update()` (once per frame) fills it
 a query made after an insert always sees it; there is no need to wait for one before making
 the next.
 
-A result that changes the game's state enters it as a command (`THREADING.md`, rule 3):
+A result that changes the program's state enters it as a command (`THREADING.md`, rule 3):
 dispatch `items_loaded { rows = list.rows }` rather than assigning from `update`, so a replay
 gets the same rows on the same tick without a database.
 

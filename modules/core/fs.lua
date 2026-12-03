@@ -10,17 +10,17 @@
 --   fs.load(path)   -> a compiled Lua chunk, or nil and why
 --
 --   local Fs = require("modules.core.fs")
---   content:load_dir("entity", "modules/game/content/entities", Fs.love())
+--   content:load_dir("entity", "modules/program/content/entities", Fs.love())
 --
 --   -- in a test: a folder that exists only in memory
 --   local fs = Fs.memory({ ["content/items/sword.lua"] = 'return { name = "Sword" }' })
 --
 -- Boundaries: `Fs.love()` is the one place these modules touch `love.filesystem`. It reads
--- the game's own files (and the save directory), which is where content and assets live.
+-- the program's own files (and the save directory), which is where content and assets live.
 -- `Fs.memory` is pure Lua and is what makes a folder-reading module testable on a worker.
 local Fs = {}
 
---- LÖVE's filesystem. Paths are relative to the game's root, with forward slashes.
+--- LÖVE's filesystem. Paths are relative to the program's root, with forward slashes.
 function Fs.love()
   assert(love and love.filesystem, "Fs.love needs love.filesystem")
   local lfs = love.filesystem

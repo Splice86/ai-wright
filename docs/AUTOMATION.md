@@ -21,7 +21,7 @@ love programs/starter --drive /tmp/plan.json --log-file /tmp/run.log --error-fil
 echo $?          # 0 passed, 1 a step failed, 2 the plan could not run, 70 crashed, 71 timed out
 ```
 
-(`lovec` instead of `love` on Windows prints to the console. A game is `love . --drive plan.json` from its own root,
+(`lovec` instead of `love` on Windows prints to the console. A program is `love . --drive plan.json` from its own root,
 once it calls `host.driver` (the `tools/new-project.sh` scaffold does).
 In the toolkit repository, run from the root so `modules.core` is found; `tools/run-program.sh` stages the module tree and
 works from anywhere on POSIX.)

@@ -249,7 +249,7 @@ return function(t)
     srv:close()
   end)
 
-  -- LÖVE seeds its shared generator with os.time(), so two games started in the same second
+  -- LÖVE seeds its shared generator with os.time(), so two programs started in the same second
   -- (or anyone who knows when it started) would know the key and every mask.
   t.test("the Sec-WebSocket-Key does not follow from love.math's seed", function()
     local srv = echo_server()

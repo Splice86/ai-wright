@@ -23,7 +23,7 @@
 -- identity), under `crash-reports/`:
 --
 --   { "version": 1, "id": "20261202-153000", "time": 1796225400, "error": "...", "traceback": "...",
---     "program": { "identity": "mygame", "version": "1.2" }, "platform": { "os": "Linux", "love": "11.5", "lua": "..." },
+--     "program": { "identity": "myprogram", "version": "1.2" }, "platform": { "os": "Linux", "love": "11.5", "lua": "..." },
 --     "args": [ "--level", "3", "--token=<redacted>" ] }
 --
 -- Only the newest 10 are kept (the oldest are deleted). Arguments that look secret (`token=`, `--password X`,

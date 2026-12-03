@@ -229,7 +229,7 @@ local driver
 local dev                      -- the development layer, installed at the end of this file
 
 -- Hitches and stuck movement, written to the dev log so they can be read afterwards
--- (the ` panel, or game_logs): a record for every frame over 30 ms saying where that
+-- (the ` panel, or program_logs): a record for every frame over 30 ms saying where that
 -- frame's time went, and a record with a saved game when the player pushes and goes nowhere.
 local Profile = require("modules.core.profile")
 local perf = { traces = 0, aborts = 0, flushes = 0, logged = 0, second = 0, stuck = 0 }
@@ -264,7 +264,7 @@ local shooter = host.shooter({
 function love.load()
   love.graphics.setBackgroundColor(0.06, 0.08, 0.1)
   ui = Ui.new({ backend = lovebackend })
-  if dev then dev:attach_ui(ui) end         -- game_ui, game_act, game_text and the human's steps read this Ui
+  if dev then dev:attach_ui(ui) end         -- program_ui, program_act, program_text and the human's steps read this Ui
   program = new_program()
   if demo == "ime" or demo == "bidi" then program.page = 2 end
   if demo == "windows" then program.page = 8 end

@@ -153,7 +153,7 @@ ui:action(id, "press")                           -- inbound accessibility action
 
 ### The pointer and the world under the UI
 
-A game draws its world under the UI and needs to know which pointer events are its own.
+A program draws its world under the UI and needs to know which pointer events are its own.
 `ui:wants_pointer(x, y)` answers for a point: true over any zone, and anywhere while a
 capturing layer (dialog, open menu) is up. It reads the frame on screen, so it is right in a
 host callback between frames as well as inside one.
@@ -709,7 +709,7 @@ had acted.
 
 A name over a unit, a health bar, an objective marker: screen-space UI anchored to a point
 in the world, at a constant pixel size whatever the zoom. `modules.core.anchors` works out
-where each one goes; the game draws it. It takes a camera (`camera.lua` or `camera3d.lua`,
+where each one goes; the program draws it. It takes a camera (`camera.lua` or `camera3d.lua`,
 anything with `to_screen`), a `project(item)` function, or points already on screen.
 
 ```lua

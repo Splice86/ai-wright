@@ -36,7 +36,7 @@ return function(t)
     t.near(clock.dropped, 9.8, 1e-9, "the time cut by max_frame is counted as dropped")
     clock:set_scale(2)
     clock:advance(0.5)
-    t.near(clock.dropped, 9.8 + 0.6, 1e-9, "dropped is in game seconds")
+    t.near(clock.dropped, 9.8 + 0.6, 1e-9, "dropped is in program seconds")
   end)
 
   t.test("clock state round-trips", function()

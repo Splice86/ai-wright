@@ -1,5 +1,5 @@
--- The game module: the host adapter. modules/core is the vendored toolkit and is not
--- changed from game to game.
+-- The program module: the host adapter. modules/core is the vendored toolkit and is not
+-- changed from program to program.
 --
 --   mechanics     rules.lua          pure Lua, no love.*, knows no particular content
 --   content       content/<kind>/    data files, one definition each; content.lua loads them
@@ -10,15 +10,15 @@
 -- This file is the only one that touches LÖVE. It wires the layers together and owns none
 -- of their decisions.
 --
--- main.lua is only a bootstrap: `require("modules.game").install()`.
+-- main.lua is only a bootstrap: `require("modules.program").install()`.
 local Desktop = require("modules.core.desktop")
 local backend = require("modules.core.backend.love")
 local host = require("modules.core.host")
 local Fs = require("modules.core.fs")
-local GameContent = require("modules.game.content")
-local rules = require("modules.game.rules")
+local ProgramContent = require("modules.program.content")
+local rules = require("modules.program.rules")
 
-local Game = {}
+local Program = {}
 
 local program = {
   value = 3,
@@ -26,10 +26,10 @@ local program = {
   name = "commander",
   row = 1,
   theme_toggle = false,
-  bands = {},          -- from content, loaded in Game.install
+  bands = {},          -- from content, loaded in Program.install
 }
 
-local view = require("modules.game.ui")
+local view = require("modules.program.ui")
 local desktop
 local handlers
 local dev
@@ -41,9 +41,9 @@ local run
 --- Called after the changed modules have been dropped from package.loaded: pick up the new
 --- ones. The view requires the rules, so it is always rebuilt.
 local function rebuild()
-  package.loaded["modules.game.ui"] = nil
-  rules = require("modules.game.rules")
-  view = require("modules.game.ui")
+  package.loaded["modules.program.ui"] = nil
+  rules = require("modules.program.rules")
+  view = require("modules.program.ui")
   if desktop then desktop:invalidate() end
 end
 
@@ -51,7 +51,7 @@ local function pause(on)
   program.paused = on
 end
 
-function Game.state()
+function Program.state()
   return {
     value = program.value,
     flag = program.flag,
@@ -59,18 +59,18 @@ function Game.state()
     row = program.row,
     label = rules.label(program.value, program.bands),
     paused = program.paused == true,
-    content_errors = Game.content and #Game.content:errors() or 0,
+    content_errors = Program.content and #Program.content:errors() or 0,
   }
 end
 
-function Game.install()
-  if installed then return Game end
+function Program.install()
+  if installed then return Program end
   installed = true
   run = host.start({ argv = arg })
-  -- Content is data on disk. A bad file is recorded, not fatal: the game still starts and
-  -- `game_state.content_errors` says how many there are.
-  Game.content = GameContent.load(Fs.love())
-  program.bands = GameContent.bands(Game.content)
+  -- Content is data on disk. A bad file is recorded, not fatal: the program still starts and
+  -- `program_state.content_errors` says how many there are.
+  Program.content = ProgramContent.load(Fs.love())
+  program.bands = ProgramContent.bands(Program.content)
   shooter = host.shooter({ path = run.flags.shot, capture = backend.capture, quit = run.quit })
 
   desktop = Desktop.new({
@@ -105,7 +105,7 @@ function Game.install()
   local audit = require("modules.core.audit").new({ ui = desktop.ui, program = "dev_console" })
   audit:install()
 
-  -- Host callbacks live in the game module. The dev layer wraps them (below), so the `
+  -- Host callbacks live in the program module. The dev layer wraps them (below), so the `
   -- panel takes input while it is open and forwards it when closed.
   function love.update(dt)
     run.watchdog:tick()
@@ -137,7 +137,7 @@ function Game.install()
     backend = backend,
     title = "ai_love dev console",
     dir = ".ai-love/run",
-    state = Game.state,
+    state = Program.state,
     ui = desktop.ui,
     audit = audit,
     control = "off",
@@ -146,17 +146,17 @@ function Game.install()
       rebuild = rebuild,
       -- Saved files reload by themselves. Add a module here when it can be rebuilt; the
       -- host adapter (this file) and the content loader need a restart.
-      watch = { "modules/game/ui.lua", "modules/game/rules.lua" },
+      watch = { "modules/program/ui.lua", "modules/program/rules.lua" },
       snapshot = function() return { value = program.value, flag = program.flag, name = program.name, row = program.row } end,
       restore = function(s) for key, value in pairs(s or {}) do program[key] = value end end,
     },
-    -- No `tests` list: the TEST button and game_test run every modules/*/tests/*_suite.lua.
+    -- No `tests` list: the TEST button and program_test run every modules/*/tests/*_suite.lua.
   })
   if dev then dev:context({ scene = "dev_console" }) end
 
-  return Game
+  return Program
 end
 
-function Game.dev() return dev end
+function Program.dev() return dev end
 
-return Game
+return Program

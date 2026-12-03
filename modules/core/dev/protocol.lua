@@ -2,26 +2,26 @@
 --
 -- Two append-only JSONL streams live in a run directory:
 --
---   to_game.jsonl    bridge -> game   requests, assistant deltas, status, done
---   to_bridge.jsonl  game -> bridge   responses, prompts, events, status
+--   to_program.jsonl    bridge -> program   requests, assistant deltas, status, done
+--   to_bridge.jsonl  program -> bridge   responses, prompts, events, status
 --
 -- Append-only files need no lock, survive a process crash, and are easy for a human
 -- to inspect with tail/grep. Readers keep a byte offset and decode only complete lines.
 --
 -- A file does not grow without end: past `max_bytes` (default 4 MB) the writer moves it to
--- `<file>.1` and the next record starts a new one, and a game that takes over the run directory
+-- `<file>.1` and the next record starts a new one, and a program that takes over the run directory
 -- starts both files afresh the same way (`rotate`). A reader notices (the file is shorter than
 -- its offset, or no longer starts with the bytes it started with), reads what was left in `.1`
 -- after its offset, and carries on from the top of the new file, so nothing is lost or read twice.
 --
--- `status.json` is the game's heartbeat and names its owner (`pid`): one game serves a run
+-- `status.json` is the program's heartbeat and names its owner (`pid`): one program serves a run
 -- directory at a time (`Protocol:owner`, used by `modules.core.dev.bridge`).
 -- The transport is intentionally swappable later: a socket can implement the same
 -- send/poll pair without changing the dev modules.
 --
--- Both ends use this module. The game (`side = "game"`, the default) reads to_game and
+-- Both ends use this module. The program (`side = "program"`, the default) reads to_program and
 -- writes to_bridge; the MCP bridge (`tools/bridge`, `side = "bridge"`) reads to_bridge and
--- writes to_game. One implementation of the wire, so the two cannot drift apart.
+-- writes to_program. One implementation of the wire, so the two cannot drift apart.
 local fileio = require("modules.core.fileio")
 local json = require("modules.core.json")
 
@@ -98,19 +98,19 @@ end
 --- opts.dir: the run directory (relative to the project or absolute)
 --- opts.name: a process name included in every record
 --- opts.clock: a seconds clock; defaults to love.timer
---- opts.side: "game" (default: read to_game, write to_bridge) or "bridge" (the reverse)
+--- opts.side: "program" (default: read to_program, write to_bridge) or "bridge" (the reverse)
 function Protocol.new(opts)
   opts = opts or {}
   local dir = assert(opts.dir, "Protocol.new needs a run directory")
-  local side = opts.side or "game"
-  assert(side == "game" or side == "bridge", "Protocol.new: side is \"game\" or \"bridge\"")
+  local side = opts.side or "program"
+  assert(side == "program" or side == "bridge", "Protocol.new: side is \"program\" or \"bridge\"")
   fileio.ensure_dir(dir)
   fileio.ensure_dir(dir .. "/artifacts")
   local self = setmetatable({
     dir = dir,
-    name = opts.name or "game",
+    name = opts.name or "program",
     clock = opts.clock or clock,
-    to_game = dir .. "/to_game.jsonl",
+    to_program = dir .. "/to_program.jsonl",
     to_bridge = dir .. "/to_bridge.jsonl",
     status_path = dir .. "/status.json",
     side = side,
@@ -119,10 +119,10 @@ function Protocol.new(opts)
     seq = 0,
     max_bytes = opts.max_bytes or Protocol.MAX_BYTES,
   }, Protocol)
-  self.inbox = side == "game" and self.to_game or self.to_bridge
-  self.outbox = side == "game" and self.to_bridge or self.to_game
+  self.inbox = side == "program" and self.to_program or self.to_bridge
+  self.outbox = side == "program" and self.to_bridge or self.to_program
   -- Start at the end of what is already there. The file is append-only and outlives the
-  -- process: read from the top, a new game would carry out every request ever made to an
+  -- process: read from the top, a new program would carry out every request ever made to an
   -- earlier one (a pause from yesterday, a reload of files long since changed). A bridge
   -- likewise ignores answers to requests an earlier bridge made.
   local existing = io.open(self.inbox, "rb")
@@ -162,7 +162,7 @@ function Protocol:append(path, record)
   return wrote and true or false
 end
 
---- Send a record to the other end (the game sends to the bridge, the bridge to the game).
+--- Send a record to the other end (the program sends to the bridge, the bridge to the program).
 function Protocol:send(record)
   return self:append(self.outbox, record)
 end
@@ -240,7 +240,7 @@ end
 --- Seconds a heartbeat may be old and still count as a live owner where a process's life cannot be seen.
 Protocol.OWNER_SECONDS = 10
 
---- The other game that serves this run directory: status.json's contents when it names a process
+--- The other program that serves this run directory: status.json's contents when it names a process
 --- (`pid`) that is not this one and is alive (where that cannot be seen: whose heartbeat is younger
 --- than `OWNER_SECONDS`). nil when this process may serve it.
 function Protocol:other_owner()
@@ -256,7 +256,7 @@ function Protocol:other_owner()
   return alive and status or nil
 end
 
---- Publish a heartbeat a bridge can use to tell a live game from a stale run. It names this
+--- Publish a heartbeat a bridge can use to tell a live program from a stale run. It names this
 --- process (`pid`), the run directory's owner.
 function Protocol:status(fields)
   fields = fields or {}
@@ -277,7 +277,7 @@ function Protocol:status(fields)
   return fileio.write_atomic(self.status_path, text)
 end
 
---- Seconds since the game last wrote its heartbeat (status.json's `at`), or nil when there is
+--- Seconds since the program last wrote its heartbeat (status.json's `at`), or nil when there is
 --- none to read. Whole seconds: `at` is written to the second. `now` is a UTC epoch (os.time()).
 function Protocol:heartbeat_age(now)
   local status = Protocol.read_json(self.status_path)

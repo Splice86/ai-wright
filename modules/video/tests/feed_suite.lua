@@ -130,11 +130,11 @@ return function(t)
     t.eq(s.log[4].reason, "the stream ended")
   end)
 
-  t.test("a restart from the game reports the game's reason", function()
+  t.test("a restart from the program reports the program's reason", function()
     local s = setup({ { frames = 0 } , { frames = 5 } })
     s.step()                                  -- started; now blocked reading in real life
     s.queue[1] = { op = "restart", reason = "no frame for 15s" }
-    s.spawned[1].killed = true                -- the game killed the process
+    s.spawned[1].killed = true                -- the program killed the process
     local events = s.step()
     t.eq(events[1].type, "offline"); t.eq(events[1].reason, "no frame for 15s")
   end)

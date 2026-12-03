@@ -8,13 +8,13 @@
 --     client = client,
 --     persona = content:get("persona", "innkeeper"),   -- data: a content file, not code
 --     tools = tools,                                   -- optional: what they can do
---     state = function() return { gold = game:get("gold"), time = game:get("clock") } end,
+--     state = function() return { gold = program:get("gold"), time = program:get("clock") } end,
 --   })
 --   innkeeper:say("Got any rooms?", { on_delta = function(d) bubble.text = bubble.text .. d.text end,
 --                                     on_reply = function(text) commands:dispatch("npc_said", { who = "innkeeper", text = text }) end })
 --   innkeeper:update(dt)
 --
--- A persona is plain data, so it lives with the rest of the game's content:
+-- A persona is plain data, so it lives with the rest of the program's content:
 --   { name = "Marta", role = "innkeeper of the Gilded Hen",
 --     style = "warm, blunt, short sentences", knows = { "The cellar floods in spring." },
 --     rules = { "Never reveal where the key is unless paid." } }

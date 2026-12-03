@@ -1,5 +1,5 @@
--- modules.video: live video in a game or a tool. Optional, and a sibling of `modules/core`,
--- not part of it: a game that shows an IP camera copies `modules/video` beside `core`; a game
+-- modules.video: live video in a program or a tool. Optional, and a sibling of `modules/core`,
+-- not part of it: a program that shows an IP camera copies `modules/video` beside `core`; a program
 -- that does not carries nothing.
 --
 --   local video = require("modules.video")
@@ -14,7 +14,7 @@
 --   Ffmpeg    pure: the command line, redaction, what ffmpeg's messages mean
 --   Feed      the worker: runs ffmpeg, reads frames, reconnects
 --   Process   start, signal and reap ffmpeg
---   Stream    the game's handle: update(), image(), status(), close()
+--   Stream    the program's handle: update(), image(), status(), close()
 --   widget    draw a stream in a rect
 --
 -- Boundaries: this file only gives lazy access to the pieces. It holds no state.

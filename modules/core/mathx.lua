@@ -1,4 +1,4 @@
--- Scalar and 2D vector math for game code.
+-- Scalar and 2D vector math for program code.
 --
 -- Vectors are two numbers, not a table: `local x, y = mathx.normalize(dx, dy)`. Nothing here
 -- allocates, so it is safe in the hottest loop, and nothing here keeps state.

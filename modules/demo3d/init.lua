@@ -26,7 +26,7 @@
 --
 -- Everything that is not this demo's own (movement, collision, the level format, the
 -- scene, the renderer) is a general module in modules/core. To start a game from it, copy
--- this folder to modules/game and change the content.
+-- this folder to modules/program and change the content.
 local Fs = require("modules.core.fs")
 local Content = require("modules.core.content")
 local GameInput = require("modules.core.gameinput")

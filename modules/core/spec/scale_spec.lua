@@ -101,10 +101,10 @@ return function(t)
     local stub = backend.stub()
     local ui = Ui.new({ backend = stub, width = 800, height = 600, theme = theme.build({ backend = stub, font = false }) })
     ui.theme.transition = 0
-    ui.theme.game_accent = "gold"
+    ui.theme.program_accent = "gold"
     ui:set_scale(1.5)
     t.eq(ui.theme.transition, 0, "transitions stay off")
-    t.eq(ui.theme.game_accent, "gold")
+    t.eq(ui.theme.program_accent, "gold")
     t.eq(ui.theme.scale, 1.5, "while what the build derives is rebuilt")
   end)
 end

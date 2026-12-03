@@ -7,7 +7,7 @@
 -- Frames count from 1, left to right, then top to bottom. Both renderers use this one rule
 -- (`modules.core.render` turns the rectangle into a Quad, `modules.3d.render3d` into
 -- texture coordinates), and `modules.core.anim` supplies the frame number, so a sprite
--- animates the same way in a 2D game and on a 3D billboard.
+-- animates the same way in a 2D program and on a 3D billboard.
 --
 --   local Sheet = require("modules.core.sheet")
 --   local x, y, w, h = Sheet.rect(sheets.grunt, frame, image_width, image_height)   -- pixels

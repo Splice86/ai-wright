@@ -245,7 +245,7 @@ return function(t)
 end
 ```
 
-Put it in `modules/game/tests/` and run it with `love . --test`.
+Put it in `modules/program/tests/` and run it with `love . --test`.
 
 ## What belongs in this module
 

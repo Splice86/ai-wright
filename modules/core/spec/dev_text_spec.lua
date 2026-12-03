@@ -6,7 +6,7 @@ local field = require("modules.core.field")
 local rect = require("modules.core.rect")
 local json = require("modules.core.json")
 
--- A form with a one-line field, a multiline one, a password and a button, as a game draws it.
+-- A form with a one-line field, a multiline one, a password and a button, as a program draws it.
 local function form(program, opts)
   opts = opts or {}
   return Testkit.screen(function(ui, a)
@@ -222,7 +222,7 @@ return function(t)
     t.eq(s.program.name, "Ada", "the human's typing after the agent is its own step too")
   end)
 
-  t.test("a secret field never gives its text and refuses edits unless the game allows them", function()
+  t.test("a secret field never gives its text and refuses edits unless the program allows them", function()
     local s = form({ pin = "1234" })
     s.frame()
     human_click(s, "pin")
@@ -294,12 +294,12 @@ return function(t)
     local s = form({ notes = "one\ntwo" })
     local dir = helpers.tmp_path("dev-text")
     require("modules.core.fileio").ensure_dir(dir)
-    os.remove(dir .. "/to_game.jsonl"); os.remove(dir .. "/to_bridge.jsonl")
+    os.remove(dir .. "/to_program.jsonl"); os.remove(dir .. "/to_bridge.jsonl")
     local dev = Dev.new({ backend = s.backend, ui = s.ui, dir = dir, title = "Spec", audit = true })
     s.frame()
     notes_at(s, 2, 0)
     local function request(id, name, args)
-      local handle = assert(io.open(dir .. "/to_game.jsonl", "ab"))
+      local handle = assert(io.open(dir .. "/to_program.jsonl", "ab"))
       handle:write(json.encode({ type = "request", id = id, name = name, args = args }) .. "\n")
       handle:close()
     end

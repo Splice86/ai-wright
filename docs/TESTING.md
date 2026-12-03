@@ -37,16 +37,16 @@ Go down a level only when the level above cannot fail for your reason:
 
 ```sh
 love . --test                                   # every suite, each on its own worker thread
-love . --test modules.game.tests.rules_suite    # one suite, by module name
-love . --test modules/game/tests/ui_suite.lua   # or by path
+love . --test modules.program.tests.rules_suite    # one suite, by module name
+love . --test modules/program/tests/ui_suite.lua   # or by path
 love . --test --report /tmp/tests.json          # also write every report as JSON
 love . --test --jobs 2 --timeout 30             # worker limit; seconds allowed per suite
 love . --test --main-thread                     # no workers: one after another, for debugging
 ```
 
 ```text
-ok    modules.game.tests.rules_suite  2 passed  (0.0 ms)
-FAIL  modules.game.tests.ui_suite     3 passed, 1 failed  (15.6 ms)
+ok    modules.program.tests.rules_suite  2 passed  (0.0 ms)
+FAIL  modules.program.tests.ui_suite     3 passed, 1 failed  (15.6 ms)
         the flag button says what the flag is: dev:toggle: label expected FLAG ON, got FLAG OFF
 2 suites: 5 passed, 1 failed, 0 skipped in 21 ms (2 on worker threads)
 ```
@@ -71,16 +71,16 @@ function love.conf(t)
   -- window settings
 end
 
--- main.lua, before the game is required
+-- main.lua, before the program is required
 local TestRun = require("modules.core.dev.testrun")
 if TestRun.requested() then return TestRun.main() end
 ```
 
-### Inside the running program: `game_test`
+### Inside the running program: `program_test`
 
 When the program is open and the human is playing, do not start a second process for a quick
-check. `game_test` runs every `*_suite.lua` the program has on worker threads while the program
-keeps drawing; `game_test { suite = "modules.game.tests.rules_suite" }`
+check. `program_test` runs every `*_suite.lua` the program has on worker threads while the program
+keeps drawing; `program_test { suite = "modules.program.tests.rules_suite" }`
 runs one. The TEST button in the `` ` `` panel does the same. Each run is a fresh thread
 with a fresh Lua state, so it reads the suite and the modules under test from disk: there
 is nothing to reload first.
@@ -94,12 +94,12 @@ sibling modules (`modules/<name>/tests/`).
 
 ## Writing a suite
 
-A suite is a module that returns `function(t)`. Put it in `modules/game/tests/` and end its
+A suite is a module that returns `function(t)`. Put it in `modules/program/tests/` and end its
 name in `_suite.lua`.
 
 ```lua
--- modules/game/tests/rules_suite.lua
-local Rules = require("modules.game.rules")
+-- modules/program/tests/rules_suite.lua
+local Rules = require("modules.program.rules")
 
 return function(t)
   t.test("a stunned unit cannot act", function()
@@ -136,7 +136,7 @@ The contract for anything named `*_suite.lua`:
 A check that genuinely needs the window (a shader compiles, a real font measures a string)
 is not a `*_suite.lua`. Name it something else (`hud_window.lua`), so discovery leaves it
 alone, and run it in the running program with
-`game_test { suite = "modules.game.tests.hud_window", thread = false }`. Keep these few and
+`program_test { suite = "modules.program.tests.hud_window", thread = false }`. Keep these few and
 short: they run on the main thread and stall the frame. They run under the same hang check as the
 program's own code: a case stuck past `hang_seconds` fails, and the suite goes on.
 
@@ -160,7 +160,7 @@ of fixed steps must produce the same state. It covers system order, timers and r
 at once, and it needs no window because none of those do.
 
 ```lua
--- modules/game/tests/replay_suite.lua
+-- modules/program/tests/replay_suite.lua
 local Commands = require("modules.core.commands")
 local RNG = require("modules.core.rng")
 local Store = require("modules.core.store")
@@ -169,23 +169,23 @@ local Time = require("modules.core.time")
 local function play(seed)
   local rng = RNG.new(seed):stream("spawn")
   local clock = Time.new({ step = 1 / 60 })
-  local game = Store.new({ defaults = { x = 0, speed = 0, spawned = 0 } })
-  local commands = Commands.new({ state = game })
+  local program = Store.new({ defaults = { x = 0, speed = 0, spawned = 0 } })
+  local commands = Commands.new({ state = program })
   commands:define("run", {
     validate = function(_, p) return type(p.speed) == "number", "speed must be a number" end,
     apply = function(state, p) state:set("speed", p.speed); return true end,
   })
-  game:add_system({ name = "move", order = 10, update = function(s, dt)
+  program:add_system({ name = "move", order = 10, update = function(s, dt)
     s:set("x", s:get("x") + s:get("speed") * dt)
   end })
-  clock:every(0.5, function() game:set("spawned", game:get("spawned") + rng:int(1, 3)) end)
+  clock:every(0.5, function() program:set("spawned", program:get("spawned") + rng:int(1, 3)) end)
 
   commands:dispatch("run", { speed = 120 }, { source = "agent", tick = clock.ticks })
-  for _ = 1, 120 do                 -- two seconds of game time, no real time at all
+  for _ = 1, 120 do                 -- two seconds of program time, no real time at all
     clock:step_once()
-    game:update(clock.step)
+    program:update(clock.step)
   end
-  return game:snapshot(), commands
+  return program:snapshot(), commands
 end
 
 return function(t)
@@ -213,9 +213,9 @@ hashes along the way) and re-runs it headlessly. One recording is worth many han
 cases, and it is how a bug the human just hit becomes a test:
 
 ```lua
--- modules/game/tests/session_suite.lua
+-- modules/program/tests/session_suite.lua
 local Replay = require("modules.core.replay")
-local recording = require("modules.game.tests.recordings.first_level")     -- a data file
+local recording = require("modules.program.tests.recordings.first_level")     -- a data file
 
 t.test("the first level still plays out the way it was recorded", function()
   local result = Replay.run(recording, { setup = function(seed) return Sim.new(seed) end })
@@ -279,9 +279,9 @@ the same zones, so a pass here is a pass for the real input path. It runs on a w
 thread like any other suite.
 
 ```lua
--- modules/game/tests/ui_suite.lua
+-- modules/program/tests/ui_suite.lua
 local Testkit = require("modules.core.dev.testkit")
-local View = require("modules.game.ui")
+local View = require("modules.program.ui")
 
 local function open(program)
   return Testkit.screen(function(ui, state) View.draw(ui, ui:root(), state) end, { program = program }).frame()
@@ -433,7 +433,7 @@ says something looks wrong.
 
 | situation | capture |
 |---|---|
-| the program is running | `game_screenshot` (the dev console is hidden for the frame) |
+| the program is running | `program_screenshot` (the dev console is hidden for the frame) |
 | no program running | `love . --shot /abs/out.png`: one frame, written, exit |
 | a state several steps in | a plan with one `shot` step at that point |
 | the toolkit's stress pages (this repository) | `tools/visual.sh /tmp/ai_love-visual` |
@@ -444,7 +444,7 @@ To keep level 4 cheap:
   is a question. "Check the screen" is not.
 - **One frame per question.** Do not capture every step of a flow; capture the frame the
   question is about.
-- **Read state for everything state can answer.** Pair the frame with `game_state` and look
+- **Read state for everything state can answer.** Pair the frame with `program_state` and look
   at the pixels only for what is not in the state.
 - **Before and after, once each,** for a visual change. If nothing visual changed, do not
   capture at all.
@@ -465,7 +465,7 @@ right-to-left case; overlays and modals above what they should cover.
 
 ## The loop
 
-- **After each edit:** the one suite that covers it, with `game_test` or
+- **After each edit:** the one suite that covers it, with `program_test` or
   `love . --test <suite>`. This is the step that runs dozens of times, so it must be the
   sub-second one.
 - **Before you report:** every suite (`love . --test`). If the change is visible, one
@@ -484,7 +484,7 @@ wall time or loading assets. Fix the suite; do not move the check up the ladder.
 | `Testing` | `modules/core/dev/testing.lua` | starts one worker thread per suite and collects reports |
 | worker | `modules/core/dev/test_worker.lua` | loads a suite in a fresh Lua state and runs it |
 | `TestRun` | `modules/core/dev/testrun.lua` | `love . --test`: discovery, the worker limit, output, exit code |
-| `Dev` | `modules/core/dev/init.lua` | `game_test` and the TEST button, in the running program |
+| `Dev` | `modules/core/dev/init.lua` | `program_test` and the TEST button, in the running program |
 | spec runner | `modules/core/spec/run.lua` | `love . --spec`, the toolkit's own suites |
 
 A report is plain data: `{ name, module, ok, passed, failed, skipped, ms, thread, cases =

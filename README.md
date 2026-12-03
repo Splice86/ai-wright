@@ -59,7 +59,7 @@ pi                     # the agent, in a terminal beside the program (.mcp.json 
 
 `new-project.sh NAME [DIR]` copies the toolkit, the dev platform, the docs and the agent wiring into a new
 directory (default `./NAME`) and makes it a git repository. It refuses a directory that already exists, and a
-name containing `" \ | & ` $ /` or control characters. The new program's own code is in `modules/game/`.
+name containing `" \ | & ` $ /` or control characters. The new program's own code is in `modules/program/`.
 Besides `love .` and `love . --test`, it takes `--shot FILE` (one frame, then exit) and `--drive plan.json`
 (see [`docs/AUTOMATION.md`](docs/AUTOMATION.md)). The old name, `new-game.sh`, still works and says it is
 deprecated.

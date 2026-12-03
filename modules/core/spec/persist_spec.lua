@@ -53,7 +53,7 @@ return function(t)
   end)
 
   -- A primary from a newer build must not be copied to `.corrupt` with the older `.bak` silently
-  -- loaded in its place: the player's latest game would look lost.
+  -- loaded in its place: the player's latest program would look lost.
   t.test("a newer primary is refused; the backup is not loaded and nothing is marked corrupt", function()
     local path = dir("persist-newer") .. "/save.json"
     Persist.remove(path)

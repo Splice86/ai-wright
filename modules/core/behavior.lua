@@ -5,7 +5,7 @@
 -- conditions it names are small functions a system registers once. A new creature with a
 -- new mind is then a new data file, and no code names a particular creature.
 --
---   -- modules/game/content/behaviors/guard.lua
+--   -- modules/program/content/behaviors/guard.lua
 --   return { type = "selector", children = {
 --     { type = "sequence", children = {
 --       { type = "condition", name = "sees_player" },
@@ -32,7 +32,7 @@
 -- `action`. A node that is still `running` is resumed where it left off next tick.
 --
 -- Boundaries: pure Lua, no love.*. The tree holds no functions and the memory holds no
--- references, so both save with the game and replay exactly. `ctx` is whatever the system
+-- references, so both save with the program and replay exactly. `ctx` is whatever the system
 -- passes: the module never looks inside it.
 local Behavior = {}
 Behavior.__index = Behavior

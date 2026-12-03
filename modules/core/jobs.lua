@@ -6,7 +6,7 @@
 --
 --   local Jobs = require("modules.core.jobs")
 --   local jobs = Jobs.new()
---   local job = jobs:run("modules.game.gen.cave", "generate", { seed = 7, width = 128, height = 96 })
+--   local job = jobs:run("modules.program.gen.cave", "generate", { seed = 7, width = 128, height = 96 })
 --   -- each frame:
 --   jobs:update()
 --   if job.done then
@@ -14,11 +14,11 @@
 --   end
 --
 -- `jobs:run(module, fn, args)` calls `require(module)[fn](args, ctx)` on another thread.
--- A thread is a separate Lua state: it cannot see the game's variables. `args` and the
+-- A thread is a separate Lua state: it cannot see the program's variables. `args` and the
 -- result are plain data (numbers, strings, booleans, nested tables of those), which LÖVE
 -- copies across; LÖVE objects (a ByteData, an ImageData, a Channel) are shared by
 -- reference instead of copied. Nothing else crosses. That is why the code a job runs must
--- be a pure module: no window, no globals from the game, no state that was not passed in.
+-- be a pure module: no window, no globals from the program, no state that was not passed in.
 --
 -- A long job reports as it goes and can be stopped:
 --
@@ -74,7 +74,7 @@ local function default_threads()
 end
 
 --- opts.threads (workers in the pool; false or 0 runs every job inline; default: one per
---- processor, less one for the game), opts.timeout (seconds a job may run, default 60),
+--- processor, less one for the program), opts.timeout (seconds a job may run, default 60),
 --- opts.clock
 function Jobs.new(opts)
   opts = opts or {}

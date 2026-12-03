@@ -8,7 +8,7 @@
 --   temp:stats(now - 60, now)                  -- { count, min, max, first, last, mean, ... }
 --   temp:buckets(now - 60, now, 300)           -- 300 columns, min and max in each
 --
--- Times are numbers in seconds (any clock: game time, os.time, a device's timestamp) and must
+-- Times are numbers in seconds (any clock: program time, os.time, a device's timestamp) and must
 -- not go backwards: equal times are kept, an older one is refused. Values are finite numbers.
 --
 -- Boundaries: pure Lua, no love.*. The series is the program's data; a chart only reads it.

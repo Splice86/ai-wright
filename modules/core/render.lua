@@ -1,6 +1,6 @@
 -- Render: draw a `modules.core.drawlist` with LÖVE.
 --
--- The one place the game's world meets `love.graphics`. It turns asset ids into Images,
+-- The one place the program's world meets `love.graphics`. It turns asset ids into Images,
 -- frame numbers into Quads, and a camera into a transform, and it draws the sorted list.
 --
 --   local Render = require("modules.core.render")

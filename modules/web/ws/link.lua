@@ -79,7 +79,7 @@ end
 
 --- A fresh random(n) -> n bytes with a generator of its own, seeded from /dev/urandom, or
 --- where there is none from the time, a fresh table's address and os.clock. `love.math.random`
---- is LÖVE's one shared generator, seeded with os.time() when the game starts: two games
+--- is LÖVE's one shared generator, seeded with os.time() when the program starts: two programs
 --- started in the same second, or anyone who knows that second, would share or know the
 --- Sec-WebSocket-Key and every mask, which RFC 6455 (10.3) says must be unpredictable.
 --- A link uses one of these unless opts.random is given.
@@ -144,7 +144,7 @@ function Link.new(opts)
   }, Link)
 end
 
---- Apply one command from the game. Returns true, or nil and why.
+--- Apply one command from the program. Returns true, or nil and why.
 function Link:command(cmd, now)
   if self.stopped then return nil, "the link is " .. self.stopped end
   if cmd.op == "send" then return self.session:send(cmd.data, cmd.binary)

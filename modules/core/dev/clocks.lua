@@ -7,10 +7,10 @@
 --   { wall = "2026-11-26T14:03:07.412+01:00",   -- local wall time, milliseconds, UTC offset
 --     uptime = 83.215,                          -- seconds since the program started (monotonic)
 --     frame = 4981,                             -- the frame counter
---     game = { tick = 1200, time = 20.0, paused = false } }   -- the program's own clock, if it has one
+--     program = { tick = 1200, time = 20.0, paused = false } }   -- the program's own clock, if it has one
 --
 --   local clocks = Clocks.new({ mono = love.timer.getTime, frame = function() return dev.frame end,
---     game = function() return { tick = world.tick, time = world.time, paused = world.paused } end })
+--     program = function() return { tick = world.tick, time = world.time, paused = world.paused } end })
 --   record.clock = clocks:stamp()
 --
 -- Wall time has whole seconds from `os.time`; the milliseconds come from the monotonic clock,
@@ -48,14 +48,14 @@ function Clocks.offset(epoch)
 end
 
 --- opts.mono() seconds, monotonic (default love.timer.getTime); opts.time() epoch seconds
---- (default os.time); opts.frame() -> number; opts.game() -> { tick, time, paused } or nil;
+--- (default os.time); opts.frame() -> number; opts.program() -> { tick, time, paused } or nil;
 --- opts.started: the mono reading that is uptime 0 (default: now).
 function Clocks.new(opts)
   opts = opts or {}
   local mono = opts.mono or default_mono
   local time = opts.time or os.time
   local self = setmetatable({
-    mono = mono, time = time, frame_fn = opts.frame, game_fn = opts.game,
+    mono = mono, time = time, frame_fn = opts.frame, program_fn = opts.program,
     started = opts.started or mono(),
   }, Clocks)
   self.last_second = time()
@@ -120,16 +120,16 @@ function Clocks:uptime()
   return math.floor((self.mono() - self.started) * 1000 + 0.5) / 1000
 end
 
---- The clock block: wall, uptime, frame and (when the program has one) game.
+--- The clock block: wall, uptime, frame and (when the program has one) program.
 function Clocks:stamp()
   local out = { wall = self:iso(), uptime = self:uptime() }
   if self.frame_fn then
     local ok, frame = pcall(self.frame_fn)
     if ok then out.frame = frame end
   end
-  if self.game_fn then
-    local ok, game = pcall(self.game_fn)
-    if ok and type(game) == "table" and next(game) ~= nil then out.game = game end
+  if self.program_fn then
+    local ok, program = pcall(self.program_fn)
+    if ok and type(program) == "table" and next(program) ~= nil then out.program = program end
   end
   return out
 end

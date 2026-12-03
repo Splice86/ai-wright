@@ -2,7 +2,7 @@
 --
 -- Text is data. A screen asks for a string by key; which language answers is a setting.
 --
---   -- modules/game/content/text/en.lua
+--   -- modules/program/content/text/en.lua
 --   return {
 --     menu = { start = "Start", quit = "Quit" },
 --     greeting = "Welcome back, {name}.",
@@ -11,7 +11,7 @@
 --
 --   local I18n = require("modules.core.i18n")
 --   local text = I18n.new({ fallback = "en" })
---   text:load_dir("modules/game/content/text", fs)        -- en.lua, de.lua, ... (fs: modules.core.fs)
+--   text:load_dir("modules/program/content/text", fs)        -- en.lua, de.lua, ... (fs: modules.core.fs)
 --   text:set_locale("de")
 --
 --   text:t("menu.start")                          --> "Starten"

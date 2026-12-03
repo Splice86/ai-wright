@@ -27,7 +27,7 @@
 --   memory    for tests, and for a key typed in for this session only.
 --
 -- The keychain and the file are `modules/secrets`'s; this module adds the "env:"/"key:"
--- references, the order and `describe`. `modules/llm` needs `modules/secrets`: a game that
+-- references, the order and `describe`. `modules/llm` needs `modules/secrets`: a program that
 -- copies `modules/llm` copies `modules/secrets` beside it.
 --
 -- Boundaries: an adapter. Starting the OS tools goes through an injected `popen`, so the
@@ -100,7 +100,7 @@ function Credentials.file(opts)
 end
 
 --- A program's shared `modules.secrets` store: "key:<id>" is kept there as "<prefix><id>"
---- (prefix default "llm/"), so one store holds the game's API keys beside its other secrets.
+--- (prefix default "llm/"), so one store holds the program's API keys beside its other secrets.
 function Credentials.store(store, prefix)
   prefix = prefix or "llm/"
   local function name(ref) return prefix .. select(2, split(ref)) end
@@ -113,7 +113,7 @@ function Credentials.store(store, prefix)
   }
 end
 
---- The backends a game should use: the environment, the system keychain when there is one,
+--- The backends a program should use: the environment, the system keychain when there is one,
 --- and otherwise the file. opts.file is the fallback file's path (inside the save
 --- directory); opts.getenv, opts.popen and opts.os are passed through.
 function Credentials.default_backends(opts)

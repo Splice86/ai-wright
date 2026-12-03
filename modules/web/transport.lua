@@ -33,7 +33,7 @@
 --
 -- Boundaries: an adapter, and the only file in modules/web that opens an HTTP connection or
 -- starts a process. It knows HTTP and nothing about what is asked. It must stay requireable
--- on a worker: no window, no state from the game.
+-- on a worker: no window, no state from the program.
 local Transport = {}
 
 Transport.STATUS_MARK = "\n__AI_LOVE_HTTP_STATUS__:"

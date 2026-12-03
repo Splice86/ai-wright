@@ -1,17 +1,17 @@
 -- The dev panel: what the ` key opens.
 --
--- It pauses the game and shows three things: where the game is (paused or running, frame,
+-- It pauses the program and shows three things: where the program is (paused or running, frame,
 -- tick), a log of what has happened (commands, events, errors, reloads, tests, and what the
 -- agent did through its tools), and a few actions. The one that matters most is PIN: it
 -- captures the moment the human paused on (the frame without this panel, the state, their
--- last actions, an optional note) so the agent working in a terminal beside the game can be
+-- last actions, an optional note) so the agent working in a terminal beside the program can be
 -- told "look at what I pinned" and see exactly that.
 --
 -- It is not a chat. The agent lives in a real terminal with the tool of the human's choice
--- and reaches the game through the MCP tools; this panel is the human's side of the same
--- game: pause, look, pin, step, reload, test.
+-- and reaches the program through the MCP tools; this panel is the human's side of the same
+-- program: pause, look, pin, step, reload, test.
 --
--- It owns its own Ui, so a game that does not use ai_love widgets can still open it. While
+-- It owns its own Ui, so a program that does not use ai_love widgets can still open it. While
 -- it is open it captures input. It talks to nothing itself: it calls the callbacks that
 -- dev/init.lua supplies and draws the records it is handed.
 local Ui = require("modules.core")
@@ -46,20 +46,21 @@ Overlay.FILTERS = {
   { value = "all", label = "Everything" },
   { value = "problems", label = "Errors and warnings" },
   { value = "agent", label = "What the agent did" },
-  { value = "game", label = "Commands and events" },
+  { value = "program", label = "Commands and events" },
   { value = "dev", label = "Pins, reloads, tests" },
 }
 
 local AGENT_KINDS = { tool_request = true, tool_response = true, agent = true }
-local GAME_KINDS = { command = true, event = true }
+local PROGRAM_KINDS = { command = true, event = true }
 local DEV_KINDS = { pin = true, reload = true, test = true, screenshot = true, ui = true, session = true }
 
---- Does a ledger record belong under a log filter ("problems", "agent", "game", "dev", or anything else for all)?
+--- Does a ledger record belong under a log filter ("problems", "agent", "program", "dev", or anything else for all)?
 function Overlay.matches(filter, record)
+  if filter == "game" then filter = "program" end  -- the deprecated name of the filter "program"
   if filter == "problems" then return record.level == "error" or record.level == "warn" end
   -- The bridge logs a tool call with the level as the kind and the call as the event.
   if filter == "agent" then return AGENT_KINDS[record.kind] or AGENT_KINDS[record.event] or false end
-  if filter == "game" then return GAME_KINDS[record.kind] or false end
+  if filter == "program" then return PROGRAM_KINDS[record.kind] or false end
   if filter == "dev" then return DEV_KINDS[record.kind] or false end
   return true
 end
@@ -132,14 +133,14 @@ function Overlay:toggle()
   if self.open then self:close() else self:open_panel() end
 end
 
---- Open the panel. The game is paused while it is open.
+--- Open the panel. The program is paused while it is open.
 function Overlay:open_panel()
   self.open = true
   self.ui:focus_on("dev:note")
   if self.on_action then self.on_action("open") end
 end
 
---- Shut the panel and let the game run.
+--- Shut the panel and let the program run.
 function Overlay:close()
   self.open = false
   if self.on_action then self.on_action("close") end
@@ -152,7 +153,7 @@ function Overlay:pin()
   if self.on_action then self.on_action("pin", note) end
 end
 
---- Show the error screen (`info = { summary, hang }`), or take it away (nil). While it shows, the game
+--- Show the error screen (`info = { summary, hang }`), or take it away (nil). While it shows, the program
 --- is not running: the screen says so in plain words, and R asks to continue (the "resume" action).
 function Overlay:set_error(info)
   self.error = info
@@ -185,7 +186,7 @@ end
 function Overlay:textinput(value)
   -- LÖVE emits a textinput event after the keypress that opened or closed the panel. The
   -- toggle key is never text: consume it so it cannot be typed into the note (or leak into
-  -- the game when the panel closes).
+  -- the program when the panel closes).
   if value == "`" or value == "~" then return true end
   if not self.open then return false end
   self.ui:queue_event({ type = "text", text = value })
@@ -233,8 +234,8 @@ function Overlay:update(dt)
   self.ui:begin_frame(math.min(dt or 0, 0.1))
 end
 
---- The error screen: what the human sees while the game is stopped by an error. No traceback: the
---- agent has it. It is drawn in place of the game; the panel still opens over it.
+--- The error screen: what the human sees while the program is stopped by an error. No traceback: the
+--- agent has it. It is drawn in place of the program; the panel still opens over it.
 function Overlay:draw_error()
   local t, ui = self.theme, self.ui
   local root = ui:root()
@@ -266,7 +267,7 @@ function Overlay:visible_records(limit)
   return out
 end
 
---- Draw the panel over the game, when it is open (and the error screen, while there is one).
+--- Draw the panel over the program, when it is open (and the error screen, while there is one).
 function Overlay:draw()
   if not self.open then
     if self.error then

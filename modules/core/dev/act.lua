@@ -1,13 +1,13 @@
 -- One agent step on the program's interface, through the automation layer, across real frames.
 --
--- Behind `game_act`. The steps are `modules.core.automation`'s own (`Bot:click`, `Bot:drag`,
+-- Behind `program_act`. The steps are `modules.core.automation`'s own (`Bot:click`, `Bot:drag`,
 -- `Bot:tap`, `Bot:pinch` ...), so a press is the same pointer events a person makes and a pinch is
 -- the same two fingers. The difference is who draws: in a test the bot draws its own frames; here
--- the game does, so the bot's `step` waits for the game's next frame instead of drawing one. The
--- step runs in a coroutine that `Act.advance` resumes once per frame the game has finished.
+-- the program does, so the bot's `step` waits for the program's next frame instead of drawing one. The
+-- step runs in a coroutine that `Act.advance` resumes once per frame the program has finished.
 --
 --   local ticket = Act.start(ui, { action = "press", target = "label=Save" }, { audit = audit })
---   -- ... the game draws frames; call Act.advance(ui, ticket) after each ...
+--   -- ... the program draws frames; call Act.advance(ui, ticket) after each ...
 --   local result, err = Act.settle(ui, ticket)   -- nil, nil while it is still playing out
 --
 -- Every event is queued with `source = "agent"`, so a locked window (`modules.core.control`)
@@ -70,7 +70,7 @@ local function default_push()
   return nil
 end
 
--- A bot whose frames are the game's: `step` yields until the game has drawn one more frame.
+-- A bot whose frames are the program's: `step` yields until the program has drawn one more frame.
 -- With `push`, its events go to the host's event queue instead of the Ui's (see `host` in `start`).
 local function live_bot(ui, push)
   local bot = automation.new({ ui = ui, build = function() end })
@@ -259,7 +259,7 @@ function Act.start(ui, args, opts)
   return ticket
 end
 
---- Resume the step when the game has drawn the frame it waits for. Returns true when it is done.
+--- Resume the step when the program has drawn the frame it waits for. Returns true when it is done.
 function Act.advance(ui, ticket)
   if ticket.finished then return true end
   if ticket.wait and completed(ui) >= ticket.wait then resume(ticket) end
@@ -300,7 +300,7 @@ function Act.settle(ui, ticket, opts)
   return result
 end
 
---- Give up on a step (the game stopped drawing it): its audit mark is released.
+--- Give up on a step (the program stopped drawing it): its audit mark is released.
 function Act.cancel(ticket)
   ticket.finished = true
   ticket.error = ticket.error or "cancelled"

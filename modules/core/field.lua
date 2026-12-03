@@ -682,7 +682,7 @@ function field.widget(ui, o)
     -- A finger dragging over a field pans the view it is in; touch selects with a long press.
     touch_pan = true,
     secret = o.password or nil,
-    -- What a reader of the zone needs to know about editing it (the agent's `game_text`).
+    -- What a reader of the zone needs to know about editing it (the agent's `program_text`).
     multiline = o.multiline or nil, readonly = o.readonly or nil, max_length = o.max_length,
     cursor = enabled and "ibeam" or nil,
     on_set = function(new_value)

@@ -30,8 +30,8 @@ entities (store the ID).
 
 That is what lets a world be snapshotted, saved, compared in a test and handed to an agent.
 What a *kind* of entity is (a grunt has 20 hp and this sprite) is content: a data file
-under `modules/game/content/entities/`, copied into components at spawn. Component names
-and systems belong to the game module, never to `modules/core`.
+under `modules/program/content/entities/`, copied into components at spawn. Component names
+and systems belong to the program module, never to `modules/core`.
 
 ```lua
 local def = content:get("entity", "grunt")
@@ -145,9 +145,9 @@ batch model is the point.
 - Test snapshot, restore, same observable state.
 - Test same seed and commands, same state.
 
-## Moving a game onto it
+## Moving a program onto it
 
-Do not rewrite a game into ECS because it sounds better. Profile; pick one system with a
+Do not rewrite a program into ECS because it sounds better. Profile; pick one system with a
 measured cost; build the ECS form beside the old one; check they agree; switch that one
 system; repeat. UI, story and unique things stay outside.
 
@@ -166,12 +166,12 @@ system; repeat. UI, story and unique things stay outside.
 
 ## Checklist
 
-- [ ] ECS is used for a measured or structural reason, not for the whole game by default.
+- [ ] ECS is used for a measured or structural reason, not for the whole program by default.
 - [ ] Components hold only data that saves.
 - [ ] Each system has a name, an order and one job, and names no particular kind.
 - [ ] Entity kinds come from content files.
 - [ ] Snapshot/restore is tested.
-- [ ] `game_state` reports entity counts and the key components.
+- [ ] `program_state` reports entity counts and the key components.
 - [ ] A headless suite reproduces each system's result.
 
 ## Tests

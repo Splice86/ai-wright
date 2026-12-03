@@ -32,9 +32,9 @@ local function find(records, field, value)
   return nil
 end
 
---- A game the specs can break on purpose: a module whose version decides whether it fails, a Dev with a
+--- A program the specs can break on purpose: a module whose version decides whether it fails, a Dev with a
 --- reload adapter for it, and LÖVE callbacks installed through the dev layer (put back by `done`).
-local function game(name, opts)
+local function program(name, opts)
   opts = opts or {}
   local module = "ai_love_spec_safe_" .. name
   local world = { version = 1, fails = {}, score = 0, updates = 0, draws = 0, keys = 0 }
@@ -56,7 +56,7 @@ local function game(name, opts)
   end
   local code = require(module)
   local dir = helpers.tmp_path("safe-" .. name)
-  os.remove(dir .. "/to_game.jsonl"); os.remove(dir .. "/to_bridge.jsonl"); os.remove(dir .. "/ledger.jsonl")
+  os.remove(dir .. "/to_program.jsonl"); os.remove(dir .. "/to_bridge.jsonl"); os.remove(dir .. "/ledger.jsonl")
   local saved = {}
   for _, callback in ipairs(Dev.CALLBACKS) do saved[callback] = love[callback] end
   love.update = function(dt) code.update(dt) end
@@ -85,11 +85,11 @@ local function game(name, opts)
     return dev:apply_reload({ module })
   end
   function env.code() return code end
-  --- Send a request on the bridge's channel, run a frame, and return the game's answer.
+  --- Send a request on the bridge's channel, run a frame, and return the program's answer.
   function env.request(tool, args)
     env.n = (env.n or 0) + 1
     local id = "spec-" .. env.n
-    local handle = assert(io.open(dir .. "/to_game.jsonl", "ab"))
+    local handle = assert(io.open(dir .. "/to_program.jsonl", "ab"))
     handle:write(json.encode({ type = "request", id = id, name = tool, args = args or {} }) .. "\n")
     handle:close()
     for _ = 1, 3 do
@@ -140,9 +140,9 @@ return function(t)
     t.eq(failure.where, "draw")
     t.contains(failure.file, "safe_run_spec.lua")
     t.ok(type(failure.line) == "number" and failure.line > 0)
-    t.eq(Guard.locate("modules/game/ui.lua:42: boom"), "modules/game/ui.lua")
-    t.eq(select(2, Guard.locate("modules/game/ui.lua:42: boom")), 42)
-    t.eq(Guard.locate("no place", "stack traceback:\n\t[C]: in function 'error'\n\tgame/rules.lua:7: in f"), "game/rules.lua")
+    t.eq(Guard.locate("modules/program/ui.lua:42: boom"), "modules/program/ui.lua")
+    t.eq(select(2, Guard.locate("modules/program/ui.lua:42: boom")), 42)
+    t.eq(Guard.locate("no place", "stack traceback:\n\t[C]: in function 'error'\n\tprogram/rules.lua:7: in f"), "program/rules.lua")
   end)
 
   t.test("the guard's hook interrupts an interpreted infinite loop", function()
@@ -174,8 +174,8 @@ return function(t)
   -- Rollback after a reload --------------------------------------------------------------------
 
   for _, where in ipairs({ "update", "draw", "keypressed" }) do
-    t.test("an error in " .. where .. " soon after a reload rolls that reload back and the game keeps running", function()
-      local env = game("rollback-" .. where)
+    t.test("an error in " .. where .. " soon after a reload rolls that reload back and the program keeps running", function()
+      local env = program("rollback-" .. where)
       local dev, world = env.dev, env.world
       env.frame(3)
       t.eq(world.updates, 3)
@@ -204,7 +204,7 @@ return function(t)
   end
 
   t.test("an error long after a reload is not blamed on it: it enters the error state", function()
-    local env = game("late", { safe = { watchdog = false, rollback_seconds = 0, rollback_frames = 2 } })
+    local env = program("late", { safe = { watchdog = false, rollback_seconds = 0, rollback_frames = 2 } })
     env.save(2)
     env.frame(5)
     env.world.fails.update = 2
@@ -215,7 +215,7 @@ return function(t)
   end)
 
   t.test("an error within 10 s but many frames after a reload is not blamed on it: both limits must hold", function()
-    local env = game("late-frames", { safe = { watchdog = false, rollback_seconds = 10, rollback_frames = 3 } })
+    local env = program("late-frames", { safe = { watchdog = false, rollback_seconds = 10, rollback_frames = 3 } })
     env.save(2)
     env.frame(5)                              -- 5 frames, well within 10 s
     env.world.fails.update = 2
@@ -226,7 +226,7 @@ return function(t)
   end)
 
   t.test("a rollback limit set to false is not applied", function()
-    local env = game("no-frame-limit", { safe = { watchdog = false, rollback_seconds = 10, rollback_frames = false } })
+    local env = program("no-frame-limit", { safe = { watchdog = false, rollback_seconds = 10, rollback_frames = false } })
     env.save(2)
     env.frame(200)
     env.world.fails.update = 2
@@ -235,9 +235,9 @@ return function(t)
     env.done()
   end)
 
-  t.test("resume { restart = true } whose restart fails and is rolled back says so, and the game runs", function()
+  t.test("resume { restart = true } whose restart fails and is rolled back says so, and the program runs", function()
     local env
-    env = game("restart-rollback", { restart = function() env.code().update() end })
+    env = program("restart-rollback", { restart = function() env.code().update() end })
     env.world.fails.update = 2
     env.save(2)                               -- new code that fails in update
     env.dev:enter_error_state({ message = "stopped", where = "update" }, {})
@@ -257,7 +257,7 @@ return function(t)
   -- The error state ----------------------------------------------------------------------------
 
   t.test("an error with no reload behind it stops the program, and every dev tool still answers", function()
-    local env = game("state")
+    local env = program("state")
     local dev, world = env.dev, env.world
     env.frame(2)
     world.fails.update = 1
@@ -298,7 +298,7 @@ return function(t)
     t.eq(dev:is_open(), true)
     dev:keypressed("escape"); env.frame()
 
-    -- A fix, saved: the reload succeeds and the game resumes from where it was.
+    -- A fix, saved: the reload succeeds and the program resumes from where it was.
     local reload = env.request("reload", { paths = { env.module } })
     t.eq(reload.ok, true); t.eq(reload.result.resumed, true)
     t.eq(dev.broken, nil)
@@ -310,13 +310,13 @@ return function(t)
   end)
 
   t.test("a fix that fails again soon after resuming is not rolled back into the code that broke", function()
-    local env = game("again")
+    local env = program("again")
     env.world.fails.update = 1
     env.frame()
     t.ok(env.dev.broken)
     env.world.fails.update = 2
     env.save(2)
-    t.eq(env.dev.broken, nil, "the reload resumed the game")
+    t.eq(env.dev.broken, nil, "the reload resumed the program")
     env.frame()
     t.ok(env.dev.broken, "the new code failed too: the error state, not a rollback to the broken code")
     t.eq(env.code().version, 2)
@@ -325,7 +325,7 @@ return function(t)
 
   t.test("resume continues from the error state, restart rebuilds first, and R on the error screen continues", function()
     local restarts = 0
-    local env = game("resume", { restart = function() restarts = restarts + 1 end })
+    local env = program("resume", { restart = function() restarts = restarts + 1 end })
     local answer = env.request("resume")
     t.eq(answer.ok, true); t.eq(answer.result.resumed, false, "nothing to resume while running")
     env.world.fails.update = 1
@@ -349,7 +349,7 @@ return function(t)
   end)
 
   t.test("the error screen: every control can be pressed without raising", function()
-    local env = game("exercise")
+    local env = program("exercise")
     env.world.fails.update = 1
     env.frame(2)
     local Testkit = require("modules.core.dev.testkit")
@@ -367,9 +367,9 @@ return function(t)
   end)
 
   t.test("an infinite loop in program code is interrupted by the watchdog and enters the error state", function()
-    local env = game("hang", { safe = { watchdog = false, hang_seconds = 0.2 } })
+    local env = program("hang", { safe = { watchdog = false, hang_seconds = 0.2 } })
     env.frame()
-    env.code().update = interpreted_spin     -- the game's module, as the wrapped love.update calls it
+    env.code().update = interpreted_spin     -- the program's module, as the wrapped love.update calls it
     local started = now()
     love.update(1 / 60)
     t.ok(now() - started < 3, "the frame ended")
@@ -383,7 +383,7 @@ return function(t)
   end)
 
   t.test("an error in the dev platform itself is not contained: it reaches the crash handler", function()
-    local env = game("platform")
+    local env = program("platform")
     env.dev.bridge.poll = function() error("the bridge broke") end
     local ok, err = pcall(love.update, 1 / 60)
     t.eq(ok, false); t.contains(err, "the bridge broke")
@@ -391,7 +391,7 @@ return function(t)
   end)
 
   t.test("safe = false calls the program directly: an error ends the process as in a release build", function()
-    local env = game("unsafe", { safe = false })
+    local env = program("unsafe", { safe = false })
     env.world.fails.update = 1
     local ok, err = pcall(love.update, 1 / 60)
     t.eq(ok, false); t.contains(err, "attempt to index")
@@ -400,7 +400,7 @@ return function(t)
   end)
 
   t.test("a dead thread is a record, not a crash; a program's own threaderror is still called", function()
-    local env = game("threaderror")
+    local env = program("threaderror")
     t.eq(Dev.is_love_default(function() end), false)
     love.threaderror(nil, "worker: boom")
     t.ok(find(env.dev.ledger:recent(20), "event", "thread_error"), "logged")
@@ -457,7 +457,7 @@ return function(t)
     t.ok(find(lines_of(dir .. "/ledger.jsonl"), "event", "hang_exit"))
   end)
 
-  t.test("in the real love.run, a runtime error and a dead worker thread leave the game running", function()
+  t.test("in the real love.run, a runtime error and a dead worker thread leave the program running", function()
     local dir = helpers.tmp_path("safe-survive")
     fileio.ensure_dir(dir)
     os.remove(dir .. "/ledger.jsonl")

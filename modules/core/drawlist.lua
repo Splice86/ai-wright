@@ -8,7 +8,7 @@
 --   local DrawList = require("modules.core.drawlist")
 --   local list = DrawList.new({ layers = { "ground", "units", "effects", "overlay" } })
 --
---   -- each frame, in modules/game/render/*.lua
+--   -- each frame, in modules/program/render/*.lua
 --   list:clear()
 --   list:sprite({ image = "tiles", frame = 12, x = 64, y = 32, layer = "ground" })
 --   list:sprite({ image = def.sprite, frame = anim:frame(), x = unit.x, y = unit.y, layer = "units", z = unit.y,
@@ -21,7 +21,7 @@
 -- Items draw layer by layer in the order the layers were declared; inside a layer by `z`
 -- (low first: use the y coordinate for a top-down world) and then in the order they were
 -- added. Gray-box work needs no art at all: `rect`, `circle`, `line` and `text` are enough
--- to make a game playable, and a sprite whose image is missing is drawn as its box.
+-- to make a program playable, and a sprite whose image is missing is drawn as its box.
 --
 -- Boundaries: pure Lua, no love.*. A sprite names an image by asset id and a frame by
 -- number; it holds no Image and no Quad. Positions are world coordinates; the camera is the
@@ -133,7 +133,7 @@ function DrawList:visible(x, y, w, h)
   return out
 end
 
---- How many items are on each layer: a line for `game_state` or a test.
+--- How many items are on each layer: a line for `program_state` or a test.
 function DrawList:stats()
   local by_layer = {}
   for index = 1, self.count do

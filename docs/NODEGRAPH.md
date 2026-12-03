@@ -53,8 +53,8 @@ A graph is a plain table that encodes to JSON as it is:
 No node type is named in code. A set of types is two folders:
 
 ```text
-modules/game/content/node_types/   http_get.lua  parse_json.lua  notify.lua  ...
-modules/game/content/port_kinds/   flow.lua  text.lua  number.lua  rows.lua
+modules/program/content/node_types/   http_get.lua  parse_json.lua  notify.lua  ...
+modules/program/content/port_kinds/   flow.lua  text.lua  number.lua  rows.lua
 ```
 
 ```lua
@@ -85,8 +85,8 @@ return { label = "Text", color = { 0.49, 0.70, 0.94 }, accepts = { "number" } }
 local Types = require("modules.nodegraph.types")
 local fs = require("modules.core.fs").love()
 local types = Types.new({ acyclic = true })
-types:load_kinds("modules/game/content/port_kinds", fs)
-local count, errors = types:load_dir("modules/game/content/node_types", fs)
+types:load_kinds("modules/program/content/port_kinds", fs)
+local count, errors = types:load_dir("modules/program/content/node_types", fs)
 ```
 
 A bad file (a typo in a field, a function, two ports with one name, a default of the wrong

@@ -1,4 +1,4 @@
--- modules.web: talk to web services from a game, a tool or an editor. Optional, and a
+-- modules.web: talk to web services from a program, a tool or an editor. Optional, and a
 -- sibling of `modules/core`, not part of it: a program that calls an HTTP API or follows a
 -- WebSocket feed copies `modules/web` beside `core`; one that does not carries nothing.
 -- `modules/llm` is built on it.

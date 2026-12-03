@@ -1,9 +1,9 @@
 -- Physics: LÖVE's Box2D behind ids, so the simulation never holds a physics object.
 --
--- Use this when a game needs what `modules.core.collide` does not do: bodies that rotate,
+-- Use this when a program needs what `modules.core.collide` does not do: bodies that rotate,
 -- stack, bounce and slide with friction. Box2D is compiled, tested and already in LÖVE; do
 -- not write a solver. Bodies here are boxes and circles; joints, polygons and chains are
--- not wrapped yet (add them to this adapter when a game needs one, rather than reaching
+-- not wrapped yet (add them to this adapter when a program needs one, rather than reaching
 -- past it for `love.physics`).
 --
 --   local Physics = require("modules.core.physics")
@@ -19,15 +19,15 @@
 --   -- after each step the bus hears: contact_began / contact_ended { a = id, b = id, sensor }
 --
 -- Everything is addressed by the id you gave: an entity id, a string. The Body, Shape and
--- Fixture objects stay inside this module, so the game's state remains plain data that
+-- Fixture objects stay inside this module, so the program's state remains plain data that
 -- saves, snapshots and crosses to a test.
 --
 -- **Box2D is not bit-identical across platforms or even runs.** Do not expect a replay to
 -- match. Save positions and velocities (`physics:snapshot()`), not the world, and keep
 -- anything that must replay exactly (turn order, damage, spawning) in your own rules. If a
--- game must replay exactly, use `collide` and a fixed step instead of this module.
+-- program must replay exactly, use `collide` and a fixed step instead of this module.
 --
--- Positions are the centre of the body, in the same units as the rest of the game;
+-- Positions are the centre of the body, in the same units as the rest of the program;
 -- `meter` (default 64) only tells Box2D how big a metre is so its tuning behaves.
 --
 -- Boundaries: an adapter over `love.physics`. Contacts are collected during the step and
@@ -192,7 +192,7 @@ function Physics:teleport(id, x, y, stop)
 end
 
 --- Call fn(id, x, y, angle, vx, vy) for every moving body, in the order they were added:
---- how positions get back into the game's own state after a step.
+--- how positions get back into the program's own state after a step.
 function Physics:sync(fn)
   for _, id in ipairs(self.order) do
     local entry = self.bodies[id]
@@ -235,7 +235,7 @@ function Physics:query(x, y, w, h)
 end
 
 --- Positions and velocities as data: { { id, x, y, angle, vx, vy, spin } }. This, plus the
---- specs the game added the bodies with, is what to save.
+--- specs the program added the bodies with, is what to save.
 function Physics:snapshot()
   local out = {}
   for index, id in ipairs(self.order) do

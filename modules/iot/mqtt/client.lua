@@ -1,5 +1,5 @@
--- Client: the game's handle on one MQTT connection. It never blocks: the connection lives on
--- a worker thread, and the game reads what arrived once per frame.
+-- Client: the program's handle on one MQTT connection. It never blocks: the connection lives on
+-- a worker thread, and the program reads what arrived once per frame.
 --
 --   local Jobs = require("modules.core.jobs")
 --   local MQTT = require("modules.iot.mqtt.client")
@@ -19,7 +19,7 @@
 --
 -- The events are the session's (see `session.lua`): connected, refused, message, subscribed,
 -- unsubscribed, delivered, offline (with reason and retry_in), plus overflow (messages dropped
--- because the game did not read them) and closed.
+-- because the program did not read them) and closed.
 --
 -- In-process instead, with no thread (tests, the fake broker): pass `link = Link.new{...}`
 -- and the client steps it on every `receive`.

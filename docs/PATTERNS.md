@@ -17,12 +17,12 @@ that solves it. Do not generate a pattern because it is famous.
 
 | Problem | Use | Module | Avoid when |
 |---|---|---|---|
-| Frame-rate-dependent simulation | fixed timestep | `time` | turn-based games with no real-time sim |
+| Frame-rate-dependent simulation | fixed timestep | `time` | turn-based programs with no real-time sim |
 | A large update function | ordered systems | `store`, `ecs` | one small state transition |
 | Shared behavior across entities | composition / ECS | `ecs` | every entity is unique and hand-scripted |
 | New kinds should be data | type object | `content` | there is one kind and it will stay one |
 | AI/player mode changes | state machine | `fsm` | two boolean flags are genuinely enough |
-| Which screen the game is on | scene stack | `scenes` | the game has one screen |
+| Which screen the program is on | scene stack | `scenes` | the program has one screen |
 | One change must notify many consumers | events | `events` | a direct return value is enough |
 | An action must be queued, logged, undone or replayed | commands | `commands` | a pure calculation with no persistence |
 | Frequent spawn/destroy stutters | object pool | `pool` | objects are few or long-lived |
@@ -35,7 +35,7 @@ that solves it. Do not generate a pattern because it is famous.
 
 The modules' APIs are in [`MODULES.md`](MODULES.md).
 
-## Game loop
+## Program loop
 
 **Use when:** real-time simulation.
 
@@ -104,7 +104,7 @@ automata, fluid/grid simulation, pathfinding fields, dirty map passes.
 - one atomic `swap()` after the whole step;
 - never mix front/back inside one pass.
 
-`modules/core/double_buffer.lua` supplies the swap; the grid belongs to the game. This is
+`modules/core/double_buffer.lua` supplies the swap; the grid belongs to the program. This is
 also the mental model behind rendering back buffers.
 
 ## Type Object / data-driven kinds
@@ -122,7 +122,7 @@ This is the data-driven design foundation. Do not put behavior functions in a ty
 put behavior in systems or in a validated behavior ID that systems interpret.
 
 `modules/core/content.lua` is the implementation: one data file per definition in a folder
-per kind, checked against a schema when it loads. The layout is in `GAME_STRUCTURE.md`.
+per kind, checked against a schema when it loads. The layout is in `PROGRAM_STRUCTURE.md`.
 
 ## State machine
 
@@ -137,8 +137,8 @@ per kind, checked against a schema when it loads. The layout is in `GAME_STRUCTU
 
 **Hierarchical machines** share parent behavior across child states (for example combat
 with attack/block/dodge). **Pushdown automata** use a stack for pause/settings/dialog
-return. Keep both as game-level composition; `modules/core/fsm.lua` provides the basic
-machine and stack, not game-specific states.
+return. Keep both as program-level composition; `modules/core/fsm.lua` provides the basic
+machine and stack, not program-specific states.
 
 **Avoid when:** the “states” are orthogonal booleans (alive, visible, moving). Use flags or
 a component instead. Do not create a state machine per object if a shared table of states
@@ -152,8 +152,8 @@ and transitions is enough.
 - push/pop restores the previous state and payload;
 - a test covers transition order.
 
-Implemented by `modules/core/fsm.lua`. Keep game-specific states in `modules/game`. For
-the stack of screens a game is on (title, play, pause), use `modules/core/scenes.lua`.
+Implemented by `modules/core/fsm.lua`. Keep program-specific states in `modules/program`. For
+the stack of screens a program is on (title, play, pause), use `modules/core/scenes.lua`.
 
 ## Observer / events
 
@@ -200,10 +200,10 @@ and a person must use the same pipeline.
 
 **Classic command roles:** invoker (input/menu/AI), command (the request data),
 receiver (the state/system that applies it), client (wiring). `commands.lua` combines the
-invoker/queue/history; the game supplies the receiver through `apply`.
+invoker/queue/history; the program supplies the receiver through `apply`.
 
 **Beyond undo:** queuing, logging, replay, remappable input and macro commands. A macro is
-a command that runs child commands; implement it in the game module when needed. Undo
+a command that runs child commands; implement it in the program module when needed. Undo
 requires each command to capture enough state to reverse itself; `commands.lua` records
 history but does not assume every action is reversible; `history.lua` adds undo/redo for
 the commands that say how to reverse themselves.
@@ -261,7 +261,7 @@ usually content/data architecture, not a new class hierarchy.
 
 Do not add a spatial structure before measuring. Keep query results as IDs, not live
 object graphs, so snapshots and agents can read them. A uniform grid is the portable first
-step (`modules/core/spatial.lua`); quadtree/BVH are game- or scale-specific.
+step (`modules/core/spatial.lua`); quadtree/BVH are program- or scale-specific.
 
 ## Dirty flag
 
@@ -277,11 +277,11 @@ step (`modules/core/spatial.lua`); quadtree/BVH are game- or scale-specific.
 
 Do not let dirty flags become hidden second state that nobody can explain. Expose the
 invalidation rule in code and test it. `modules/core/dirty.lua` provides the cache,
-invalidation, version and peek; the game owns every invalidation path.
+invalidation, version and peek; the program owns every invalidation path.
 
 ## Singleton and service locator
 
-Default: **do not use them** for game managers.
+Default: **do not use them** for program managers.
 
 - Pass services into the session/store/module constructor.
 - Use an adapter table for platform services (audio, save, render).
@@ -292,7 +292,7 @@ Default: **do not use them** for game managers.
 
 ## Classic GoF companions
 
-These are useful alongside the game patterns:
+These are useful alongside the program patterns:
 
 - **Factory**: construct entities/items from data; keep creation rules in one place.
 - **Strategy**: swap AI/selection/camera behavior behind one interface; do not branch on
@@ -314,10 +314,10 @@ Use them where they remove duplication or branching, not as extra layers by defa
 | Magic numbers | tuning values scattered in code | content and tuning data |
 | Content in code | `if kind == "grunt"`; a new unit needs a code change | a definition file per thing, generic rules |
 | Deep inheritance | subclasses override half the parent | composition / ECS |
-| Rules in UI | a screen decides gameplay | move the decision to mechanics, send a command |
+| Rules in UI | a screen decides program | move the decision to mechanics, send a command |
 | Hard-coded dependencies | tests cannot replace audio, save or render | adapters, injected |
 | Allocation in hot loops | GC spikes and stutter | reuse; no per-frame tables, closures, strings or `require` |
-| Blocking the frame | the game freezes on a save, a load or a request | a job on a worker (`THREADING.md`) |
+| Blocking the frame | the program freezes on a save, a load or a request | a job on a worker (`THREADING.md`) |
 | Unbounded event chains | a change is impossible to trace | scoped events, explicit command/event flow |
 | Premature ECS, pooling or patterns | complexity with no measured gain | start simple; profile first |
 | Unasked-for features | screens, buttons and options nobody requested | build what was asked (`AGENTS.md`, "Stay in scope") |

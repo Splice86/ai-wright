@@ -11,8 +11,8 @@ Each topic has one home. Other documents link to it instead of repeating it.
 | I need to | Read |
 |---|---|
 | know the build order and what must exist before what | [`FOUNDATION_FIRST.md`](FOUNDATION_FIRST.md) |
-| write the feature set with the human (`GAME_SPEC.md`) | [`FEATURE_SET_TEMPLATE.md`](FEATURE_SET_TEMPLATE.md) |
-| know where a file goes; keep content, logic and media apart | [`GAME_STRUCTURE.md`](GAME_STRUCTURE.md) |
+| write the feature set with the human (`PROGRAM_SPEC.md`) | [`FEATURE_SET_TEMPLATE.md`](FEATURE_SET_TEMPLATE.md) |
+| know where a file goes; keep content, logic and media apart | [`PROGRAM_STRUCTURE.md`](PROGRAM_STRUCTURE.md) |
 | decide how layers talk; time steps; events and commands | [`ARCHITECTURE.md`](ARCHITECTURE.md) |
 | find a module for a mechanism, or the LÖVE built-in that does it | [`MODULES.md`](MODULES.md), then `Manifest.describe()` |
 | pick a pattern for a problem, and know when not to | [`PATTERNS.md`](PATTERNS.md) |
@@ -76,7 +76,7 @@ Each topic has one home. Other documents link to it instead of repeating it.
 |---|---|
 | Orientation and what to read first | `START_HERE.md` |
 | Rules an agent must follow | `AGENTS.md` |
-| The step-by-step workflow | `agent/skills/ai-love-game-dev/SKILL.md` (in a program: `.agents/skills/`) |
+| The step-by-step workflow | `agent/skills/ai-love-program-dev/SKILL.md` (in a program: `.agents/skills/`) |
 | Machine-readable module index | `modules/core/manifest.lua` |
 | Prompt templates | `agent/prompts/` (in a program: `.pi/prompts/`) |
-| A program's own feature contract | `GAME_SPEC.md` in the program's root |
+| A program's own feature contract | `PROGRAM_SPEC.md` in the program's root |

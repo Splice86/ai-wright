@@ -93,7 +93,7 @@ rec:close(); mqtt:close(); jobs:shutdown()
 ```
 
 Use a clock that survives a restart (`os.time()`, or the device's own timestamp) for anything
-recorded: game time starts again at zero, and a time older than what is on disk is refused.
+recorded: program time starts again at zero, and a time older than what is on disk is refused.
 
 ## API
 

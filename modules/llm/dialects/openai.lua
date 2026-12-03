@@ -1,6 +1,6 @@
 -- The OpenAI chat-completions dialect.
 --
--- The wire format spoken by OpenAI and by almost every server a game hosts itself:
+-- The wire format spoken by OpenAI and by almost every server a program hosts itself:
 -- llama.cpp's server, vLLM, Ollama, LM Studio, and by OpenRouter. This module is the only
 -- place that format appears. It is pure functions over data: build a request, read a
 -- response, fold a stream of chunks into one.

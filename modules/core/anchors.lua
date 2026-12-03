@@ -1,7 +1,7 @@
 -- anchors: where screen-space UI goes for points in the world. It never draws.
 --
 -- A name over a unit, a health bar, an objective marker: each belongs to a point in the
--- world but is drawn at a constant pixel size on the screen. Each frame the game hands over
+-- world but is drawn at a constant pixel size on the screen. Each frame the program hands over
 -- the items and a view; it gets back one placement per item, as plain data:
 --
 --   local Anchors = require("modules.core.anchors")
@@ -18,7 +18,7 @@
 -- w =, h = (its box in pixels), priority = (higher keeps its place), ox =, oy = (the box's
 -- top-left relative to the point; default centred), edge_w =, edge_h = (the box when shown
 -- as an edge indicator; default w, h) }. An item may also give `behind = true` with sx, sy
--- when it was projected by the game and lies behind the eye: sx, sy then only say which way.
+-- when it was projected by the program and lies behind the eye: sx, sy then only say which way.
 --
 -- A placement is { id, item, state, edge, x, y, bx, by, w, h, row, side, dx, dy, angle,
 -- crowded }:

@@ -15,7 +15,7 @@
 -- unreadable primary is preserved as `.corrupt` before falling back. A file from a newer
 -- version is never loaded: reading it fails with "newer save version N", leaving the
 -- primary and the backup alone (it is not corrupt, and an older backup is not the player's
--- latest game). Unknown older versions are rejected unless a migration exists.
+-- latest program). Unknown older versions are rejected unless a migration exists.
 --
 -- Paths are real file paths. `Persist.save_path("slot1.json")` gives one inside the
 -- player's LÖVE save directory; a test passes a scratch path instead and never touches it.

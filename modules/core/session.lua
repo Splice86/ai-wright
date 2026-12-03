@@ -10,7 +10,7 @@
 -- packets never makes it wait for the rest. A frame longer than `session.max_frame` bytes (16 MiB) is refused:
 -- the session is closed and `poll` returns nil and why, rather than allocate whatever a bad header says.
 --
--- This module is optional: a normal LÖVE program does not need it. It is for a game or tool whose UI is driven by a
+-- This module is optional: a normal LÖVE program does not need it. It is for a program or tool whose UI is driven by a
 -- separate process that speaks the wire format below.
 --
 -- PLATFORM: Linux only, today. `ai_love_sockaddr_un` below is the Linux layout (`unsigned short` family, 108-byte

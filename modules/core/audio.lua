@@ -24,7 +24,7 @@
 --
 -- Sound in space is the same call in a 2D and a 3D game: give `play` a position and tell
 -- the audio where the listener is, each frame. A sound with `near` and `far` is at full
--- volume within `near` and silent beyond `far`, in whatever units the game uses (metres in
+-- volume within `near` and silent beyond `far`, in whatever units the program uses (metres in
 -- 3D, pixels in 2D), and pans left and right by where it is. A sound played without a
 -- position is heard as it is, wherever the listener stands (music, the UI). Note that
 -- LÖVE positions only mono files; a stereo file plays unpositioned.
@@ -111,7 +111,7 @@ function Audio.new(opts)
 end
 
 --- Where the listener is and which way it faces. Only the position is needed for a 2D
---- game (`set_listener(x, y)`): the default facing puts +x on the right.
+--- program (`set_listener(x, y)`): the default facing puts +x on the right.
 function Audio:set_listener(x, y, z, fx, fy, fz, ux, uy, uz)
   local ears = self.ears
   ears.x, ears.y, ears.z = x or 0, y or 0, z or 0

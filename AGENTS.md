@@ -9,7 +9,7 @@ callable, inspectable, testable and recoverable by an agent, and everything the 
 must be built for a person.
 
 This is ai_love: an AI-first toolkit for building LÖVE programs. This file is the same in
-the toolkit's own repository and in every game or program made from it (`tools/new-project.sh`
+the toolkit's own repository and in every program made from it (`tools/new-project.sh`
 and `tools/new-program.sh --kind dashboard|kiosk|llm` copy it). Follow these rules unless the human explicitly overrides them.
 
 **Read `START_HERE.md` first, once per session.** It lays out what exists, where it is, and
@@ -34,7 +34,7 @@ Build what was asked for, and only that.
 
 - **Add nothing that was not requested.** No extra screens, panels, buttons, menus, HUD
   elements, options, settings, tooltips, animations, sounds, effects or modes. If it is not
-  in the request or in `GAME_SPEC.md`, it does not go in.
+  in the request or in `PROGRAM_SPEC.md`, it does not go in.
 - **Change nothing that was not part of the task.** No drive-by refactors, renames,
   reformatting, restyling or "improvements" to code or screens the task does not touch.
 - **The smallest change that does the job is the right one.** One control, not a panel of
@@ -57,7 +57,7 @@ Keep these layers separate:
 1. **Mechanics / simulation** — pure Lua data and rules. No `love.*`, no rendering, no
    input devices, no audio. Deterministic, testable headlessly.
 2. **Presentation / UI** — ai_love widgets, scenes, animation, theme. Reads state and
-   sends commands; it does not own gameplay rules.
+   sends commands; it does not own program rules.
 3. **Platform / host adapters** — LÖVE callbacks, file watching, threads, screenshots,
    audio, the dev bridge. Thin, replaceable edges.
 4. **Content** — data tables, campaign files, tuning, text. Data, not branches in code.
@@ -66,17 +66,17 @@ If code in layer 1 requires `love.graphics`, `love.audio`, `love.keyboard`, or a
 the boundary is wrong. Move the effect to the adapter and keep the decision in the core.
 
 `modules/core` is the vendored toolkit and is general-purpose: it must stay usable for an
-editor, a dashboard, a tool or a game. Do not edit it per game, and do not add a HUD, a
-minimap, unit or weapon screens, or any genre's content to it. A game lives in
-`modules/game`; any other program lives in `modules/program`.
+editor, a dashboard, a tool or a game. Do not edit it per program, and do not add a HUD, a
+minimap, unit or weapon screens, or any genre's content to it. A program's own code lives
+in `modules/program`.
 
 ## Project structure
 
 A thing lives with its own kind, apart from code that is not specific to it. The layout
-and the reasons are in `docs/GAME_STRUCTURE.md`; the rules are:
+and the reasons are in `docs/PROGRAM_STRUCTURE.md`; the rules are:
 
 - **One definition, one data file, in a folder for its kind**:
-  `modules/game/content/entities/grunt.lua`, `content/maps/level01.lua`,
+  `modules/program/content/entities/grunt.lua`, `content/maps/level01.lua`,
   `content/items/sword.lua`. A content file returns a plain table: no functions, no
   `require`, no LÖVE. Load and validate it with `modules.core.content`.
 - **Logic is generic over content.** No rule, system or screen names a particular entity,
@@ -105,9 +105,9 @@ and the reasons are in `docs/GAME_STRUCTURE.md`; the rules are:
 - Use what exists before writing it: a module in `modules/core` (`docs/MODULES.md`), then a
   LÖVE built-in (`love.physics`, `love.math.noise`, `ParticleSystem`, `SpriteBatch`,
   `love.thread`). FFI and C are last resorts with a measured reason (`docs/NATIVE.md`).
-- Keep gameplay and presentation data separate: a weapon definition is data; a weapon
+- Keep program and presentation data separate: a weapon definition is data; a weapon
   icon is presentation.
-- Prefer data-driven content to `if type == ...` branches in gameplay code.
+- Prefer data-driven content to `if type == ...` branches in program code.
 - A module that can be reloaded must not hold long-lived closures to functions in a
   module that gets replaced. Rebuild owners and re-subscribe on reload.
 - Never call a caller's callback while iterating a list the caller owns. Note what
@@ -137,14 +137,14 @@ The rules and the examples are in `docs/THREADING.md`.
 
 Use the dev platform, not guesswork:
 
-1. Read the current moment: `game_state`, `game_context`, `game_logs`, `game_events`.
-   Capture a frame with `game_screenshot` when what is on screen matters. When the human
-   says they pinned something, or "look at this", call `game_pin` first: it is the exact
+1. Read the current moment: `program_state`, `program_context`, `program_logs`, `program_events`.
+   Capture a frame with `program_screenshot` when what is on screen matters. When the human
+   says they pinned something, or "look at this", call `program_pin` first: it is the exact
    frame, state and note from the moment they paused on.
 2. Make the smallest change that can be verified.
-3. Prove the logic without a window: `love . --test`, or `game_test` in the running program.
+3. Prove the logic without a window: `love . --test`, or `program_test` in the running program.
 4. If the change is in a watched, reloadable module, the program reloads it when the file is
-   saved. Read the result in `game_logs` (kind `reload`), or call `game_reload` to force
+   saved. Read the result in `program_logs` (kind `reload`), or call `program_reload` to force
    it and get the report. Restart only for the bootstrap, the host wiring or the bridge.
 5. If the change is visible, capture a new frame and compare it with the previous one.
 6. If the reload fails or the frame is wrong, roll back or fix the reported error. Do
@@ -164,7 +164,7 @@ commands and how to write each kind of suite are in `docs/TESTING.md`.
 3. **The real window**: a `--drive` plan, when the real backend, loop or host is the question.
 4. **Appearance**: a screenshot, when the look is the question. One frame, deliberately.
 
-- Every gameplay rule that can regress has a headless test. Every control the human can use
+- Every program rule that can regress has a headless test. Every control the human can use
   has an id and a headless interface test.
 - Every screen has a press-everything test: `Testkit.exercise(screen)` performs every action
   on every control and fails on the first one that raises. Write it when the screen is
@@ -205,7 +205,7 @@ The API is in `docs/UI_REFERENCE.md`.
 - A window driven by an agent should be marked with `modules.core.control`.
 - `locked` blocks human input and shows a banner; `warn` allows input with a warning.
 - Agent/accessibility/plan events carry `source = "agent"`; host events are human.
-- Lock the window with `game_control { mode = "locked" }` while you drive the program, and
+- Lock the window with `program_control { mode = "locked" }` while you drive the program, and
   set it back to `"off"` when you are done. Nothing locks it implicitly. Do not fake a
   lock by ignoring mouse events in one widget.
 - If the program has `GameInput`, pass it as `control.gameinput` so movement/action keys are
@@ -252,7 +252,7 @@ The reload contract is in `docs/DEV_PLATFORM.md`.
 - Human input, tests, and AI actions should go through the same command layer.
 - A command is validated, applied at a defined point, and recorded.
 - Events are facts after the change; commands are intents before it. Do not use an event
-  to secretly mutate gameplay state.
+  to secretly mutate program state.
 - State is versioned data. Snapshots and migrations are explicit.
 
 ## Working with the human

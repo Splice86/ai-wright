@@ -1,26 +1,26 @@
-# How a game is structured
+# How a program is structured
 
 One idea runs through the whole layout: **a thing lives with its own kind, apart from
 code that is not specific to it.** A grunt is a data file among the entities. A level is a
 data file among the maps. A sound is a file among the sounds. The code that moves units,
 draws maps and plays sounds is written once, for all of them, and names none of them.
 
-That is what keeps a game changeable. Adding a unit is adding a file. Changing how units
+That is what keeps a program changeable. Adding a unit is adding a file. Changing how units
 move is changing one system. Neither touches the other, and an agent asked for one cannot
 break the other by accident.
 
 ## The layout
 
 ```text
-my-game/
+my-program/
   main.lua                      bootstrap only: a few lines
   conf.lua                      window settings; reads --test
-  GAME_SPEC.md                  the agreed feature set
+  PROGRAM_SPEC.md                  the agreed feature set
   assets/                       media only: no Lua, no logic
     images/  sounds/  music/  fonts/  shaders/
   modules/
-    core/                       the vendored toolkit: never edited for a game
-    game/
+    core/                       the vendored toolkit: never edited for a program
+    program/
       init.lua                  the host adapter: wires the layers, owns no decisions
       content.lua               declares the kinds of content and loads the folders
       content/                  DATA: one definition per file, one folder per kind
@@ -36,7 +36,7 @@ my-game/
         combat.lua  economy.lua  movement.lua
       systems/                  MECHANICS: what runs each step, in order
         movement.lua  combat.lua  spawning.lua
-      commands.lua              the intents the game accepts
+      commands.lua              the intents the program accepts
       scenes/                   title.lua  play.lua  pause.lua
       ui/                       SCREENS: hud.lua  shop.lua  (ai_love widgets)
       render/                   DRAWING THE WORLD: map.lua  entities.lua
@@ -44,7 +44,7 @@ my-game/
   tools/  .pi/  .agents/  docs/  AGENTS.md  START_HERE.md
 ```
 
-A small game does not need every folder: `rules.lua`, `ui.lua` and `content/` are enough
+A small program does not need every folder: `rules.lua`, `ui.lua` and `content/` are enough
 to start. Create a folder when the second file of its kind appears, not before. What does
 not change with size is the separation.
 
@@ -64,7 +64,7 @@ not change with size is the separation.
 | an action the player, a test or the agent can take | `commands.lua` | a button's `if clicked` body |
 | buttons, panels, text the player reads | `ui/` | rules |
 | drawing units, tiles and effects | `render/`, by filling a `drawlist` | rules, systems |
-| which screen the game is on | `scenes/` | a global flag |
+| which screen the program is on | `scenes/` | a global flag |
 | an image, a sound, a font | `assets/<kind>/` | next to the code that uses it |
 | LÖVE callbacks, threads, files | `init.lua` (the adapter) | anywhere else |
 | a suite | `tests/` | — |
@@ -76,7 +76,7 @@ If a file would need two rows of this table to describe it, it is two files.
 A content file returns one plain table. Its id is its file name.
 
 ```lua
--- modules/game/content/entities/grunt.lua
+-- modules/program/content/entities/grunt.lua
 return {
   name = "Grunt",
   faction = "enemy",
@@ -93,14 +93,14 @@ return {
 `modules.core.content` runs the file with no globals, so it cannot `require`, call LÖVE or
 contain a function; checks it against the kind's schema; and reports a typo, a missing
 field or a reference to an item that does not exist, with the file and the field, when
-the game loads. One loader module declares the kinds:
+the program loads. One loader module declares the kinds:
 
 ```lua
--- modules/game/content.lua
+-- modules/program/content.lua
 local Content = require("modules.core.content")
-local GameContent = {}
+local ProgramContent = {}
 
-function GameContent.load(fs)
+function ProgramContent.load(fs)
   local content = Content.new()
   content:kind("item", { fields = { name = "string", price = { type = "number", min = 0 } } })
   content:kind("entity", { fields = {
@@ -110,19 +110,19 @@ function GameContent.load(fs)
     sprite = { type = "string", optional = true }, clips = { type = "table", optional = true },
     sounds = { type = "table", default = {} },
   } })
-  content:load_dir("item", "modules/game/content/items", fs)
-  content:load_dir("entity", "modules/game/content/entities", fs)
+  content:load_dir("item", "modules/program/content/items", fs)
+  content:load_dir("entity", "modules/program/content/entities", fs)
   return content, content:validate()
 end
 
-return GameContent
+return ProgramContent
 ```
 
 And one suite keeps every data file honest, with no window:
 
 ```lua
--- modules/game/tests/content_suite.lua
-local content, ok = GameContent.load(Fs.love())
+-- modules/program/tests/content_suite.lua
+local content, ok = ProgramContent.load(Fs.love())
 t.ok(ok, Content.format(content:errors()))
 ```
 
@@ -165,7 +165,7 @@ inside `assets`. Renaming, replacing or repacking art then changes nothing in th
 | Mechanics | `rules/`, `systems/`, `commands.lua` | plain Lua, pure modules, an injected clock and RNG | `love.*`, drawing, input devices, assets |
 | Content | `content/` | plain tables | functions, `require`, anything that runs |
 | Presentation | `ui/`, `render/`, `scenes/` | ai_love widgets, the camera, assets by id | owning rules or simulation state |
-| Host adapter | `init.lua`, `main.lua` | `love.*`, threads, files, the dev platform | gameplay decisions |
+| Host adapter | `init.lua`, `main.lua` | `love.*`, threads, files, the dev platform | program decisions |
 
 Mechanics and content run with no window: that is what makes them testable on a worker
 thread. A mechanic that needs a pixel is a sign the decision belongs in mechanics and the
@@ -197,18 +197,18 @@ package.path = package.path .. ";./?/init.lua"
 local TestRun = require("modules.core.dev.testrun")
 if TestRun.requested() then return TestRun.main() end      -- `love . --test`: no window
 
-local Game = require("modules.game")
-function love.load() Game.install() end
+local Program = require("modules.program")
+function love.load() Program.install() end
 ```
 
-`Game.install()` builds the services, loads content and assets, creates the UI, installs
+`Program.install()` builds the services, loads content and assets, creates the UI, installs
 the dev platform and defines the LÖVE callbacks. Keeping `main.lua` this small is what
-makes everything under `modules/game` reloadable. The game module's own surface stays
+makes everything under `modules/program` reloadable. The program module's own surface stays
 small too:
 
 ```lua
-Game.install()       -- wire host, services, UI, dev platform, callbacks
-Game.state()         -- a data-only snapshot for the agent and the console
+Program.install()       -- wire host, services, UI, dev platform, callbacks
+Program.state()         -- a data-only snapshot for the agent and the console
 ```
 
 `programs/dev_console` in the toolkit repository is the reference: it is what

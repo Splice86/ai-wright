@@ -1,6 +1,6 @@
 -- A small, portable entity/component store.
 --
--- It is optional. Not every game wants ECS, and a game can use it for one domain (units,
+-- It is optional. Not every program wants ECS, and a program can use it for one domain (units,
 -- projectiles, particles) while keeping plain tables elsewhere. The point is stable IDs,
 -- data components, explicit queries and an explicit system order.
 --
@@ -36,7 +36,7 @@
 --
 -- Boundaries: pure Lua, no love.*. Components hold numbers, strings, booleans and plain
 -- tables: no functions, userdata, images or references to other entities (store the ID).
--- Component names and systems belong to the game module; what a kind of entity *is*
+-- Component names and systems belong to the program module; what a kind of entity *is*
 -- belongs in content data, and a spawn copies it in.
 local ECS = {}
 ECS.__index = ECS

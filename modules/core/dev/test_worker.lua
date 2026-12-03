@@ -9,7 +9,7 @@ label = label or suite_name
 local report
 
 -- A thread is a new Lua state with the default package.path. Use the main thread's, so the
--- suite can require what the game can require.
+-- suite can require what the program can require.
 if type(search_path) == "string" and search_path ~= "" then package.path = search_path end
 
 -- LÖVE loads only `love.thread`, `love.data` and `love.filesystem` into a thread. The timer

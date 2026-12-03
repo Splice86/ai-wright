@@ -4,7 +4,7 @@
 -- `pick`, `available`, `run`, `fake`, `write_private`, `curl_config`, `curl_command` and the
 -- rest are `modules.web.transport`'s. Its temporary files are labelled "llm".
 --
--- `modules/llm` needs `modules/web`: a game that copies `modules/llm` copies `modules/web`
+-- `modules/llm` needs `modules/web`: a program that copies `modules/llm` copies `modules/web`
 -- beside it.
 local found, Web = pcall(require, "modules.web.transport")
 if not found then

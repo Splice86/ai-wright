@@ -80,7 +80,7 @@ return {
 
 ## The program wiring
 
-Once, at start (the flow files are content: `modules/game/content/flows/<id>.lua` in a game,
+Once, at start (the flow files are content: `modules/program/content/flows/<id>.lua` in a program,
 loaded like any other content):
 
 ```lua
@@ -400,7 +400,7 @@ site."*
    which flows exist. If a needed action is unavailable, its reason says what is missing (a
    package, a camera in the config, a model); fix the wiring or ask the human what only they
    know (which camera, which model).
-2. **Write the flow** as a data file (`modules/game/content/flows/site.lua`), copying the
+2. **Write the flow** as a data file (`modules/program/content/flows/site.lua`), copying the
    site example: a `ui` press trigger with the button's id, the steps, an `on_error` that
    tells the human. Or build it from short lines:
 

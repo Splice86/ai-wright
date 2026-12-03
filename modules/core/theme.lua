@@ -558,7 +558,7 @@ function theme.build(opts)
 end
 
 --- Copies onto `rebuilt` every top-level field of `old` that the build did not produce (an
---- program-set `transition = 0`, a game's own key), so a rebuild keeps what the program put there.
+--- program-set `transition = 0`, a program's own key), so a rebuild keeps what the program put there.
 --- Fields the build derives (fonts, spacing, colours) are the rebuilt ones. Returns `rebuilt`.
 function theme.carry(old, rebuilt)
   for key, value in pairs(old or {}) do

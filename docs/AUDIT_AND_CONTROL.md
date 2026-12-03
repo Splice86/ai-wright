@@ -48,7 +48,7 @@ love . --drive plans/session.json
 
 What is typed into a field marked `secret` (`password = true`), by the person or the agent,
 is always recorded as `<secret>`, and its character keys as `*`, so neither the steps nor
-anything made from them (`game_steps`, the context packet, pins, watch hits) spell it out.
+anything made from them (`program_steps`, the context packet, pins, watch hits) spell it out.
 A redactor can hide other secrets before they reach the log:
 
 ```lua
@@ -100,7 +100,7 @@ For JSON plans, `modules.core.drive` runs `click`, `type`, `key`, `scroll`, `dra
 
 The general-purpose control loop is:
 
-1. **Observe**: `game_state` / `game_context` / `ui:semantics()` / a screenshot.
+1. **Observe**: `program_state` / `program_context` / `ui:semantics()` / a screenshot.
 2. **Act**: a command or a plan step.
 3. **Assert**: read the semantic value, state snapshot or screenshot.
 4. **Record**: append the action and result to the audit/trace.
@@ -149,7 +149,7 @@ person did before they paused, next to the frame and the state.
 | `modules/core/drive.lua` | JSON plan runner and report |
 | `modules/core/a11y.lua` | accessibility snapshot/action bridge |
 | `modules/core/dev/` | the `` ` `` panel, MCP bridge, hot reload, worker tests, context |
-| `modules/game/` | the application's own mechanics, content, UI and tests |
+| `modules/program/` | the application's own mechanics, content, UI and tests |
 
 ## Acceptance checklist
 

@@ -102,15 +102,15 @@ That is all. The program's own code does not change: the kiosk sits in front of 
   harness of the dimmed state).
 
 The kiosk object: `kiosk:state()` ("awake" | "dim" | "blank"), `kiosk:snapshot()` (for
-`game_state`), `kiosk:activity()` (keep it awake: an agent acting, a doorbell event),
+`program_state`), `kiosk:activity()` (keep it awake: an agent acting, a doorbell event),
 `kiosk:allow_quit()`, `kiosk:needs_frame(now)`, `kiosk:tick(now)`.
 `Kiosk.last_exit()` returns why the previous run ended (below), for the program to show or send.
 
 ### In a development run
 
 Install the kiosk before `host.dev`: the dev layer then wraps the kiosk's callbacks, so `` ` ``
-opens the panel, the bridge and every `game_*` tool work, and an error in the program is still
-contained (`DEV_PLATFORM.md`, "When the game breaks"). Agent actions through the bridge do
+opens the panel, the bridge and every `program_*` tool work, and an error in the program is still
+contained (`DEV_PLATFORM.md`, "When the program breaks"). Agent actions through the bridge do
 not pass through LÖVE's callbacks, so they do not wake the screen; call `kiosk:activity()`
 if they should. With the default `lock = "auto"` a dev run can be quit as usual.
 

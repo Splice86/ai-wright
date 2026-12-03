@@ -104,7 +104,7 @@ drive over files (`MULTIWINDOW.md`).
 - `continuous = false | true | fps` — redraw every wake for the whole program. Off by default: an idle window draws
   nothing. Prefer `ui:continuous(reason)` in the one element that animates.
 - `chrome = false` — no chrome: no menubar, title, status bar or default sidebar, and none of the shell's own
-  shortcuts (mod+q, F1, mod+b). `build` gets the whole window, edge to edge. For a kiosk, a game view or any
+  shortcuts (mod+q, F1, mod+b). `build` gets the whole window, edge to edge. For a kiosk, a program view or any
   full-screen program; the program's own shortcuts (`ui:shortcut`), `toolbar`, dialogs and toasts still work.
   The kiosk starter (`programs/kiosk_starter`) uses it.
 - `set_palette("dark"|"light")`, `notify(text, tone, seconds)`, `show_about()`, `handlers()`.

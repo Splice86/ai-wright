@@ -25,7 +25,7 @@ If a module fails that list, it is not finished, even if it works for a person.
 ## Structure
 
 Where each kind of file lives, and why content, logic and media are kept apart, is in
-[`GAME_STRUCTURE.md`](GAME_STRUCTURE.md). The rules in one breath:
+[`PROGRAM_STRUCTURE.md`](PROGRAM_STRUCTURE.md). The rules in one breath:
 
 - Mechanics never call `love.*`.
 - UI reads state and sends commands; it does not own rules.
@@ -36,7 +36,7 @@ Where each kind of file lives, and why content, logic and media are kept apart, 
 
 ## Choose a mechanism by problem, not fashion
 
-Start with the game loop, an ordered list of systems, and composition. Add events, pooling,
+Start with the program loop, an ordered list of systems, and composition. Add events, pooling,
 an ECS and heavier machinery only when the problem is real. [`MODULES.md`](MODULES.md) maps
 needs to modules; [`PATTERNS.md`](PATTERNS.md) says when each pattern pays and when it does
 not.
@@ -48,7 +48,7 @@ Do not add one unless you can name:
 3. the test that proves it,
 4. the measurement that justifies it.
 
-"Game design patterns" can also mean player-facing mechanics; these guides are about code
+"Program design patterns" can also mean player-facing mechanics; these guides are about code
 and architecture unless stated otherwise.
 
 ## MVC and clean architecture, adapted
@@ -60,7 +60,7 @@ and architecture unless stated otherwise.
 - **Adapters**: LÖVE, files, audio, screenshots.
 
 Dependencies point inward: mechanics must not import UI, LÖVE or storage. MVC fits
-turn-based/strategy/UI-heavy games; Clean Architecture’s layers fit multi-platform or
+turn-based/strategy/UI-heavy programs; Clean Architecture’s layers fit multi-platform or
 heavily tested projects. Do not add either as ceremony for a small program; the four-layer
 boundary above is enough.
 

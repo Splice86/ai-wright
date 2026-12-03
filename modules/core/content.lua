@@ -1,10 +1,10 @@
--- Content: the game's definitions as validated data, kept apart from the code that uses them.
+-- Content: the program's definitions as validated data, kept apart from the code that uses them.
 --
 -- What a grunt is, what level 3 contains and what a sword costs are data. They live in
 -- files grouped by kind, one definition per file, and no rule or screen is written for one
 -- of them in particular:
 --
---   modules/game/content/
+--   modules/program/content/
 --     entities/  grunt.lua  archer.lua     each file:  return { name = "Grunt", hp = 20, ... }
 --     items/     sword.lua
 --     maps/      level01.lua
@@ -19,8 +19,8 @@
 --     drops   = { type = "list", of = "string", ref = "item", default = {} },
 --   } })
 --   local fs = require("modules.core.fs").love()
---   content:load_dir("item", "modules/game/content/items", fs)
---   content:load_dir("entity", "modules/game/content/entities", fs)
+--   content:load_dir("item", "modules/program/content/items", fs)
+--   content:load_dir("entity", "modules/program/content/entities", fs)
 --   local ok, errors = content:validate()         -- every reference points at something
 --
 --   local grunt = content:get("entity", "grunt")  -- shared and read-only by convention
@@ -31,12 +31,12 @@
 -- the field, instead of crashing a mission an hour in. One bad file does not stop the rest.
 --
 -- A content file is data, not a program: it is run with no globals at all, so it cannot
--- `require`, call LÖVE or reach the game, and a function or userdata anywhere in a
+-- `require`, call LÖVE or reach the program, and a function or userdata anywhere in a
 -- definition is refused. Behaviour belongs in systems; a definition names it with an id
 -- (`ai = "patrol"`) that a system interprets.
 --
 -- Boundaries: pure Lua, no love.*. Reading a folder needs a filesystem, and it is passed
--- in (`load_dir(kind, dir, fs)`): the game's loader passes `modules.core.fs`'s LÖVE one, a
+-- in (`load_dir(kind, dir, fs)`): the program's loader passes `modules.core.fs`'s LÖVE one, a
 -- test passes an in-memory one. Content says nothing about how a thing looks beyond naming
 -- asset ids: images and sounds are `modules.core.assets`.
 local Content = {}
@@ -202,7 +202,7 @@ end
 --- The id is the file's name without `.lua`. Each file is run with no globals and must
 --- return a table. Returns how many were stored, and the errors.
 --- fs = { items(path) -> names, is_dir(path) -> boolean, load(path) -> chunk | nil, why }:
---- `require("modules.core.fs").love()` in the game, `Fs.memory{...}` in a test.
+--- `require("modules.core.fs").love()` in the program, `Fs.memory{...}` in a test.
 function Content:load_dir(kind, dir, fs)
   assert(type(fs) == "table" and fs.items and fs.load,
     "Content:load_dir needs a filesystem: pass require(\"modules.core.fs\").love(), or Fs.memory{...} in a test")
@@ -226,7 +226,7 @@ function Content:load_dir(kind, dir, fs)
         if not chunk then
           fail(file, id, "cannot load: " .. tostring(why))
         else
-          if setfenv then setfenv(chunk, {}) end        -- data only: no require, no love, no game
+          if setfenv then setfenv(chunk, {}) end        -- data only: no require, no love, no program
           local ok, def = pcall(chunk)
           if not ok then
             fail(file, id, "content files are data and run with no globals: " .. tostring(def))
@@ -323,7 +323,7 @@ function Content.format(errors)
   return table.concat(lines, "\n")
 end
 
---- Counts per kind: what an agent reads to see what the game contains.
+--- Counts per kind: what an agent reads to see what the program contains.
 function Content:describe()
   local out = {}
   for _, kind in ipairs(self:kinds_list()) do out[kind] = #self:ids(kind) end

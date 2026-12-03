@@ -113,9 +113,9 @@ must not require `love`.
 - hiding state in a module global;
 - adding a human-only setup step;
 - requiring a screenshot for a logic test;
-- putting gameplay decisions in UI code;
+- putting program decisions in UI code;
 - writing a new utility because an existing module is one import away;
-- copying a large existing game as an architecture template;
+- copying a large existing program as an architecture template;
 - adding a pattern with no test or measurement.
 
 ## What belongs in `modules/core`
@@ -126,7 +126,7 @@ and the development console.
 
 What does not: a tactical HUD, a minimap, squad markers, unit rosters, weapon cards,
 campaign screens, domain icon sets, or anything that assumes a camera, a world or a genre.
-Those belong in `modules/game`. `core` must stay usable for an editor, a dashboard, a tool,
+Those belong in `modules/program`. `core` must stay usable for an editor, a dashboard, a tool,
 a visual novel, a strategy game or a launcher.
 
 A new general-purpose module is a sibling under `modules/`, with its own manifest and tests.
@@ -147,13 +147,20 @@ deprecated: use the new name in new code. `modules/core/spec/deprecated_names_sp
 | `mqtt` library option `app` (deprecated) | `program` |
 | an add-on's default entry file `app.lua` (deprecated) | `program.lua` |
 | `tools/new-gui-app.sh`, `tools/run-app.sh` (deprecated wrappers) | `tools/new-program.sh`, `tools/run-program.sh` |
+| the agent tools `game_*` (deprecated) | `program_*` |
+| `host.dev{ game_clock = }` (deprecated) | `{ program_clock = }` |
+| the dev panel log filter `game` (deprecated) | `program` |
 | `tools/package.sh --love-app` (deprecated) | `--love-bundle` |
 | `love tools/a11y-atspi --probe --app` (deprecated) | `--program` |
 
 Renamed outright, with no alias: the folders `apps/` (now `programs/`) and a template's `modules/app` (deprecated; now
 `modules/program`), the starters' ids `app:chat` and `app:settings` (deprecated; now `program:chat`, `program:settings`), the
 audit's default note kind and source value, the dev layer's frame counter `program_frames`, and the kiosk and
-mqtt default slugs (`program`).
+mqtt default slugs (`program`). Also renamed outright: a scaffold's `modules/game` (deprecated; now
+`modules/program`), `GAME_SPEC.md` (deprecated; now `PROGRAM_SPEC.md`), the MCP server and skill names
+`ai-love-game` and `ai-love-game-dev` (deprecated; now `ai-love-program` and `ai-love-program-dev`), the
+`game` field of a `clock` block (deprecated; now `program`) and the bridge's `to_game.jsonl` (deprecated; now
+`to_program.jsonl`). Modules for actual games keep their names (`modules/3d`, `modules/demo3d`, `gameinput`).
 
 ## Manifest coverage
 

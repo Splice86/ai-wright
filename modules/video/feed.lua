@@ -8,11 +8,11 @@
 --
 -- Four Channels are the whole interface, not `ctx.emit`, because a job keeps every emitted
 -- value and this job may run for days:
---   frames   worker -> game: { data = ImageData, seq, at }; at most one waits (latest only)
---   free     game -> worker: ImageData buffers the game has finished with, to be refilled
---   events   worker -> game: { type = "process"|"connecting"|"playing"|"offline"|"closed", ... }
---   control  game -> worker: { op = "close" } | { op = "restart", reason = "..." }
--- The game also kills the ffmpeg process when it closes or restarts, because the worker may
+--   frames   worker -> program: { data = ImageData, seq, at }; at most one waits (latest only)
+--   free     program -> worker: ImageData buffers the program has finished with, to be refilled
+--   events   worker -> program: { type = "process"|"connecting"|"playing"|"offline"|"closed", ... }
+--   control  program -> worker: { op = "close" } | { op = "restart", reason = "..." }
+-- The program also kills the ffmpeg process when it closes or restarts, because the worker may
 -- be blocked in a read that only the process ending can interrupt.
 --
 -- In-process, for tests, it is stepped by hand with a fake process:
@@ -59,7 +59,7 @@ local function closed_event(self, reason)
   return { type = "closed", reason = reason }
 end
 
---- Apply one command from the game.
+--- Apply one command from the program.
 function Feed:command(cmd)
   if type(cmd) ~= "table" then return end
   if cmd.op == "close" then
@@ -179,7 +179,7 @@ local function swap(channel, frame)
 end
 
 --- A frame sink over the Channels: copies each frame into a pooled ImageData (no allocation
---- per frame where LuaJIT's FFI is on), and keeps at most one frame waiting for the game.
+--- per frame where LuaJIT's FFI is on), and keeps at most one frame waiting for the program.
 --- Returns deliver(bytes, seq) and a stats table { dropped, allocated }.
 function Feed.sink(frames, free, width, height, opts)
   opts = opts or {}
@@ -209,8 +209,8 @@ function Feed.sink(frames, free, width, height, opts)
     else
       data = love.image.newImageData(width, height, "rgba8", bytes)
     end
-    -- Latest only: a frame the game has not taken yet is out of date now. Swap it for the
-    -- new one in one step, so the game never finds the channel empty in between.
+    -- Latest only: a frame the program has not taken yet is out of date now. Swap it for the
+    -- new one in one step, so the program never finds the channel empty in between.
     local stale = frames:performAtomic(swap, { data = data, seq = seq, at = clock() })
     if stale then
       stats.dropped = stats.dropped + 1

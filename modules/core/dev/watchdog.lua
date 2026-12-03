@@ -1,4 +1,4 @@
--- The hang watchdog: a thread that notices when the game's code has been running one call for too long.
+-- The hang watchdog: a thread that notices when the program's code has been running one call for too long.
 --
 -- The guard (`modules/core/guard.lua`) interrupts a long call from inside, with a count hook. Under LuaJIT
 -- that hook never runs in compiled code or in a C call, so a tight loop the JIT compiled, or a blocking
@@ -111,7 +111,7 @@ function Watchdog.start(opts)
   local exit = opts.exit_seconds
   if exit == nil then exit = 30 end
   thread:start(control, beats, {
-    dir = opts.dir or ".ai-love/run", run = opts.run, name = opts.name or "game", path = package.path,
+    dir = opts.dir or ".ai-love/run", run = opts.run, name = opts.name or "program", path = package.path,
     hang = opts.hang_seconds or 5, grace = opts.grace or 1, exit = exit or nil,
     error_file = opts.error_file, poll = opts.poll or 0.25,
   })

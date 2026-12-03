@@ -1,7 +1,7 @@
 -- modules/core/view.lua -- what every view installs before it draws anything.
 --
 -- LÖVE's default error handler opens a window with the traceback and **waits for a keypress**. That is a
--- reasonable thing for a game and a disaster for an agent: a view that failed looks exactly like a view that
+-- reasonable thing for a program and a disaster for an agent: a view that failed looks exactly like a view that
 -- is thinking, and the loop that launched it blocks forever. A hang is worse than a crash, because a crash
 -- reports.
 --

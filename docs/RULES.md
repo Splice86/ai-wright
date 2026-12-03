@@ -4,7 +4,7 @@
 and turn on the hall light"*. A rule is a JSON-safe table: triggers, conditions and named
 actions. The engine evaluates rules deterministically and dispatches their actions as
 commands. Each rule can be shown and edited as a node graph in the `modules/nodegraph`
-editor. It is optional and separate from `modules/core`. A game, dashboard or tool that wants
+editor. It is optional and separate from `modules/core`. A program, dashboard or tool that wants
 it copies `modules/rules` and `modules/nodegraph` beside `core`.
 
 A rule's actions are fire-and-forget. When one step must wait for another (take a picture,

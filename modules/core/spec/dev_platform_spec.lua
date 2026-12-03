@@ -148,7 +148,7 @@ return function(t)
     local stub = backend.stub({ width = 900, height = 640 })
     opts = opts or {}
     opts.backend, opts.dir, opts.title = stub, helpers.tmp_path("dev-" .. name), "Spec"
-    os.remove(opts.dir .. "/to_game.jsonl")
+    os.remove(opts.dir .. "/to_program.jsonl")
     local dev = Dev.new(opts)
     dev:toggle()
     local function frame(count)
@@ -164,7 +164,7 @@ return function(t)
     return dev, stub, frame, click
   end
 
-  t.test("a pin captures the game without the panel, the state and the note, and tells the human where it went", function()
+  t.test("a pin captures the program without the panel, the state and the note, and tells the human where it went", function()
     local dev, stub, frame, click = panel("pin", { state = function() return { hp = 7, room = "crypt" } end })
     for _, char in ipairs({ "t", "o", "o", " ", "d", "a", "r", "k" }) do dev:textinput(char) end
     frame()
@@ -200,7 +200,7 @@ return function(t)
     dev:log("command", "move", { unit = 3, x = 10 })
     dev:log("event", "enemy_killed", { id = 9 })
     dev.ledger:error("rules", "attempt to index nil")
-    local handle = assert(io.open(dev.dir .. "/to_game.jsonl", "ab"))
+    local handle = assert(io.open(dev.dir .. "/to_program.jsonl", "ab"))
     handle:write(json.encode({ type = "request", id = "r1", name = "state", args = {} }) .. "\n")
     handle:close()
     t.eq(dev:wants_frame(), true)
@@ -217,8 +217,8 @@ return function(t)
     t.eq(count, 2, "the request and its response")
     t.contains(agent, "agent tool_request  args=")
     t.contains(agent, "name=state")
-    local game = shown("game")
-    t.contains(game, "enemy_killed"); t.eq(game:find("tool_request", 1, true), nil)
+    local program = shown("program")
+    t.contains(program, "enemy_killed"); t.eq(program:find("tool_request", 1, true), nil)
     local _, problems = shown("problems")
     t.eq(problems, 1)
     local _, dev_count = shown("dev")
@@ -271,17 +271,17 @@ return function(t)
     end
   end)
 
-  t.test("a new game does not carry out requests left over from an earlier run", function()
+  t.test("a new program does not carry out requests left over from an earlier run", function()
     local dir = helpers.tmp_path("dev-stale")
     require("modules.core.fileio").ensure_dir(dir)
-    local handle = assert(io.open(dir .. "/to_game.jsonl", "wb"))
+    local handle = assert(io.open(dir .. "/to_program.jsonl", "wb"))
     handle:write(json.encode({ type = "request", id = "old", name = "time", args = { action = "pause" } }) .. "\n")
     handle:close()
     local dev = Dev.new({ backend = backend.stub({}), dir = dir, title = "Spec" })
     t.eq(dev:wants_frame(), false)
     dev:update(0)
     t.eq(dev.paused, nil, "yesterday's pause was not applied")
-    handle = assert(io.open(dir .. "/to_game.jsonl", "ab"))
+    handle = assert(io.open(dir .. "/to_program.jsonl", "ab"))
     handle:write(json.encode({ type = "request", id = "new", name = "time", args = { action = "pause" } }) .. "\n")
     handle:close()
     t.eq(dev:wants_frame(), true)
@@ -324,11 +324,11 @@ return function(t)
   end)
 
   t.test("the watcher reloads an edited file, and a file under a watched directory, by itself", function()
-    local now, stamps = 0, { ["game/rules.lua"] = 1, ["game/ui/hud.lua"] = 1 }
-    local files = { "game/ui/hud.lua" }
+    local now, stamps = 0, { ["program/rules.lua"] = 1, ["program/ui/hud.lua"] = 1 }
+    local files = { "program/ui/hud.lua" }
     local applied = {}
     local reload = Reload.new({
-      rebuild = function() end, interval = 0.25, watch = { "game/rules.lua", "game/ui/" },
+      rebuild = function() end, interval = 0.25, watch = { "program/rules.lua", "program/ui/" },
       stamp = function(path) return stamps[path] end, list = function() return files end,
       clock = function() return now end,
     })
@@ -342,15 +342,15 @@ return function(t)
       return reload:update(0)
     end
     t.eq(tick(0.3), nil, "the first look only learns what is there")
-    stamps["game/ui/hud.lua"] = 2                       -- the agent saved a file in the directory
+    stamps["program/ui/hud.lua"] = 2                       -- the agent saved a file in the directory
     tick(0.3); tick(0.3)
-    t.eq(applied[1], "game/ui/hud.lua")
-    stamps["game/rules.lua"] = 2
+    t.eq(applied[1], "program/ui/hud.lua")
+    stamps["program/rules.lua"] = 2
     tick(0.3); tick(0.3)
-    t.eq(applied[2], "game/rules.lua")
-    files[2] = "game/ui/shop.lua"; stamps["game/ui/shop.lua"] = 1     -- a new file appears
+    t.eq(applied[2], "program/rules.lua")
+    files[2] = "program/ui/shop.lua"; stamps["program/ui/shop.lua"] = 1     -- a new file appears
     tick(0.3); tick(0.3)
-    t.eq(applied[3], "game/ui/shop.lua")
+    t.eq(applied[3], "program/ui/shop.lua")
     local count = #applied
     tick(0.3); tick(0.3)
     t.eq(#applied, count, "nothing changed, nothing reloaded")

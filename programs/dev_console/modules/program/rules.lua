@@ -1,5 +1,5 @@
 -- Pure mechanics for the dev-console demo. No love.*, no UI, no globals, and no content:
--- what the bands are is data (modules/game/content/bands), passed in.
+-- what the bands are is data (modules/program/content/bands), passed in.
 local Rules = {}
 
 function Rules.clamp(v, lo, hi)

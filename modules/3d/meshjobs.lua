@@ -7,7 +7,7 @@
 --
 --   local jobs = require("modules.core.jobs").new()
 --   local job = jobs:run("modules.3d.meshjobs", "terrain", {
---     source = { module = "modules.game.land", fn = "height", params = { seed = 7 } },
+--     source = { module = "modules.program.land", fn = "height", params = { seed = 7 } },
 --     size = 2, chunk = 32, tile = tile,                     -- a tile from land:update()
 --   })
 --   -- each frame
@@ -20,7 +20,7 @@
 -- voxel generator. It is told where to find one instead: `source` names a module and a
 -- function in it that, given `params` (plain data), *returns* the function:
 --
---   -- modules/game/land.lua
+--   -- modules/program/land.lua
 --   function Land.height(params) return function(x, z) ... end end
 --
 -- The game uses the same factory on the main thread for walking and shooting, so both

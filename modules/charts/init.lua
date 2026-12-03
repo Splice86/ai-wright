@@ -1,5 +1,5 @@
 -- modules.charts: charts for dashboards and tools. Optional, and a sibling of `modules/core`,
--- not part of it: a game or tool that shows values over time (sensor readings, frame times,
+-- not part of it: a program or tool that shows values over time (sensor readings, frame times,
 -- an economy) copies `modules/charts` beside `core`; one that does not carries nothing.
 --
 --   local Charts = require("modules.charts")

@@ -78,7 +78,7 @@ function Link.new(opts)
   }, Link)
 end
 
---- Apply one command from the game. Returns true, or nil and why.
+--- Apply one command from the program. Returns true, or nil and why.
 function Link:command(cmd, now)
   local s = self.session
   if cmd.op == "publish" then return s:publish(cmd.topic, cmd.payload, { qos = cmd.qos, retain = cmd.retain }, now)

@@ -1,4 +1,4 @@
--- Broker: an in-memory MQTT broker for tests, and for trying an IoT game with no devices.
+-- Broker: an in-memory MQTT broker for tests, and for trying an IoT program with no devices.
 --
 --   local Broker = require("modules.iot.mqtt.broker")
 --   local broker = Broker.new({ users = { panel = "secret" } })   -- omit users to accept anyone

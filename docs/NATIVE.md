@@ -106,7 +106,7 @@ the JIT an FFI matrix multiply gains little over a Lua table, and without it is 
 and the AT-SPI adapter), where C calls back into Lua. It shows what that takes: the JIT off for the
 whole process (a callback that arrives through a compiled call aborts LuaJIT), one anchored
 `ffi.cast` closure per C signature, no Lua error allowed out of one, and a thread that is always the
-caller's own. That is a reason to keep such a binding in a separate process, not in a game's frame.
+caller's own. That is a reason to keep such a binding in a separate process, not in a program's frame.
 
 ## 7. A C module of your own
 

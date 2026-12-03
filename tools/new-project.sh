@@ -6,9 +6,9 @@
 #
 # The result has:
 #   modules/core/             the toolkit + dev platform
-#   modules/game/             the game: rules, a reloadable screen, and tests
-#   modules/game/tests/       worker-thread suites; `love . --test` runs them with no window
-#   tools/bridge/             the MCP bridge (run by LÖVE): the agent's tools into the running game
+#   modules/program/             the program: rules, a reloadable screen, and tests
+#   modules/program/tests/       worker-thread suites; `love . --test` runs them with no window
+#   tools/bridge/             the MCP bridge (run by LÖVE): the agent's tools into the running program
 #   .pi/mcp.json, .mcp.json   Pi and Claude Code wiring
 #   assets/                   images, sounds, music, fonts: media only, found by id
 #   START_HERE.md, AGENTS.md, docs/, skill   what an agent reads, in that order
@@ -37,7 +37,7 @@ if [ "$(printf '%s' "$name" | LC_ALL=C tr -d '\000-\037\177')" != "$name" ]; the
 fi
 dir=${2:-$PWD/$name}
 slug=$(printf '%s' "$name" | tr '[:upper:] ' '[:lower:]-' | tr -cd 'a-z0-9._-')
-[ -n "$slug" ] || slug=game
+[ -n "$slug" ] || slug=program
 
 if [ -e "$dir" ]; then
   echo "refusing: $dir already exists" >&2
@@ -59,7 +59,7 @@ rm -rf "$dir/.ai-love"
 
 sed -i "s|t.identity = \"ai-love-dev-console\"|t.identity = \"$slug\"|;
         s|t.window.title = \"ai_love dev console\"|t.window.title = \"$name\"|" "$dir/conf.lua"
-sed -i "s|ai_love dev console|$name|g; s|ai-love-dev-console|$slug|g" "$dir/modules/game/init.lua"
+sed -i "s|ai_love dev console|$name|g; s|ai-love-dev-console|$slug|g" "$dir/modules/program/init.lua"
 
 cat > "$dir/.gitignore" <<'EOF'
 dist/
@@ -93,7 +93,7 @@ MCP client) in this directory. \`.pi/mcp.json\` and \`.mcp.json\` already give i
 - An agent reads \`START_HERE.md\` first.
 
 The toolkit is \`modules/core\` and is vendored, not edited per program. The program's own code is
-\`modules/game\`: mechanics in \`rules.lua\` (pure Lua), definitions as data in
+\`modules/program\`: mechanics in \`rules.lua\` (pure Lua), definitions as data in
 \`content/<kind>/\`, presentation in \`ui.lua\` (reloadable), and suites in \`tests/\`.
 Media go in \`assets/<kind>/\`. The host is a tiny bootstrap in \`main.lua\`.
 EOF

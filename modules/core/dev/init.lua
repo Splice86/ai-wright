@@ -1,33 +1,33 @@
--- The game-side development platform.
+-- The program-side development platform.
 --
--- The agent works in a real terminal beside the game, with whatever tool the human
--- chose. This is the game's half of that arrangement:
+-- The agent works in a real terminal beside the program, with whatever tool the human
+-- chose. This is the program's half of that arrangement:
 --
 --   * senses and actuators the agent reaches through the MCP bridge: screenshot (always of
---     the game as the player sees it, never of the dev panel), state, logs, events,
+--     the program as the player sees it, never of the dev panel), state, logs, events,
 --     context, reload, tests, time, control, the latest pin, and the text field the human
 --     is in (read it, and edit it the way typing does: `modules.core.dev.text`);
---   * the ` panel for the human: it pauses the game, shows the log, and PINs the moment
+--   * the ` panel for the human: it pauses the program, shows the log, and PINs the moment
 --     (frame, state, recent actions, a note) so the agent can be told "look at my pin";
 --   * a file watcher that reloads changed modules without a restart;
 --   * a contained frame: the program's update, draw and input run through one guard
 --     (`modules/core/guard.lua`), so a runtime error in new code does not end the process. An error
 --     soon after a reload rolls that reload back; any other error stops the program's code, shows the
 --     human a short message, and keeps every tool working until a reload or `resume` (see "When the
---     game breaks" in docs/DEV_PLATFORM.md). A hang watchdog reports what the guard cannot interrupt.
+--     program breaks" in docs/DEV_PLATFORM.md). A hang watchdog reports what the guard cannot interrupt.
 --
 --   local dev = require("modules.core.host").dev({       -- nil in a packaged build
 --     backend = require("modules.core.backend.love"),
---     title = "My Game",
+--     title = "My Program",
 --     state = function() return { scene = scene.name, player = player.summary() } end,
---     reload = { rebuild = function() Program = require("modules.game.program") end, watch = { "modules/game/ui/" } },
---     pause = function(on) game.paused = on end,
---     step = function(dt) game:step(dt) end,
+--     reload = { rebuild = function() Program = require("modules.program.program") end, watch = { "modules/program/ui/" } },
+--     pause = function(on) program.paused = on end,
+--     step = function(dt) program:step(dt) end,
 --   })
 --
 -- `host.dev` creates and installs it; `Dev.new(opts):install()` is the same thing by hand.
--- The bridge process talks to the game over .ai-love/run/to_game.jsonl / to_bridge.jsonl.
--- Everything here is for development and is left out of a packaged game.
+-- The bridge process talks to the program over .ai-love/run/to_program.jsonl / to_bridge.jsonl.
+-- Everything here is for development and is left out of a packaged program.
 local Backend = require("modules.core.backend")
 local Capture = require("modules.core.dev.capture")
 local Bridge = require("modules.core.dev.bridge")
@@ -108,11 +108,11 @@ end
 --- opts.reload = { rebuild=, snapshot=, restore=, smoke=, watch= }
 --- opts.tests = { { name=, suite=, thread=, timeout= }... } (default: every *_suite.lua found)
 --- opts.pause(on), opts.step(dt), opts.resume(), opts.on_action(name)
---- opts.ui (the program's Ui: the audit, control, the text tools, game_ui and game_act need it; a program
+--- opts.ui (the program's Ui: the audit, control, the text tools, program_ui and program_act need it; a program
 ---   that makes its Ui later calls `dev:attach_ui(ui)`)
 --- opts.audit   a `modules.core.audit` to use, or false for none. Default: with a Ui, one is attached
----   (the human's steps for game_steps, game_watch and the context packet)
---- opts.game_clock () -> { tick =, time =, paused = }: the program's own clock, put in every `clock` block
+---   (the human's steps for program_steps, program_watch and the context packet)
+--- opts.program_clock () -> { tick =, time =, paused = }: the program's own clock, put in every `clock` block
 --- opts.allow_secret_text  let the agent edit password fields (their text is never returned)
 --- opts.restart()   what `resume { restart = true }` calls to start the scene again (default: reload's rebuild)
 --- opts.safe = { hang_seconds = 5, check_every = 100000, rollback_seconds = 10, rollback_frames = 120,
@@ -155,7 +155,7 @@ function Dev.new(opts)
     pending_acts = {},
     audit_opt = opts.audit,
     control_opt = opts.control,
-    game_clock_fn = opts.game_clock,
+    program_clock_fn = opts.program_clock or opts.game_clock, -- opts.game_clock: deprecated
     allow_secret_text = opts.allow_secret_text == true,
     manual_tests = nil,
     heartbeat_at = 0,
@@ -182,10 +182,10 @@ function Dev.new(opts)
   end
   ensure_dir(dir .. "/pins")
 
-  self.clocks = Clocks.new({ frame = function() return self.frame end, game = function() return self:game_clock() end })
+  self.clocks = Clocks.new({ frame = function() return self.frame end, program = function() return self:program_clock() end })
   local stamp = function() return self.clocks:stamp() end
   self.stamp = stamp
-  self.ledger = Ledger.new({ dir = dir, run = self.run, session = self.session, name = opts.name or "game",
+  self.ledger = Ledger.new({ dir = dir, run = self.run, session = self.session, name = opts.name or "program",
     stamp = stamp })
   self.watches = Watches.new({ path = dir .. "/watch.jsonl", stamp = stamp, on_hit = function(hit)
     self.ledger:emit("watch", "hit", { watch = hit.watch, hit = hit.hit, note = hit.note,
@@ -200,7 +200,7 @@ function Dev.new(opts)
     artifacts = function(limit) return self:artifacts(limit) end,
   })
   self.capture = Capture.new({ backend = backend, dir = dir .. "/artifacts", prefix = opts.prefix or "shot" })
-  self.bridge = Bridge.new({ dir = dir, name = opts.name or "game", on_record = function(record)
+  self.bridge = Bridge.new({ dir = dir, name = opts.name or "program", on_record = function(record)
     self:on_bridge(record)
   end, log = function(level, event, data) self.ledger:emit("agent", event, data, { level = level }) end })
   self.testing = Testing.new({
@@ -276,11 +276,11 @@ function Dev:attach_ui(ui)
   return self
 end
 
---- The program's own clock for the `clock` block: `opts.game_clock()`, else the tick the program gave
---- `dev:context` and whether the game is paused.
-function Dev:game_clock()
-  if self.game_clock_fn then
-    local ok, value = pcall(self.game_clock_fn)
+--- The program's own clock for the `clock` block: `opts.program_clock()`, else the tick the program gave
+--- `dev:context` and whether the program is paused.
+function Dev:program_clock()
+  if self.program_clock_fn then
+    local ok, value = pcall(self.program_clock_fn)
     if ok and type(value) == "table" then return value end
   end
   local out = { paused = self.paused == true }
@@ -288,7 +288,7 @@ function Dev:game_clock()
   return out
 end
 
---- The clock block now: { wall, uptime, frame, game } (`modules.core.dev.clocks`).
+--- The clock block now: { wall, uptime, frame, program } (`modules.core.dev.clocks`).
 function Dev:now() return self.clocks:stamp() end
 
 --- Call this once after love.load / scene setup. It wires the standard LÖVE callbacks
@@ -321,7 +321,7 @@ function Dev:install()
   for _, name in ipairs(Dev.CONTAINED) do
     if previous[name] then love[name] = function(...) dev:run_program(name, previous[name], ...) end end
   end
-  -- A worker thread that died raises in LÖVE's default `love.threaderror`, which ends the game. The pool
+  -- A worker thread that died raises in LÖVE's default `love.threaderror`, which ends the program. The pool
   -- (`jobs.lua`) already fails that thread's job; here the death is a fact in the log, not a crash.
   local program_threaderror = previous.threaderror
   if program_threaderror and Dev.is_love_default(program_threaderror) then program_threaderror = nil end
@@ -369,7 +369,7 @@ function Dev:shutdown()
 end
 
 --- Run the program's `fn(...)` (`where` names it: "update", "draw", "keypressed", ...) inside the
---- contained frame. Returns true when it ran to the end. While the game is in the error state the
+--- contained frame. Returns true when it ran to the end. While the program is in the error state the
 --- program is not called (false). An error becomes `fault`; nothing is raised.
 function Dev:run_program(where, fn, ...)
   if fn == nil then return true end
@@ -493,7 +493,7 @@ function Dev:enter_error_state(failure, data)
   local fact = { summary = self.broken.summary, error = failure.message, where = failure.where, file = failure.file,
     line = failure.line, hang = failure.hang, artifact = self.broken.artifact,
     rollback_error = self.broken.rollback_error,
-    remedy = "fix the code and save it (or game_reload); game_resume continues, game_resume {restart=true} restarts" }
+    remedy = "fix the code and save it (or program_reload); program_resume continues, program_resume {restart=true} restarts" }
   self.ledger:emit("error", "error_state", fact, { level = "error" })
   self.bridge:send_event("error", "error_state", fact)
   if self.audit and self.audit.fact then
@@ -586,7 +586,7 @@ function Dev:after_reload(report)
   return report
 end
 
---- Tell the dev layer where the game is: `scene`, `tick`, `frame`. All optional. Without a
+--- Tell the dev layer where the program is: `scene`, `tick`, `frame`. All optional. Without a
 --- `frame`, the frames drawn are counted, so records and pins are still ordered.
 function Dev:context(fields)
   if fields.frame then self.frame_given = true end
@@ -597,7 +597,7 @@ function Dev:context(fields)
   return self
 end
 
---- The game's state as the program describes it (`opts.state`), or the scene, frame and tick.
+--- The program's state as the program describes it (`opts.state`), or the scene, frame and tick.
 function Dev:state()
   if self.state_fn then
     local ok, value = pcall(self.state_fn)
@@ -647,7 +647,7 @@ function Dev:screenshot(opts, done)
   opts.scene = opts.scene or self.scene
   opts.meta = opts.meta or {}
   opts.meta.clock = opts.meta.clock or self:now()
-  -- The dev console is a client of the game, not part of the game's picture. If it is
+  -- The dev console is a client of the program, not part of the program's picture. If it is
   -- open, hide it for one draw and capture the clean frame underneath.
   if self.overlay:is_open() then
     self.capture_pending[#self.capture_pending + 1] = { opts = opts, done = done }
@@ -745,7 +745,7 @@ function Dev:action(name, value)
   end
 end
 
---- Pause the game, or let it run again. The program is told through `opts.pause`.
+--- Pause the program, or let it run again. The program is told through `opts.pause`.
 function Dev:toggle_pause()
   self.paused = not self.paused
   if self.paused then
@@ -756,7 +756,7 @@ function Dev:toggle_pause()
   end
 end
 
---- The suites to run: the ones passed to Dev.new, or else every *_suite.lua the game has
+--- The suites to run: the ones passed to Dev.new, or else every *_suite.lua the program has
 --- (the same discovery `love . --test` uses), so adding a suite is adding a file.
 function Dev:test_suites()
   if self.tests and #self.tests > 0 then return self.tests end
@@ -915,7 +915,7 @@ function Dev:register_tools()
     return { watch = watch, file = self.watches.path, now = self:now() }
   end)
   bridge:tool("unwatch", function(args)
-    if args.id == nil then return nil, "unwatch needs the watch's id (game_watches lists them)" end
+    if args.id == nil then return nil, "unwatch needs the watch's id (program_watches lists them)" end
     return { id = args.id, removed = self.watches:remove(args.id), now = self:now() }
   end)
   bridge:tool("watches", function()
@@ -943,7 +943,7 @@ function Dev:register_tools()
   end)
 end
 
---- Answer a `game_act` once its step has played out (with a screenshot after it when asked).
+--- Answer a `program_act` once its step has played out (with a screenshot after it when asked).
 function Dev:settle_act(id, ticket)
   local result, err = Act.settle(self.ui, ticket, { tree = ticket.tree })
   ticket.waited = ticket.waited + 1
@@ -973,7 +973,7 @@ function Dev:settle_act(id, ticket)
   return true
 end
 
---- Once a frame, before the game: answers the agent's requests, watches files for reload, gathers test results.
+--- Once a frame, before the program: answers the agent's requests, watches files for reload, gathers test results.
 function Dev:update(dt)
   dt = dt or 0
   local records = self.bridge:poll()
@@ -1033,7 +1033,7 @@ function Dev:update(dt)
 end
 
 --- Write the heartbeat (status.json) when a second has passed since the last one. `update` calls it every
---- frame and `wants_frame` every time an on-demand loop wakes, so an idle game (one waiting in `game_wait`,
+--- frame and `wants_frame` every time an on-demand loop wakes, so an idle program (one waiting in `program_wait`,
 --- drawing nothing) still tells the bridge it is alive. Returns true when it wrote one.
 function Dev:beat(force)
   local t = now()
@@ -1050,13 +1050,13 @@ function Dev:beat(force)
   return true
 end
 
---- Once a frame, after the game has drawn: takes any pending capture, then draws the panel when it is open.
+--- Once a frame, after the program has drawn: takes any pending capture, then draws the panel when it is open.
 function Dev:draw()
   if not self.frame_given then
     self.frame = self.frame + 1
     self.ledger.context_fields.frame = self.frame
   end
-  -- A screenshot request while the console is open: draw the game without the console,
+  -- A screenshot request while the console is open: draw the program without the console,
   -- capture that frame, and let the console return next frame.
   local pending = table.remove(self.capture_pending, 1)
   if pending then
@@ -1079,7 +1079,7 @@ function Dev:draw()
   self.redraw = false
 end
 
---- LÖVE callbacks, passed to the panel. Each returns true when the panel used the event, and the game should then ignore it.
+--- LÖVE callbacks, passed to the panel. Each returns true when the panel used the event, and the program should then ignore it.
 function Dev:keypressed(key, scancode, repeatp)
   return self.overlay:keypressed(key, scancode, repeatp)
 end
@@ -1097,7 +1097,7 @@ function Dev:toggle() return self.overlay:toggle() end
 
 --- Does the dev layer need a frame now? A program that only draws on demand must ask, or an
 --- agent's request would wait in its file until the human next moved the mouse. Asking also keeps the
---- heartbeat fresh while the program draws nothing (`beat`), and a `game_wait` whose time is up asks for the
+--- heartbeat fresh while the program draws nothing (`beat`), and a `program_wait` whose time is up asks for the
 --- frame that answers it; a wait still waiting does not (the human's input wakes the program anyway).
 function Dev:wants_frame()
   self:beat()

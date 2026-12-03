@@ -13,7 +13,7 @@ It knows nothing about any service: URLs, headers and payloads are the program's
 
 ```text
                  HTTP                                       WebSocket
-game ── Http:request() ── jobs ── Transport.run      game ── ws.Client ──Channels── ws.Link (worker)
+program ── Http:request() ── jobs ── Transport.run      program ── ws.Client ──Channels── ws.Link (worker)
         Http:update()      (worker: socket|curl|https)        receive()               ws.Session (protocol)
         handle.done                                            send()                 ws.Frame, ws.Handshake
 ```

@@ -1,5 +1,5 @@
 -- Working alongside the human: their steps with a cursor, one clock block everywhere, and
--- watches that wake the agent (watch.jsonl and game_wait).
+-- watches that wake the agent (watch.jsonl and program_wait).
 local helpers = require("modules.core.spec.helpers")
 local Testkit = require("modules.core.dev.testkit")
 local Audit = require("modules.core.audit")
@@ -51,14 +51,14 @@ local function act(s, args, opts)
 end
 
 return function(t)
-  t.test("clocks: local ISO wall time with milliseconds and offset, uptime, frame, game", function()
+  t.test("clocks: local ISO wall time with milliseconds and offset, uptime, frame, program", function()
     local mono, epoch = 100, 1700000000
     local clocks = Clocks.new({ mono = function() return mono end, time = function() return epoch end,
-      frame = function() return 42 end, game = function() return { tick = 7, time = 0.5, paused = false } end })
+      frame = function() return 42 end, program = function() return { tick = 7, time = 0.5, paused = false } end })
     local stamp = clocks:stamp()
     t.ok(stamp.wall:match("^%d%d%d%d%-%d%d%-%d%dT%d%d:%d%d:%d%d%.%d%d%d") ~= nil, stamp.wall)
     t.ok(stamp.wall:match("Z$") or stamp.wall:match("[+-]%d%d:%d%d$"), "an offset: " .. stamp.wall)
-    t.eq(stamp.uptime, 0); t.eq(stamp.frame, 42); t.eq(stamp.game.tick, 7); t.eq(stamp.game.paused, false)
+    t.eq(stamp.uptime, 0); t.eq(stamp.frame, 42); t.eq(stamp.program.tick, 7); t.eq(stamp.program.paused, false)
     -- the second ticks over: from then on the milliseconds count from that boundary
     mono, epoch = 100.3, 1700000001
     clocks:stamp()
@@ -250,15 +250,15 @@ return function(t)
     t.contains(answers[#answers], "there is no watch nope")
   end)
 
-  t.test("the dev layer: an audit by default, and game_ui, game_act, game_steps, game_watch, game_wait end to end", function()
+  t.test("the dev layer: an audit by default, and program_ui, program_act, program_steps, program_watch, program_wait end to end", function()
     local s = screen()
     local dir = helpers.tmp_path("dev-ui-bridge")
-    for _, name in ipairs({ "to_game.jsonl", "to_bridge.jsonl", "watch.jsonl" }) do os.remove(dir .. "/" .. name) end
+    for _, name in ipairs({ "to_program.jsonl", "to_bridge.jsonl", "watch.jsonl" }) do os.remove(dir .. "/" .. name) end
     local dev = Dev.new({ backend = s.backend, ui = s.ui, dir = dir, title = "Spec", safe = false })
     t.ok(dev.audit ~= nil, "a dev run with a Ui has an audit without asking")
     s.frame()
     local function request(id, name, args)
-      local handle = assert(io.open(dir .. "/to_game.jsonl", "ab"))
+      local handle = assert(io.open(dir .. "/to_program.jsonl", "ab"))
       handle:write(json.encode({ type = "request", id = id, name = name, args = args or json.object() }) .. "\n")
       handle:close()
     end
@@ -286,7 +286,7 @@ return function(t)
     frame()
     local u1 = assert(response("u1"))
     t.eq(u1.ok, true); t.eq(u1.result.nodes[1].id, "sound"); t.eq(u1.result.nodes[1].checked, false)
-    t.ok(u1.result.clock.wall and u1.result.clock.uptime and u1.result.clock.frame, "game_ui carries the clock")
+    t.ok(u1.result.clock.wall and u1.result.clock.uptime and u1.result.clock.frame, "program_ui carries the clock")
 
     request("a1", "act", { action = "press", target = "label=Sound", shot = true })
     t.eq(dev:wants_frame(), true)
@@ -294,7 +294,7 @@ return function(t)
     t.eq(response("a1"), nil, "answered after the frames that take it")
     local a1 = assert(until_answered("a1"))
     t.eq(a1.ok, true); t.eq(s.program.sound, true); t.eq(a1.result.changed[1].id, "sound")
-    t.ok(a1.result.clock.wall, "game_act carries the clock")
+    t.ok(a1.result.clock.wall, "program_act carries the clock")
     t.ok(a1.result.shot and a1.result.shot.path:match("%.png$"), "shot = true: a screenshot after the step")
     t.ok(a1.result.shot.clock and a1.result.shot.clock.frame, "the screenshot descriptor carries the clock")
 
@@ -352,15 +352,15 @@ return function(t)
 
     request("st", "state", {})
     frame()
-    t.ok(assert(response("st")).result.now.wall, "game_state has now")
+    t.ok(assert(response("st")).result.now.wall, "program_state has now")
     request("cx", "context", {})
     frame()
-    t.ok(assert(response("cx")).result.now.uptime ~= nil, "game_context has now")
+    t.ok(assert(response("cx")).result.now.uptime ~= nil, "program_context has now")
     local record = dev.ledger:recent(1)[1]
     t.ok(record.clock and record.clock.wall, "every ledger record carries the clock")
   end)
 
-  t.test("game_act host = true: the person's input path, so watches hit and a lock blocks it", function()
+  t.test("program_act host = true: the person's input path, so watches hit and a lock blocks it", function()
     local s = screen()
     local audit = Audit.new({ ui = s.ui }):install()
     s.frame()
@@ -393,7 +393,7 @@ return function(t)
     t.contains(why, "not input a person makes")
   end)
 
-  t.test("an error the game stops on is a step a watch can wake on", function()
+  t.test("an error the program stops on is a step a watch can wake on", function()
     local s = screen()
     local dir = helpers.tmp_path("dev-watch-error")
     os.remove(dir .. "/watch.jsonl")

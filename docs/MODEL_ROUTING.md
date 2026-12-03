@@ -48,7 +48,7 @@ behavior.
 
 Large → mid:
 
-- large writes `GAME_SPEC.md`/task packet and acceptance tests;
+- large writes `PROGRAM_SPEC.md`/task packet and acceptance tests;
 - mid implements one task in a worktree;
 - small runs the exact test/screenshot command;
 - large or controller reviews the diff, merges and verifies the core loop.
@@ -80,7 +80,7 @@ in the handoff/report.
 
 ## Model feedback
 
-The game does not know which model is driving it: the agent runs in its own terminal.
+The program does not know which model is driving it: the agent runs in its own terminal.
 Confirm which tier actually ran from the harness (in Pi, the `PI_*` environment variables
 or the session footer), not from which tier was intended.
 

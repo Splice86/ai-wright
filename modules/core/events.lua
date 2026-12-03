@@ -1,6 +1,6 @@
 -- Events: deterministic, instance-scoped facts.
 --
--- This is the portable event bus for game code. It is not the UI's input router and it
+-- This is the portable event bus for program code. It is not the UI's input router and it
 -- does not know about widgets. A fact is emitted after something happened:
 --
 --   local Events = require("modules.core.events")

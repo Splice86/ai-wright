@@ -1,15 +1,15 @@
--- Saves: gather the game's state, write it without stalling the frame, and put it back.
+-- Saves: gather the program's state, write it without stalling the frame, and put it back.
 --
 -- A save has two halves with different needs. Taking the snapshot must happen on the main
 -- thread at one consistent moment. Encoding it and writing the file is slow and needs
--- nothing from the game, so it happens on a worker.
+-- nothing from the program, so it happens on a worker.
 --
 --   local Saves = require("modules.core.saves")
 --   local saves = Saves.new({ dir = Persist.save_path("saves"), version = 2, jobs = jobs,
 --     migrations = { [1] = function(data) data.store.root.wave = 0; return data end } })
 --
---   -- each part of the game that has state registers how to take it and how to put it back
---   saves:source("store", function() return game:to_table() end, function(data) return game:from_table(data) end)
+--   -- each part of the program that has state registers how to take it and how to put it back
+--   saves:source("store", function() return program:to_table() end, function(data) return program:from_table(data) end)
 --   saves:source("world", function() return world:snapshot() end, function(data) return world:restore(data) end)
 --   saves:source("rng",   function() return rng:save() end,       function(data) return rng:restore(data) end)
 --
@@ -82,7 +82,7 @@ function Saves.new(opts)
   }, Saves)
 end
 
---- Register a part of the game. `take()` returns plain data; `put(data)` restores it and
+--- Register a part of the program. `take()` returns plain data; `put(data)` restores it and
 --- returns false (and optionally why) to refuse. Sources are restored in this order.
 function Saves:source(name, take, put)
   assert(type(name) == "string" and type(take) == "function" and type(put) == "function",

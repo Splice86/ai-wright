@@ -175,7 +175,7 @@ function Idle:swallowing()
   return next(self.held) ~= nil
 end
 
---- Plain data, for `game_state` and the log.
+--- Plain data, for `program_state` and the log.
 function Idle:snapshot(now)
   return { state = self.current, quiet = now and (now - self.last) or nil, overlay = self:overlay(),
     swallowing = self:swallowing() }

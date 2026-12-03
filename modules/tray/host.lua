@@ -114,7 +114,7 @@ function Host.probe(argv, dir)
   return { ok = false, reason = "the tray helper did not answer the probe (exit " .. tostring(code) .. ")" }
 end
 
---- The helper each platform runs. `script` is relative to the game's source: a directory LÖVE runs
+--- The helper each platform runs. `script` is relative to the program's source: a directory LÖVE runs
 --- (with `files`, everything the helper needs, to copy out of a .love archive), or one script for
 --- an `interpreter` of your own. Only Linux (and the BSDs, which have the same desktops) has one;
 --- see docs/TRAY.md.
@@ -143,7 +143,7 @@ function Host.runtime()
   return path
 end
 
--- `path` on the real disk below the game's source, or nil (inside a .love archive, or missing).
+-- `path` on the real disk below the program's source, or nil (inside a .love archive, or missing).
 local function on_disk(fs, path)
   local real = fs.getRealDirectory and fs.getRealDirectory(path)
   if not real then return nil end

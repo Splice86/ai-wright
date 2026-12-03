@@ -66,12 +66,12 @@ return function(t)
   t.test("a folder per kind loads in id order, subfolders included, and references are checked", function()
     local content = registry()
     local fs = folder({
-      ["game/content/items/potion.lua"] = 'return { name = "Potion", price = 5 }',
-      ["game/content/entities/grunt.lua"] = 'return { name = "Grunt", faction = "enemy", drops = { "potion" } }',
-      ["game/content/entities/bosses/ogre.lua"] = 'return { name = "Ogre", faction = "enemy", hp = 90, drops = { "crown" } }',
+      ["program/content/items/potion.lua"] = 'return { name = "Potion", price = 5 }',
+      ["program/content/entities/grunt.lua"] = 'return { name = "Grunt", faction = "enemy", drops = { "potion" } }',
+      ["program/content/entities/bosses/ogre.lua"] = 'return { name = "Ogre", faction = "enemy", hp = 90, drops = { "crown" } }',
     })
-    t.eq(content:load_dir("item", "game/content/items", fs), 1)
-    t.eq(content:load_dir("entity", "game/content/entities/", fs), 2)
+    t.eq(content:load_dir("item", "program/content/items", fs), 1)
+    t.eq(content:load_dir("entity", "program/content/entities/", fs), 2)
     t.eq(table.concat(content:ids("entity"), ","), "grunt,ogre")
     t.eq(content:all("entity")[2].hp, 90)
     local ok, errors = content:validate()

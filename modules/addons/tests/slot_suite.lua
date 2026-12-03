@@ -258,7 +258,7 @@ return function(t)
     t.eq(slot:current().name, "calm")
   end)
 
-  t.test("faults are kept (the last 20); snapshot is plain data for game_state", function()
+  t.test("faults are kept (the last 20); snapshot is plain data for program_state", function()
     local slot = Slot.new({ load = catalog({ a = addon({}, "a", "1.0.0") }) })
     for _ = 1, 25 do slot:switch("missing") end
     t.eq(#slot:faults(), 20)

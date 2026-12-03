@@ -1,6 +1,6 @@
 -- In-engine test runner.
 --
--- Logic suites run on a worker thread so the game can keep rendering while they run.
+-- Logic suites run on a worker thread so the program can keep rendering while they run.
 -- Each suite gets its own thread and its own Lua state, so several suites run in parallel
 -- and every run re-reads the suite and the modules under test from disk.
 -- A suite that needs love.graphics, audio, input, or the main loop must set
@@ -53,7 +53,7 @@ local function load_suite(name, label)
   return suite
 end
 
---- The worker's source. It is normally a file inside the game (a LÖVE filesystem path). An
+--- The worker's source. It is normally a file inside the program (a LÖVE filesystem path). An
 --- program run in place from the repository root finds `modules/core` through the working
 --- directory instead, so the source is read from there and handed over as code.
 local function worker_source()
@@ -113,7 +113,7 @@ local function start_job(self, name, opts)
   if not ok or not thread then return run_here(self, job, name) end
   job.thread = thread
   job.channel_response = id .. "_res"
-  -- The worker is a new Lua state: it gets this thread's package.path, so a module the game
+  -- The worker is a new Lua state: it gets this thread's package.path, so a module the program
   -- can require is one the suite can require.
   thread:start(job.channel_response, name, job.suite, package.path)
   self.jobs[#self.jobs + 1] = job

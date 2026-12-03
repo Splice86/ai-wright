@@ -6,7 +6,7 @@ them as data (`Manifest.describe()`); each file's header is its full reference.
 
 Look here before writing a mechanism. If a module fits, use it as it is. If LÖVE already
 does the job, use LÖVE (see "What LÖVE already provides"). Write something new only when
-neither does, and put it in `modules/game`.
+neither does, and put it in `modules/program`.
 
 ## Which one?
 
@@ -117,7 +117,7 @@ through the program's commands). See [`LLM.md`](LLM.md).
   by `:errors()`; one bad system does not stop the others.
 - **State is data.** `snapshot`/`to_table` give arrays and string keys only, so they
   survive JSON and `persist`. Functions, images and live references never go in.
-- **Nothing is game-specific.** No module knows what a unit, a weapon or a level is.
+- **Nothing is program-specific.** No module knows what a unit, a weapon or a level is.
 
 ## Simulation
 
@@ -147,7 +147,7 @@ Intents, before they happen. The one path player input, tests and agents share.
 
 ```lua
 local Commands = require("modules.core.commands")
-local commands = Commands.new({ state = game, events = bus })
+local commands = Commands.new({ state = program, events = bus })
 
 commands:define("buy", {
   validate = function(state, p) return type(p.item) == "string", "item must be an id" end,
@@ -229,17 +229,17 @@ The session's root state: plain data with path access and ordered systems.
 
 ```lua
 local Store = require("modules.core.store")
-local game = Store.new({
+local program = Store.new({
   version = 1,
   defaults = { player = { hp = 100, x = 0, y = 0 }, wave = 0 },
   schema = { ["player.hp"] = "number", wave = "number" },
 })
 
-game:get("player.hp"); game:set("player.hp", 80); game:modify("wave", function(n) return n + 1 end)
-game:add_system({ name = "regen", order = 10, update = function(s, dt) ... end })   -- 10 runs before 20
-game:update(dt)
-game:snapshot(); game:restore(snapshot); game:transaction(function(s) ... end)
-game:validate(); game:subscribe(fn); game:errors()
+program:get("player.hp"); program:set("player.hp", 80); program:modify("wave", function(n) return n + 1 end)
+program:add_system({ name = "regen", order = 10, update = function(s, dt) ... end })   -- 10 runs before 20
+program:update(dt)
+program:snapshot(); program:restore(snapshot); program:transaction(function(s) ... end)
+program:validate(); program:subscribe(fn); program:errors()
 ```
 
 ### ecs
@@ -283,7 +283,7 @@ Behaviour trees whose trees are content. Actions and conditions are small functi
 system registers once; a creature's mind is a data file.
 
 ```lua
--- modules/game/content/behaviors/guard.lua
+-- modules/program/content/behaviors/guard.lua
 return { type = "selector", children = {
   { type = "sequence", children = {
     { type = "condition", name = "sees_player" },
@@ -325,8 +325,8 @@ ahead) and `wander(state, rng, ...)`. Each returns two numbers; add them with we
 local Replay = require("modules.core.replay")
 local recorder = Replay.recorder({ seed = seed, step = 1 / 60, content = "v12" })
 recorder:watch(bus)                                   -- every command Commands emits, with its tick
-recorder:checkpoint(clock.ticks, Replay.hash(game:snapshot()))
-local recording = recorder:finish(clock.ticks, Replay.hash(game:snapshot()))     -- JSON-safe: persist it
+recorder:checkpoint(clock.ticks, Replay.hash(program:snapshot()))
+local recording = recorder:finish(clock.ticks, Replay.hash(program:snapshot()))     -- JSON-safe: persist it
 
 local result = Replay.run(recording, { setup = function(seed) return Sim.new(seed) end })
 -- { ok, ticks, hash, mismatches = { { tick, expected, actual } }, refused = { { tick, name, reason } } }
@@ -353,7 +353,7 @@ session:queue("move", { unit = 7, x = 120, y = 40 })  -- input: never dispatch d
 for _, message in ipairs(endpoint:receive()) do session:receive(message) end      -- each frame
 local commands, waiting = session:advance()            -- each fixed step
 if commands then
-  for _, c in ipairs(commands) do game:dispatch(c.name, c.payload, { source = "player:" .. c.player, tick = c.tick }) end
+  for _, c in ipairs(commands) do program:dispatch(c.name, c.payload, { source = "player:" .. c.player, tick = c.tick }) end
   sim:step(dt)
   if session.tick % 60 == 0 then session:hash(session.tick, Replay.hash(sim:snapshot())) end
 end
@@ -370,7 +370,7 @@ it is for a LAN, not the open internet. A program that uses `physics` cannot use
 
 ### content
 
-Definitions as data files, validated when they load. See `GAME_STRUCTURE.md` for the
+Definitions as data files, validated when they load. See `PROGRAM_STRUCTURE.md` for the
 folder layout.
 
 ```lua
@@ -385,7 +385,7 @@ content:kind("entity", { fields = {
   drops   = { type = "list", of = "string", ref = "item", default = {} },
   sprite  = { type = "string", optional = true },          -- an asset id
 } })
-content:load_dir("entity", "modules/game/content/entities", Fs.love())   -- one file per definition
+content:load_dir("entity", "modules/program/content/entities", Fs.love())   -- one file per definition
 local ok, errors = content:validate()                                    -- every `ref` resolves
 print(Content.format(content:errors()))
 
@@ -401,7 +401,7 @@ it is refused. Unknown fields are errors (they are usually typos).
 local Persist = require("modules.core.persist")
 local path = Persist.save_path("slot1.json")              -- inside the player's save directory
 
-Persist.write(path, { store = game:to_table(), world = world:snapshot(), rng = rng:save() }, { version = 2 })
+Persist.write(path, { store = program:to_table(), world = world:snapshot(), rng = rng:save() }, { version = 2 })
 local data, info = Persist.read(path, {
   version = 2,
   validate = function(d) return type(d.store) == "table", "store missing" end,
@@ -421,7 +421,7 @@ encoding and the write happen on a worker.
 local Saves = require("modules.core.saves")
 local saves = Saves.new({ dir = Persist.save_path("saves"), version = 2, jobs = jobs,
   migrations = { [1] = function(data) data.store.root.wave = 0; return data end } })
-saves:source("store", function() return game:to_table() end, function(data) return game:from_table(data) end)
+saves:source("store", function() return program:to_table() end, function(data) return program:from_table(data) end)
 saves:source("world", function() return world:snapshot() end, function(data) return world:restore(data) end)
 
 local handle = saves:save("slot1", { label = "The crypt, floor 2" })
@@ -436,7 +436,7 @@ is the single file underneath; use `saves` when there is more than one thing to 
 ### i18n
 
 ```lua
--- modules/game/content/text/en.lua
+-- modules/program/content/text/en.lua
 return { menu = { start = "Start" }, greeting = "Welcome back, {name}.",
          coins = { one = "{count} coin", other = "{count} coins" } }
 ```
@@ -444,7 +444,7 @@ return { menu = { start = "Start" }, greeting = "Welcome back, {name}.",
 ```lua
 local I18n = require("modules.core.i18n")
 local text = I18n.new({ fallback = "en" })
-text:load_dir("modules/game/content/text", Fs.love())
+text:load_dir("modules/program/content/text", Fs.love())
 text:set_locale("de")
 text:t("menu.start"); text:t("greeting", { name = "Ada" }); text:t("coins", { count = 3 })
 local ok, problems = text:check()      -- keys one language has and another lacks: a suite
@@ -460,7 +460,7 @@ local Settings = require("modules.core.settings")
 local settings = Settings.new({ store = store, schema = {
   { id = "audio.master", label = "Master volume", type = "number", min = 0, max = 1, step = 0.05, default = 1 },
   { id = "video.fullscreen", label = "Fullscreen", type = "boolean", default = false },
-  { id = "game.difficulty", label = "Difficulty", type = "choice", options = { "easy", "normal", "hard" }, default = "normal" },
+  { id = "program.difficulty", label = "Difficulty", type = "choice", options = { "easy", "normal", "hard" }, default = "normal" },
 } })
 settings:on_change(function(id, value) if id == "audio.master" then audio:set_volume("master", value) end end)
 settings:load(); settings:apply()
@@ -479,7 +479,7 @@ never replayed.
 
 ```lua
 local Tilemap = require("modules.core.tilemap")
-local map, why = Tilemap.from_tiled(json.decode(fs.read("modules/game/content/maps/level01.json")))
+local map, why = Tilemap.from_tiled(json.decode(fs.read("modules/program/content/maps/level01.json")))
 map.layers.ground:get(3, 4)                               -- a grid of tile ids per layer
 local boxes = Tilemap.solids(map, "walls")                -- merged boxes for collide.move
 local solid = Tilemap.solid_grid(map, "walls")            -- 0 / 1 for pathfind
@@ -652,7 +652,7 @@ hardware keyboard does. See `TOUCH.md`.
 What the player sees and hears when a fact is emitted, as a content table.
 
 ```lua
--- modules/game/content/reactions.lua
+-- modules/program/content/reactions.lua
 return {
   enemy_killed = { { effect = "sound", id = "pop" }, { effect = "particles", id = "puff", x = "$x", y = "$y" },
                    { effect = "shake", amount = 6, seconds = 0.2, when = { field = "boss", equals = true } } },
@@ -670,14 +670,14 @@ reactions:update(dt)
 ```
 
 `"$x"` reads the fact's payload. Changing how the program feels is editing data; no screen
-subscribes to gameplay facts by hand.
+subscribes to program facts by hand.
 
 ### scenes
 
 ```lua
 local Scenes = require("modules.core.scenes")
-local scenes = Scenes.new({ context = { game = game, commands = commands, ui = ui } })
-scenes:register("play", require("modules.game.scenes.play"))     -- function(context) return { ... } end
+local scenes = Scenes.new({ context = { program = program, commands = commands, ui = ui } })
+scenes:register("play", require("modules.program.scenes.play"))     -- function(context) return { ... } end
 scenes:push("play", args); scenes:pop(result); scenes:replace("title")
 scenes:update(dt); scenes:draw(); scenes:send("keypressed", key)
 scenes:reload()                                                   -- after a live reload
@@ -794,7 +794,7 @@ Rules never play sounds. A system emits a fact; the presentation layer hears it 
 ```lua
 local Jobs = require("modules.core.jobs")
 local jobs = Jobs.new()
-local job = jobs:run("modules.game.gen.cave", "generate", { seed = 7, width = 128, height = 96 },
+local job = jobs:run("modules.program.gen.cave", "generate", { seed = 7, width = 128, height = 96 },
   { on_progress = function(value) ... end })
 jobs:update()                                   -- once per frame
 if job.done then if job.ok then use(job.result) else log(job.error) end end

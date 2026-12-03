@@ -16,8 +16,8 @@
 --     outputs = { { name = "out", kind = "flow" }, { name = "body", kind = "text" } },
 --     params = { { name = "url", type = "string", default = "" } },
 --   })
---   types:load_dir("modules/game/content/node_types", fs)    -- one file per type
---   types:load_kinds("modules/game/content/port_kinds", fs)  -- one file per port kind
+--   types:load_dir("modules/program/content/node_types", fs)    -- one file per type
+--   types:load_kinds("modules/program/content/port_kinds", fs)  -- one file per port kind
 --   types:compatible("number", "text")  -> true      (text accepts number)
 --
 -- A type file:   return { title = "Fetch", category = "Data", inputs = {...}, outputs = {...},

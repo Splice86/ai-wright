@@ -1,10 +1,10 @@
 -- Tilemap: read a map made in the Tiled editor into grids and objects.
 --
 -- Tiled (mapeditor.org) exports a map as JSON or as a Lua table. This turns either into the
--- toolkit's own shapes, so the rest of the game never sees Tiled's format:
+-- toolkit's own shapes, so the rest of the program never sees Tiled's format:
 --
 --   local Tilemap = require("modules.core.tilemap")
---   local map, why = Tilemap.from_tiled(json.decode(fs.read("modules/game/content/maps/level01.json")))
+--   local map, why = Tilemap.from_tiled(json.decode(fs.read("modules/program/content/maps/level01.json")))
 --
 --   map.layers.ground                     -- a modules.core.grid of tile ids (0 = empty)
 --   map.layer_order                       -- { "ground", "walls", "decor" }, bottom first
@@ -16,7 +16,7 @@
 --   local sheet, frame, flip_x, flip_y = Tilemap.tile(map, map.layers.ground:get(3, 4))   -- for drawlist
 --   for _, spawn in ipairs(Tilemap.objects_of(map, "spawn")) do ... end
 --
--- A map file is content: it lives in `modules/game/content/maps/`, an object's `class`
+-- A map file is content: it lives in `modules/program/content/maps/`, an object's `class`
 -- names a kind of entity, and its properties are data. The tile images are assets, found
 -- by the tileset's name.
 --
@@ -26,7 +26,7 @@
 -- base64 or compressed layer data, infinite maps.
 --
 -- Boundaries: pure Lua, no love.*, no files: it takes a decoded table. It reads structure
--- and nothing else; what tile 37 means is the game's content.
+-- and nothing else; what tile 37 means is the program's content.
 local Grid = require("modules.core.grid")
 
 local Tilemap = {}

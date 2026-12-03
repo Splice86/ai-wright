@@ -9,7 +9,7 @@
 --   display:notify("Done", { level = "info" }, now)
 --   display:latest_toast()                  -- { seq, text, level, seconds, at }
 --
--- Boundaries: pure Lua, no love.*. Presentation state, not game rules: an image here is
+-- Boundaries: pure Lua, no love.*. Presentation state, not program rules: an image here is
 -- whatever the camera step returned (an ImageData), drawn by the widget.
 local Display = {}
 Display.__index = Display

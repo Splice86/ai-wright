@@ -106,7 +106,7 @@ end
 ---   continuous = false | true | fps   redraw every wake (or at `fps`) for the whole program. OFF by default: an idle
 ---                                     window draws nothing. Prefer `ui:continuous(reason)` inside the one element
 ---                                     that animates, so the rest of the program can still sleep; use this for an
----                                     program that is one big canvas (a game view). `desktop:set_continuous(on)`
+---                                     program that is one big canvas (a program view). `desktop:set_continuous(on)`
 ---                                     changes it later.
 ---   keyboard = "touch" | "focus" | "always" | false
 ---                                     the built-in on-screen keyboard (`osk.lua`): "touch" (default) shows it
@@ -117,7 +117,7 @@ end
 ---   density = "normal" | "touch"      rows and controls sized for fingers (`theme.build`)
 ---   chrome = false                    no menubar, title, status bar or default sidebar, and no shell shortcuts
 ---                                     (mod+q, f1, mod+b): `build` gets the whole window, edge to edge. For a kiosk,
----                                     a game view, a full-screen program. The program's own shortcuts still work;
+---                                     a program view, a full-screen program. The program's own shortcuts still work;
 ---                                     `toolbar`, `sidebar_view`, dialogs, toasts and the keyboard are unchanged.
 function Desktop.new(opts)
   opts = opts or {}

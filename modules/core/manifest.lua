@@ -305,7 +305,7 @@ Manifest.modules = {
   },
   {
     name = "input", path = "modules/core/input.lua", kind = "pure", deterministic = true,
-    summary = "Input event normalisation shared by the UI and gameplay input: key names, modifier bindings, the event queue.",
+    summary = "Input event normalisation shared by the UI and program input: key names, modifier bindings, the event queue.",
     entry = "input.key_name; input.binding; input.normalize; input.queue",
     dependencies = { "none" }, tests = "modules/core/spec/core_spec.lua",
   },
@@ -329,7 +329,7 @@ Manifest.modules = {
   },
   {
     name = "gameinput", path = "modules/core/gameinput.lua", kind = "pure", deterministic = true,
-    summary = "Gameplay actions from keyboard, mouse buttons and gamepads: held/pressed/released, axes, sticks, contexts, rebinding, save/load.",
+    summary = "Program actions from keyboard, mouse buttons and gamepads: held/pressed/released, axes, sticks, contexts, rebinding, save/load.",
     entry = "GameInput.new(opts); bind; keypressed/mousepressed/gamepadpressed/gamepadaxis; down/pressed; axis/stick; update",
     dependencies = { "input" }, tests = "modules/core/spec/gameinput_spec.lua",
   },
@@ -445,31 +445,31 @@ Manifest.modules = {
   },
   {
     name = "dev.text", path = "modules/core/dev/text.lua", kind = "dev", deterministic = true,
-    summary = "The agent's view of a text field and its edits: the focused field's text, caret (offset, line, col), selection, line and rect (a password gives only its length), and edits queued as agent input so the field's own typing path, limits and undo apply. Behind game_text and game_text_edit.",
+    summary = "The agent's view of a text field and its edits: the focused field's text, caret (offset, line, col), selection, line and rect (a password gives only its length), and edits queued as agent input so the field's own typing path, limits and undo apply. Behind program_text and program_text_edit.",
     entry = "Text.describe(ui, id?) -> field | nil, why; Text.edit(ui, {op=, id=, ...}, {allow_secret=, audit=}) -> ticket | nil, why; Text.settle(ui, ticket) -> field | nil, why; Text.OPS",
     dependencies = { "utf8x" }, tests = "modules/core/spec/dev_text_spec.lua",
   },
   {
     name = "dev.uitree", path = "modules/core/dev/uitree.lua", kind = "dev", deterministic = true,
-    summary = "The program's interface as data for the agent (game_ui): every control of the last drawn frame with id, role, label, value, rect, focus, hover, checked/selected, actions and children, layers bottom to top with the modal one; a password never shows its value. Also finds a control by id or selector with close matches, and diffs two frames' values.",
+    summary = "The program's interface as data for the agent (program_ui): every control of the last drawn frame with id, role, label, value, rect, focus, hover, checked/selected, actions and children, layers bottom to top with the modal one; a password never shows its value. Also finds a control by id or selector with close matches, and diffs two frames' values.",
     entry = "UiTree.describe(ui, {id=, depth=, visible_only=, roles=, max_nodes=}) -> tree | nil, why; UiTree.find(ui, target) -> node | nil, why; UiTree.values(ui); UiTree.diff(before, after)",
     dependencies = { "automation", "inspect" }, tests = "modules/core/spec/dev_ui_spec.lua",
   },
   {
     name = "dev.act", path = "modules/core/dev/act.lua", kind = "dev", deterministic = true,
-    summary = "One agent step on the interface (game_act) through automation's own gestures, across the program's real frames: press, set_value, focus, type, key, scroll, drag, hover, tap, touch_drag, swipe, long_press, pinch, rotate; events tagged source = agent; the answer says what changed.",
+    summary = "One agent step on the interface (program_act) through automation's own gestures, across the program's real frames: press, set_value, focus, type, key, scroll, drag, hover, tap, touch_drag, swipe, long_press, pinch, rotate; events tagged source = agent; the answer says what changed.",
     entry = "Act.start(ui, {action=, target=, ...}, {audit=, allow_secret=}) -> ticket | nil, why; Act.advance(ui, ticket); Act.settle(ui, ticket, {tree=}) -> result | nil, why; Act.ACTIONS",
     dependencies = { "automation", "dev.uitree" }, tests = "modules/core/spec/dev_ui_spec.lua",
   },
   {
     name = "dev.clocks", path = "modules/core/dev/clocks.lua", kind = "dev", deterministic = true,
     summary = "One clock block for every record the agent reads: local ISO wall time with milliseconds and UTC offset, seconds since start, frame, and the program's own clock.",
-    entry = "Clocks.new({mono=, time=, frame=, game=}); clocks:stamp() -> {wall, uptime, frame, game}; Clocks.offset(epoch)",
+    entry = "Clocks.new({mono=, time=, frame=, program=}); clocks:stamp() -> {wall, uptime, frame, program}; Clocks.offset(epoch)",
     dependencies = { "none" }, tests = "modules/core/spec/dev_watch_spec.lua",
   },
   {
     name = "dev.watches", path = "modules/core/dev/watches.lua", kind = "dev", deterministic = true,
-    summary = "The agent's listeners on the human's steps (game_watch, game_wait): audit watches whose hits go to <run>/watch.jsonl (for a harness monitor) and to long-poll waiters, never missed between waits; the agent's own steps never hit by default.",
+    summary = "The agent's listeners on the human's steps (program_watch, program_wait): audit watches whose hits go to <run>/watch.jsonl (for a harness monitor) and to long-poll waiters, never missed between waits; the agent's own steps never hit by default.",
     entry = "Watches.new({audit=, path=, stamp=, mono=, on_hit=}); watches:add({match=, once=, note=, cooldown=, agent=}); watches:remove(id); watches:list(); watches:wait(key, watch, timeout, respond); watches:serve()",
     dependencies = { "audit", "json" }, tests = "modules/core/spec/dev_watch_spec.lua",
   },
@@ -560,7 +560,7 @@ Manifest.builtins = {
   { need = "work off the main thread", use = "love.thread (through jobs.lua)", layer = "adapter" },
   { need = "share a large array between threads without copying", use = "love.data.newByteData + ffi.cast on getFFIPointer()", layer = "adapter" },
   { need = "gamepads with one button layout for every controller", use = "love.joystick gamepad callbacks (fed to gameinput.lua)", layer = "adapter" },
-  { need = "random numbers for gameplay", use = "modules.core.rng, not love.math.random or math.random", layer = "pure",
+  { need = "random numbers for program", use = "modules.core.rng, not love.math.random or math.random", layer = "pure",
     note = "rng.lua has named streams and saves with the program; LÖVE's generator is fine for presentation jitter only." },
 }
 

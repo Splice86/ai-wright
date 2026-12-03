@@ -5,7 +5,7 @@ local widgets = require("modules.core.widgets")
 local field = require("modules.core.field")
 local list = require("modules.core.list")
 
-local rules = require("modules.game.rules")
+local rules = require("modules.program.rules")
 
 local UI = { version = 1 }
 
@@ -20,7 +20,7 @@ function UI.draw(ui, content, program)
   widgets.heading(ui, { rect = rect.new(body.x, y, body.w, 30), text = "AI dev console demo" })
   y = y + 34
   text.paragraph(ui.backend,
-    "This panel lives in modules/game/ui.lua. Edit it and it reloads; RELOAD in the ` panel forces it. "
+    "This panel lives in modules/program/ui.lua. Edit it and it reloads; RELOAD in the ` panel forces it. "
       .. "The program keeps running; the module is rebuilt in place.",
     body.x, y, body.w, { font = t.font.body, color = t.color.ink_dim })
   y = y + text.line_height(t.font.body) * 3 + 12

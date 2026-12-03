@@ -16,7 +16,7 @@
 --   * the text width does not depend on whether there is a bar, so a feed that grows past its
 --     view does not re-wrap every line the moment it does;
 --   * age is measured on the clock the program passes in (`now`, in the units of `entry.time`),
---     never the wall clock, so a paused game's log does not fade and a replay fades the same.
+--     never the wall clock, so a paused program's log does not fade and a replay fades the same.
 --
 -- An entry is { id, text, color, time, stamp }; all but `text` are optional. `stamp` is the
 -- text of its timestamp when the program already formatted one.

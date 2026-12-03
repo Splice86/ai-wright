@@ -1,10 +1,10 @@
--- The MCP server between an agent and a running game: JSON-RPC 2.0 over stdio, one JSON
--- object per line, relayed to the game through the run directory's files.
+-- The MCP server between an agent and a running program: JSON-RPC 2.0 over stdio, one JSON
+-- object per line, relayed to the program through the run directory's files.
 --
 -- No LÖVE here: stdin, stdout, the clock and base64 arrive in `opts`, so a test drives the
--- server with request tables and a fake game on the same run directory, with no process.
--- The wire to the game is `modules.core.dev.protocol` with `side = "bridge"`, the same
--- module the game uses for its end.
+-- server with request tables and a fake program on the same run directory, with no process.
+-- The wire to the program is `modules.core.dev.protocol` with `side = "bridge"`, the same
+-- module the program uses for its end.
 local json = require("modules.core.json")
 
 local Mcp = {}
@@ -26,30 +26,30 @@ end
 
 Mcp.INSTRUCTIONS = [[You are working beside a running LÖVE program through the ai_love development platform.
 The human uses the program in its own window and talks to you here. The program is the source of truth.
-When the human says they pinned something, or refers to what they are looking at, call game_pin first:
+When the human says they pinned something, or refers to what they are looking at, call program_pin first:
 it returns the exact frame, state and note from the moment they paused on.
-Use game_screenshot before judging visuals (it never includes the dev panel); use game_state,
-game_logs, game_events and game_context to understand the current moment.
-Edit source with the normal coding tools; changed modules reload by themselves, and game_reload forces it.
+Use program_screenshot before judging visuals (it never includes the dev panel); use program_state,
+program_logs, program_events and program_context to understand the current moment.
+Edit source with the normal coding tools; changed modules reload by themselves, and program_reload forces it.
 A runtime error soon after a reload rolls it back; any other stops the program in an error state where every tool still
-works: read game_logs or game_context (focus "error") for the traceback, fix and save (or game_reload), or game_resume.
+works: read program_logs or program_context (focus "error") for the traceback, fix and save (or program_reload), or program_resume.
 Prefer small, reversible changes. Keep mechanical logic in pure Lua modules and keep
-love.*, rendering, input and audio at the edges. Do not put gameplay rules in UI code.
+love.*, rendering, input and audio at the edges. Do not put program rules in UI code.
 If a change touches the bootstrap or core loop, restart the program instead of hot-reloading it.
-When the human asks you to type, fix or change text in the field they are in, call game_text to see
-the field (its text, caret and line), then game_text_edit; their Ctrl+Z undoes your edit.
-To read or operate the interface, use game_ui (every control's id, role, label, value, rect and state, as data)
-and game_act (press, type, drag, tap... by id or label) instead of guessing pixels from a screenshot; game_act
-answers with what changed, and shot=true adds the frame. Use game_screenshot to check how things look.
-To see what the human did, call game_steps with the cursor from your last call. To react when they do something,
-game_watch a control or an action, then game_wait (or follow .ai-love/run/watch.jsonl); every answer carries the
-same clock block (wall, uptime, frame, game).]]
+When the human asks you to type, fix or change text in the field they are in, call program_text to see
+the field (its text, caret and line), then program_text_edit; their Ctrl+Z undoes your edit.
+To read or operate the interface, use program_ui (every control's id, role, label, value, rect and state, as data)
+and program_act (press, type, drag, tap... by id or label) instead of guessing pixels from a screenshot; program_act
+answers with what changed, and shot=true adds the frame. Use program_screenshot to check how things look.
+To see what the human did, call program_steps with the cursor from your last call. To react when they do something,
+program_watch a control or an action, then program_wait (or follow .ai-love/run/watch.jsonl); every answer carries the
+same clock block (wall, uptime, frame, program).]]
 
 local obj = json.object
 
 Mcp.TOOLS = {
   {
-    name = "game_screenshot",
+    name = "program_screenshot",
     description = "Capture exactly what the player sees now, plus frame/scene metadata. Returns a PNG and a JSON descriptor.",
     inputSchema = {
       type = "object",
@@ -60,7 +60,7 @@ Mcp.TOOLS = {
     },
   },
   {
-    name = "game_pin",
+    name = "program_pin",
     description = "What the human pinned with the dev panel (the ` key): the frame they paused on as a PNG, the state at that moment, their recent actions and their note. Call this when they say 'look at my pin' or 'see what I see'. Returns the latest pin, or pin n.",
     inputSchema = {
       type = "object",
@@ -68,12 +68,12 @@ Mcp.TOOLS = {
     },
   },
   {
-    name = "game_state",
+    name = "program_state",
     description = "Return the program's current data-only state snapshot.",
     inputSchema = { type = "object", properties = obj() },
   },
   {
-    name = "game_logs",
+    name = "program_logs",
     description = "Read recent structured ledger records from the program.",
     inputSchema = {
       type = "object",
@@ -81,7 +81,7 @@ Mcp.TOOLS = {
     },
   },
   {
-    name = "game_events",
+    name = "program_events",
     description = "Read recent program events (not the full log).",
     inputSchema = {
       type = "object",
@@ -89,7 +89,7 @@ Mcp.TOOLS = {
     },
   },
   {
-    name = "game_context",
+    name = "program_context",
     description = "Build a bounded context packet for the current moment: state, timeline, events, logs, artifacts and optional screenshot.",
     inputSchema = {
       type = "object",
@@ -100,7 +100,7 @@ Mcp.TOOLS = {
     },
   },
   {
-    name = "game_reload",
+    name = "program_reload",
     description = "Reload changed Lua modules as a transaction. Returns the report, including a rollback error if the new generation failed.",
     inputSchema = {
       type = "object",
@@ -114,15 +114,15 @@ Mcp.TOOLS = {
     },
   },
   {
-    name = "game_resume",
-    description = "Leave the error state (the program stopped on a runtime error and shows the human a short message): continue, or with restart=true rebuild the scene first. A successful game_reload also resumes.",
+    name = "program_resume",
+    description = "Leave the error state (the program stopped on a runtime error and shows the human a short message): continue, or with restart=true rebuild the scene first. A successful program_reload also resumes.",
     inputSchema = {
       type = "object",
       properties = { restart = { type = "boolean", description = "Rebuild the scene before continuing." } },
     },
   },
   {
-    name = "game_test",
+    name = "program_test",
     description = "Run an in-engine test suite (worker thread by default). Returns the test reports.",
     inputSchema = {
       type = "object",
@@ -134,7 +134,7 @@ Mcp.TOOLS = {
     },
   },
   {
-    name = "game_time",
+    name = "program_time",
     description = "Pause, resume, or step the program while inspecting it.",
     inputSchema = {
       type = "object",
@@ -146,7 +146,7 @@ Mcp.TOOLS = {
     },
   },
   {
-    name = "game_control",
+    name = "program_control",
     description = "Mark the program window as AI-controlled: locked (block player input), warn (allow input with a banner), or off.",
     inputSchema = {
       type = "object",
@@ -157,16 +157,16 @@ Mcp.TOOLS = {
     },
   },
   {
-    name = "game_text",
-    description = "Read the text field the human is in (the focused one), or the field with this id: its text, caret { offset, line, col, rect }, selection { from, to, text }, the caret's line (current_line), line_count, multiline, read_only, max_length, and its rect on screen (screenshot pixels). Use it when the human asks you to type, fix or change text in the field they are in, before game_text_edit. Positions are characters, not bytes: an offset counts the characters before it (0 = start), lines are 1-based, col counts the characters before the caret on its line. A password field gives only its length, never its text. If no field has focus, the error lists the fields on screen.",
+    name = "program_text",
+    description = "Read the text field the human is in (the focused one), or the field with this id: its text, caret { offset, line, col, rect }, selection { from, to, text }, the caret's line (current_line), line_count, multiline, read_only, max_length, and its rect on screen (screenshot pixels). Use it when the human asks you to type, fix or change text in the field they are in, before program_text_edit. Positions are characters, not bytes: an offset counts the characters before it (0 = start), lines are 1-based, col counts the characters before the caret on its line. A password field gives only its length, never its text. If no field has focus, the error lists the fields on screen.",
     inputSchema = {
       type = "object",
       properties = { id = { type = "string", description = "A field's id. Omit for the field the human is in." } },
     },
   },
   {
-    name = "game_text_edit",
-    description = "Type into, or edit, the text field the human is in (or the field with this id), when they ask you to type, fix, delete or replace its text. The edit goes through the field exactly like typing (its limits apply, the program sees the change, and the human can undo it with Ctrl+Z), is applied on the next frame and is logged as yours; the result is the field after the edit (as game_text), with applied = whether the text changed. Ops: insert {text} at the caret; replace_selection {text} (\"\" deletes it); replace_line {line?, text} (default: the caret's line; the newline stays); delete_line {line?} (the line and its newline); replace_range {from, to, text} (character offsets, to excluded); set_text {text}; set_caret {offset} or {line, col}; select {from, to} or {line}; undo (the field's own undo, the last edit whoever made it). Read with game_text first so line numbers and offsets are current. A password field refuses edits unless the program allows them.",
+    name = "program_text_edit",
+    description = "Type into, or edit, the text field the human is in (or the field with this id), when they ask you to type, fix, delete or replace its text. The edit goes through the field exactly like typing (its limits apply, the program sees the change, and the human can undo it with Ctrl+Z), is applied on the next frame and is logged as yours; the result is the field after the edit (as program_text), with applied = whether the text changed. Ops: insert {text} at the caret; replace_selection {text} (\"\" deletes it); replace_line {line?, text} (default: the caret's line; the newline stays); delete_line {line?} (the line and its newline); replace_range {from, to, text} (character offsets, to excluded); set_text {text}; set_caret {offset} or {line, col}; select {from, to} or {line}; undo (the field's own undo, the last edit whoever made it). Read with program_text first so line numbers and offsets are current. A password field refuses edits unless the program allows them.",
     inputSchema = {
       type = "object",
       properties = {
@@ -186,8 +186,8 @@ Mcp.TOOLS = {
     },
   },
   {
-    name = "game_ui",
-    description = "The program's interface as data, from the last drawn frame: every control's id, role, label, value, rect [x, y, w, h] in screenshot pixels, and its state (focused, hovered, disabled, checked for a checkbox/switch, selected for a row/tab/radio, secret for a password field, which never shows its value), the accessibility actions it takes, and children (rows under their list, tabs under their tablist). Controls in a menu, dialog or window are under `layers` (bottom to top); top_layer is the one on top and modal the topmost one that captures input. Also focus, hover, screen {w, h}, scale and the clock. Read this before game_act, instead of guessing positions from a screenshot. Empty fields are left out; use id, depth and roles to keep it small.",
+    name = "program_ui",
+    description = "The program's interface as data, from the last drawn frame: every control's id, role, label, value, rect [x, y, w, h] in screenshot pixels, and its state (focused, hovered, disabled, checked for a checkbox/switch, selected for a row/tab/radio, secret for a password field, which never shows its value), the accessibility actions it takes, and children (rows under their list, tabs under their tablist). Controls in a menu, dialog or window are under `layers` (bottom to top); top_layer is the one on top and modal the topmost one that captures input. Also focus, hover, screen {w, h}, scale and the clock. Read this before program_act, instead of guessing positions from a screenshot. Empty fields are left out; use id, depth and roles to keep it small.",
     inputSchema = {
       type = "object",
       properties = {
@@ -200,8 +200,8 @@ Mcp.TOOLS = {
     },
   },
   {
-    name = "game_act",
-    description = "Do one thing to the program's interface the way a person would, through the same input path: press/click {button 1|2|3, double, mods}, set_value {value}, focus, type {text}, key {key, mods} (\"return\", \"escape\", \"ctrl+s\"), scroll {dx, dy}, drag {to}, hover, and touch: tap, touch_drag {to}, swipe {dx, dy}, long_press {seconds}, pinch {from, to} (finger spread in px), rotate {radians}. target is an exact id from game_ui, a selector (\"label=Save\", \"role=checkbox\", {\"role\":\"tab\",\"label\":\"Lists\"}) or {x, y}; type, key and scroll may omit it (the focused control, the pointer). It runs over the next frames, marked as the agent's (a locked window still takes it; the human's watches ignore it), and answers after the frame that shows the result: ok, applied (whether anything changed), focused, changed [{id, field, from, to}], appeared/gone ids, focus {from, to}, frames, clock. tree=true adds the target's subtree; shot=true adds a screenshot of the result. A target that is not there is an error listing close matches.",
+    name = "program_act",
+    description = "Do one thing to the program's interface the way a person would, through the same input path: press/click {button 1|2|3, double, mods}, set_value {value}, focus, type {text}, key {key, mods} (\"return\", \"escape\", \"ctrl+s\"), scroll {dx, dy}, drag {to}, hover, and touch: tap, touch_drag {to}, swipe {dx, dy}, long_press {seconds}, pinch {from, to} (finger spread in px), rotate {radians}. target is an exact id from program_ui, a selector (\"label=Save\", \"role=checkbox\", {\"role\":\"tab\",\"label\":\"Lists\"}) or {x, y}; type, key and scroll may omit it (the focused control, the pointer). It runs over the next frames, marked as the agent's (a locked window still takes it; the human's watches ignore it), and answers after the frame that shows the result: ok, applied (whether anything changed), focused, changed [{id, field, from, to}], appeared/gone ids, focus {from, to}, frames, clock. tree=true adds the target's subtree; shot=true adds a screenshot of the result. A target that is not there is an error listing close matches.",
     inputSchema = {
       type = "object",
       properties = {
@@ -229,7 +229,7 @@ Mcp.TOOLS = {
     },
   },
   {
-    name = "game_steps",
+    name = "program_steps",
     description = "What the human did, as semantic steps from the program's audit: click (id, role, label), type (text; a password field shows <secret>), key, scroll, focus, change (a checkbox/slider/select took a value, a row/tab became selected), gesture (tap, swipe, touch_drag, long_press, pinch, rotate), layer_open/layer_close (menus, dialogs), error. Each step has a seq, a source (human, program, system; agent only with agent=true) and the clock block. Pass the returned cursor as since next time to get only what is new, never missing or repeating a step (after a restart of the program it starts over with reset=true); without since, the latest steps.",
     inputSchema = {
       type = "object",
@@ -241,8 +241,8 @@ Mcp.TOOLS = {
     },
   },
   {
-    name = "game_watch",
-    description = "Listen for something the human does, so it can wake you: match fields (all optional, all must hold) id, id_prefix, role, label (part of it), action (press, change, focus, type, key, scroll, gesture, layer_open, layer_close, error, a11y), value, gesture. Each matching human step is a hit {hit, watch, note, step, clock}, appended as one JSON line to .ai-love/run/watch.jsonl (follow it with a monitor: tail -n0 -F .ai-love/run/watch.jsonl) and returned by game_wait. Your own game_act steps never hit unless agent=true. Returns the watch with its id and the file.",
+    name = "program_watch",
+    description = "Listen for something the human does, so it can wake you: match fields (all optional, all must hold) id, id_prefix, role, label (part of it), action (press, change, focus, type, key, scroll, gesture, layer_open, layer_close, error, a11y), value, gesture. Each matching human step is a hit {hit, watch, note, step, clock}, appended as one JSON line to .ai-love/run/watch.jsonl (follow it with a monitor: tail -n0 -F .ai-love/run/watch.jsonl) and returned by program_wait. Your own program_act steps never hit unless agent=true. Returns the watch with its id and the file.",
     inputSchema = {
       type = "object",
       properties = {
@@ -255,17 +255,17 @@ Mcp.TOOLS = {
     },
   },
   {
-    name = "game_unwatch",
+    name = "program_unwatch",
     description = "Remove a watch by its id.",
     inputSchema = { type = "object", properties = { id = { type = "string" } }, required = { "id" } },
   },
   {
-    name = "game_watches",
+    name = "program_watches",
     description = "The watches that are set, with their match, note and hit count, and the hit file.",
     inputSchema = { type = "object", properties = obj() },
   },
   {
-    name = "game_wait",
+    name = "program_wait",
     description = "Wait until a watch hits, then return every hit you have not been given yet ({hits, clock}); returns at once if one is already waiting, or {hits: [], timed_out: true} after timeout seconds.",
     inputSchema = {
       type = "object",
@@ -277,31 +277,31 @@ Mcp.TOOLS = {
   },
 }
 
---- MCP tool name -> the game's tool name.
-Mcp.GAME_TOOL = {
-  game_screenshot = "screenshot",
-  game_pin = "pin",
-  game_state = "state",
-  game_logs = "logs",
-  game_events = "events",
-  game_context = "context",
-  game_reload = "reload",
-  game_resume = "resume",
-  game_test = "test",
-  game_time = "time",
-  game_control = "control",
-  game_text = "text",
-  game_text_edit = "text_edit",
-  game_ui = "ui",
-  game_act = "act",
-  game_steps = "steps",
-  game_watch = "watch",
-  game_unwatch = "unwatch",
-  game_watches = "watches",
-  game_wait = "wait",
+--- MCP tool name -> the program's tool name.
+Mcp.PROGRAM_TOOL = {
+  program_screenshot = "screenshot",
+  program_pin = "pin",
+  program_state = "state",
+  program_logs = "logs",
+  program_events = "events",
+  program_context = "context",
+  program_reload = "reload",
+  program_resume = "resume",
+  program_test = "test",
+  program_time = "time",
+  program_control = "control",
+  program_text = "text",
+  program_text_edit = "text_edit",
+  program_ui = "ui",
+  program_act = "act",
+  program_steps = "steps",
+  program_watch = "watch",
+  program_unwatch = "unwatch",
+  program_watches = "watches",
+  program_wait = "wait",
 }
 
---- Game tools whose answers go to the agent as compact JSON (they can be large), without a
+--- Program tools whose answers go to the agent as compact JSON (they can be large), without a
 --- second copy as structuredContent.
 Mcp.COMPACT = { ui = true, act = true, steps = true, wait = true }
 
@@ -397,7 +397,7 @@ end
 -- -- the server ----------------------------------------------------------
 
 --- opts.protocol      a `modules.core.dev.protocol` with side = "bridge"
---- opts.root          the game root (absolute); images must be under it
+--- opts.root          the program root (absolute); images must be under it
 --- opts.cwd           where relative image paths resolve (default: root)
 --- opts.write(line)   writes one protocol line to stdout (no newline given)
 --- opts.base64(bytes) encodes a string as base64
@@ -409,7 +409,7 @@ end
 function Mcp.new(opts)
   return setmetatable({
     realpath = opts.realpath or Mcp.realpath,
-    wait_after = nil, -- the newest watch hit given to the agent: the game re-sends any later one
+    wait_after = nil, -- the newest watch hit given to the agent: the program re-sends any later one
     protocol = assert(opts.protocol, "Mcp.new needs a protocol"),
     root = assert(opts.root, "Mcp.new needs a root"),
     cwd = opts.cwd or opts.root,
@@ -419,7 +419,7 @@ function Mcp.new(opts)
     now = opts.now or os.time,
     log = opts.log or function() end,
     stale_seconds = opts.stale_seconds or 5,
-    pending = {},     -- game request id -> { rpc_id, tool, sent, deadline, checked }
+    pending = {},     -- program request id -> { rpc_id, tool, sent, deadline, checked }
     count = 0,
     seq = 0,
   }, Mcp)
@@ -437,7 +437,7 @@ function Mcp:fail(id, code, message)
   self:send({ jsonrpc = "2.0", id = id, error = { code = code, message = message } })
 end
 
---- How many tool calls are waiting for the game.
+--- How many tool calls are waiting for the program.
 function Mcp:pending_count()
   return self.count
 end
@@ -445,7 +445,7 @@ end
 function Mcp:image(file)
   local resolved = Mcp.resolve(self.cwd, file)
   local root = Mcp.resolve(nil, self.root)
-  -- Where the file and the root really are: the game may name the project through a symlink the bridge
+  -- Where the file and the root really are: the program may name the project through a symlink the bridge
   -- does not (or the reverse), and a link inside the root must not reach a file outside it.
   local real = self.realpath(resolved)
   if not real then error("cannot read screenshot " .. resolved, 0) end
@@ -467,7 +467,7 @@ function Mcp:image(file)
   return { type = "image", data = self.base64(bytes), mimeType = "image/png" }
 end
 
---- The MCP answer to a game result.
+--- The MCP answer to a program result.
 function Mcp:content(tool, result)
   local content = {}
   if tool == "screenshot" and type(result) == "table" and result.path then
@@ -512,7 +512,9 @@ end
 
 function Mcp:call(rpc_id, params)
   local name = params.name
-  local tool = Mcp.GAME_TOOL[name]
+  -- The deprecated tool names, game_*, still reach their program_* tools.
+  local tool = Mcp.PROGRAM_TOOL[name]
+    or type(name) == "string" and Mcp.PROGRAM_TOOL[(name:gsub("^game_", "program_"))] or nil
   if not tool then
     return self:fail(rpc_id, -32602, "unknown tool: " .. (name == nil and "undefined" or tostring(name)))
   end
@@ -522,7 +524,7 @@ function Mcp:call(rpc_id, params)
   local id = string.format("req-%d-%d", self.seq, self.now() * 1000)
   local sent = self.clock()
   local wait = tool == "wait" and math.min(300, math.max(0, tonumber(args.timeout) or 60)) or nil
-  -- A hit the game sent to a wait the agent had already left is sent again: say which it really has.
+  -- A hit the program sent to a wait the agent had already left is sent again: say which it really has.
   -- (Before this bridge's first wait it says nothing: hits an earlier bridge was given are not given again.)
   if wait and args.after == nil and (self.wait_after ~= nil or self.waited) then args.after = self.wait_after or 0 end
   if wait then self.waited = true end
@@ -533,7 +535,7 @@ function Mcp:call(rpc_id, params)
   if not wrote then self:settle(id, false, "cannot write to the program: " .. tostring(why)) end
 end
 
---- Forget a call nobody waits for any more, and tell the game to drop it.
+--- Forget a call nobody waits for any more, and tell the program to drop it.
 function Mcp:drop(key)
   if not self.pending[key] then return end
   self.pending[key] = nil
@@ -562,7 +564,7 @@ function Mcp:handle(line)
   if type(params) ~= "table" then params = {} end
   if id == nil then
     -- A notification is never answered. A cancelled call is dropped: its answer is not wanted.
-    -- The game is told too, so a `game_wait` it is holding does not take the next hit for nobody.
+    -- The program is told too, so a `program_wait` it is holding does not take the next hit for nobody.
     if method == "notifications/cancelled" and params.requestId ~= nil then
       local dropped = {}
       for key, entry in pairs(self.pending) do
@@ -577,7 +579,7 @@ function Mcp:handle(line)
       return self:ok(id, {
         protocolVersion = Mcp.protocol_version(params.protocolVersion),
         capabilities = { tools = obj() },
-        serverInfo = { name = "ai-love-game", version = Mcp.VERSION },
+        serverInfo = { name = "ai-love-program", version = Mcp.VERSION },
         instructions = Mcp.INSTRUCTIONS,
       })
     end
@@ -594,7 +596,7 @@ function Mcp:handle(line)
   end
 end
 
---- Read the game's answers and fail what has waited too long. Call a few times a second.
+--- Read the program's answers and fail what has waited too long. Call a few times a second.
 function Mcp:poll()
   local records, malformed = self.protocol:poll()
   for _, bad in ipairs(malformed or {}) do
@@ -619,7 +621,7 @@ function Mcp:poll()
     elseif now >= entry.deadline then
       expired[#expired + 1] = { id, "timed out waiting for program tool " .. entry.tool }
     elseif now - entry.sent >= self.stale_seconds and now - entry.checked >= 1 then
-      -- A live game wakes for a request and refreshes its heartbeat at once.
+      -- A live program wakes for a request and refreshes its heartbeat at once.
       entry.checked = now
       local age = self.protocol:heartbeat_age(self.now())
       if age == nil then
@@ -633,7 +635,7 @@ function Mcp:poll()
   end
   for _, item in ipairs(expired) do
     self:settle(item[1], item[3] == true, item[2])
-    self.protocol:send({ type = "cancel", id = item[1] })   -- the game stops holding what nobody waits for
+    self.protocol:send({ type = "cancel", id = item[1] })   -- the program stops holding what nobody waits for
   end
 end
 

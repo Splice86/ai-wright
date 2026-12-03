@@ -1,12 +1,12 @@
--- A tiny test harness that runs in the game or in a worker thread.
+-- A tiny test harness that runs in the program or in a worker thread.
 --
 -- It is deliberately the same shape as modules/core/spec/run.lua's `t`:
 --   t.test(name, fn); t.eq(actual, expected, message); t.ok(value, message);
 --   t.near(actual, expected, epsilon, message); t.contains(haystack, needle); t.skip(reason)
 --
--- A suite is a module that returns function(t). It can require anything the game can
+-- A suite is a module that returns function(t). It can require anything the program can
 -- require; on a worker thread it must not touch graphics, audio, or the main-thread
--- LÖVE callbacks. That is what lets a logic suite run while the game keeps drawing.
+-- LÖVE callbacks. That is what lets a logic suite run while the program keeps drawing.
 --
 -- A screen is testable the same way: `Testkit.screen(build)` draws it on the headless
 -- backend and hands back a bot, so a suite clicks, types and asserts by id with no window.

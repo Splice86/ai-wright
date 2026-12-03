@@ -13,7 +13,7 @@ local FILES = {}
 local function add(list) for _, path in ipairs(list) do FILES[#FILES + 1] = path end end
 
 add(under("modules/core/", {
-  -- game-side modules
+  -- program-side modules
   "desktop", "ecs", "gameinput", "control", "events", "fsm", "store", "time", "utf8x", "rng",
   "spatial", "commands", "double_buffer", "dirty", "persist", "pool", "field", "audit",
   -- demo and services

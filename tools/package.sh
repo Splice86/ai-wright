@@ -57,25 +57,25 @@ mkdir -p "$out"
 out=$(cd "$out" && pwd)
 
 work="$out/$safe-$platform"
-game="$work/game"
+stage="$work/stage"
 rm -rf "$work"
-mkdir -p "$game"
-cp -R "$program"/. "$game/"
-if [ ! -d "$game/modules/core" ]; then
-  mkdir -p "$game/modules"
-  cp -R "$here/modules/core" "$game/modules/core"
+mkdir -p "$stage"
+cp -R "$program"/. "$stage/"
+if [ ! -d "$stage/modules/core" ]; then
+  mkdir -p "$stage/modules"
+  cp -R "$here/modules/core" "$stage/modules/core"
 fi
 # Development only: the specs, the dev layer (the ` panel, the agent's tools, the test
-# runner), every module's suites, and the project's guidance. A game asks for the dev layer
+# runner), every module's suites, and the project's guidance. A program asks for the dev layer
 # through host.dev, which returns nil when it is not there.
-rm -rf "$game/modules/core/spec" "$game/modules/core/dev" "$game/modules/core/dev.lua" "$game/spec" "$game/.git" \
-  "$game/.ai-love" "$game/.pi" "$game/.mcp.json" "$game/.agents" "$game/tools/bridge" \
-  "$game/AGENTS.md" "$game/START_HERE.md" "$game/docs" "$game/GAME_SPEC.md"
-for tests in "$game"/modules/*/tests; do
+rm -rf "$stage/modules/core/spec" "$stage/modules/core/dev" "$stage/modules/core/dev.lua" "$stage/spec" "$stage/.git" \
+  "$stage/.ai-love" "$stage/.pi" "$stage/.mcp.json" "$stage/.agents" "$stage/tools/bridge" \
+  "$stage/AGENTS.md" "$stage/START_HERE.md" "$stage/docs" "$stage/PROGRAM_SPEC.md"
+for tests in "$stage"/modules/*/tests; do
   [ -d "$tests" ] && rm -rf "$tests"
 done
-rm -f "$game"/*.love
-( cd "$game" && zip -q -9 -r "$work/$safe.love" . )
+rm -f "$stage"/*.love
+( cd "$stage" && zip -q -9 -r "$work/$safe.love" . )
 
 cat > "$work/README.txt" <<TXT
 $name $version

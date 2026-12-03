@@ -30,7 +30,7 @@ return function(t)
   t.test("candidates per operating system", function()
     t.eq(Sqlite.candidates("Linux")[2], "libsqlite3.so.0")
     t.eq(Sqlite.candidates("OSX")[1], "libsqlite3.dylib")
-    t.eq(Sqlite.candidates("Windows", "C:/Games/program")[1], "C:/Games/program/sqlite3.dll")
+    t.eq(Sqlite.candidates("Windows", "C:/Programs/program")[1], "C:/Programs/program/sqlite3.dll")
   end)
 
   t.test("int64 strings parse exactly and refuse what does not fit", function()

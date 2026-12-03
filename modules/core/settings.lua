@@ -12,7 +12,7 @@
 --       { id = "audio.master", label = "Master volume", type = "number", min = 0, max = 1, step = 0.05, default = 1 },
 --       { id = "audio.music",  label = "Music",         type = "number", min = 0, max = 1, step = 0.05, default = 0.7 },
 --       { id = "video.fullscreen", label = "Fullscreen", type = "boolean", default = false },
---       { id = "game.difficulty",  label = "Difficulty", type = "choice", options = { "easy", "normal", "hard" }, default = "normal" },
+--       { id = "program.difficulty",  label = "Difficulty", type = "choice", options = { "easy", "normal", "hard" }, default = "normal" },
 --     },
 --   })
 --   settings:on_change(function(id, value)             -- the host applies them
@@ -28,7 +28,7 @@
 -- The part of an id before the first dot is its section; the screen groups by it.
 --
 -- Boundaries: pure Lua, no love.*. It holds values and announces changes; what a setting
--- *does* is the listener's business, at the host edge. A setting is not game state: it
+-- *does* is the listener's business, at the host edge. A setting is not program state: it
 -- belongs to the player and the machine, so it is saved apart from saves and never replayed.
 local Settings = {}
 Settings.__index = Settings
@@ -160,7 +160,7 @@ function Settings:to_table()
 end
 
 --- Take saved values. An unknown id or a value that no longer fits is skipped and
---- reported, so an old settings file never stops the game from starting.
+--- reported, so an old settings file never stops the program from starting.
 function Settings:from_table(data)
   local problems = {}
   if type(data) ~= "table" or type(data.values) ~= "table" then return false, { "not a settings table" } end

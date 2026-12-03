@@ -1,4 +1,4 @@
--- Game time: fixed steps, pause/scale, and timers.
+-- Program time: fixed steps, pause/scale, and timers.
 --
 -- This is the simulation clock, not the UI's formatted countdown table (`clock.lua`).
 -- It is pure Lua and takes real elapsed time from the host, so a replay can feed a fixed
@@ -11,7 +11,7 @@
 --   local id = clock:after(2.5, function() spawn_wave() end)
 --   clock:pause() / clock:resume() / clock:set_scale(2)
 --
--- Timers run on game time and can be cancelled. `advance` clamps a long frame, records
+-- Timers run on program time and can be cancelled. `advance` clamps a long frame, records
 -- dropped time, and never calls a timer twice in one tick.
 --
 -- `now` is counted, not summed: after k steps of the same size it is `origin + k * step`,
@@ -56,9 +56,9 @@ function Handle:cancel()
   return true
 end
 
---- `pause`, `resume`, `toggle_pause`; `set_scale` (game seconds per real second, at least
+--- `pause`, `resume`, `toggle_pause`; `set_scale` (program seconds per real second, at least
 --- 0; a non-number is 1); `set_step` (the fixed step, at least 0.0001; a non-number keeps
---- it); `elapsed` (game seconds so far); `alpha` (accumulator / step, at most 1: how far
+--- it); `elapsed` (program seconds so far); `alpha` (accumulator / step, at most 1: how far
 --- into the next step, for interpolating a draw). The setters return the clock.
 function Time:pause() self.paused = true; return self end
 function Time:resume() self.paused = false; return self end
@@ -68,7 +68,7 @@ function Time:set_step(step) self.step = math.max(0.0001, tonumber(step) or self
 function Time:elapsed() return self.now end
 function Time:alpha() return math.min(1, self.accumulator / self.step) end
 
---- Schedule `fn` after game seconds. Returns a handle with :cancel().
+--- Schedule `fn` after program seconds. Returns a handle with :cancel().
 function Time:after(seconds, fn)
   assert(type(fn) == "function", "Time:after needs a function")
   self.next_timer = self.next_timer + 1
@@ -149,7 +149,7 @@ end
 --- (the excess, scaled, is added to `dropped` and discarded), scaled, and added to the
 --- accumulator; each whole step advances `now` and `ticks` and runs due timers. Past 1000
 --- steps in one call the leftover accumulator is added to `dropped` and discarded.
---- `dropped` is in game seconds.
+--- `dropped` is in program seconds.
 function Time:advance(real_dt)
   real_dt = math.max(0, tonumber(real_dt) or 0)
   if self.paused then return 0 end

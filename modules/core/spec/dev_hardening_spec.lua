@@ -1,5 +1,5 @@
 -- The dev platform keeps the human's secrets, its channel and its clocks honest: what is typed into a
--- password field, a cursor across a restart, an idle on-demand game, the channel files' size and owner,
+-- password field, a cursor across a restart, an idle on-demand program, the channel files' size and owner,
 -- main-thread tests, calls known to block, the wall clock after a sleep, and the task/package scripts.
 local helpers = require("modules.core.spec.helpers")
 local Testkit = require("modules.core.dev.testkit")
@@ -21,14 +21,14 @@ local function now() return love.timer.getTime() end
 local function fresh(name)
   local dir = helpers.tmp_path(name)
   fileio.ensure_dir(dir)
-  for _, file in ipairs({ "to_game.jsonl", "to_bridge.jsonl", "to_game.jsonl.1", "to_bridge.jsonl.1", "watch.jsonl",
+  for _, file in ipairs({ "to_program.jsonl", "to_bridge.jsonl", "to_program.jsonl.1", "to_bridge.jsonl.1", "watch.jsonl",
     "ledger.jsonl", "status.json" }) do os.remove(dir .. "/" .. file) end
   os.execute("rm -rf '" .. dir .. "/pins'")
   return dir
 end
 
 local function request(dir, id, name, args)
-  local handle = assert(io.open(dir .. "/to_game.jsonl", "ab"))
+  local handle = assert(io.open(dir .. "/to_program.jsonl", "ab"))
   handle:write(json.encode({ type = "request", id = id, name = name, args = args or json.object() }) .. "\n")
   handle:close()
 end
@@ -61,7 +61,7 @@ end
 return function(t)
   -- 1. Secrets ---------------------------------------------------------------------------------
 
-  t.test("what the human types into a password field reaches no step, game_steps, context, pin or watch", function()
+  t.test("what the human types into a password field reaches no step, program_steps, context, pin or watch", function()
     local s = Testkit.screen(function(ui, program)
       program.pw = field.widget(ui, { id = "pw", rect = rect.new(20, 20, 240, 30), value = program.pw or "", password = true })
       program.name = field.widget(ui, { id = "name", rect = rect.new(20, 70, 240, 30), value = program.name or "" })
@@ -109,7 +109,7 @@ return function(t)
     t.ok(pinned and pinned.path, "pinned")
     local exits = {
       steps = json.encode(dev.audit.steps),
-      game_steps = json.encode(assert(response(dir, "st")).result),
+      program_steps = json.encode(assert(response(dir, "st")).result),
       context = json.encode(assert(response(dir, "cx")).result.user_steps),
       pin = fileio.read_all(pinned.path),
       watch_hits = json.encode(dev.watches.hits),
@@ -128,12 +128,12 @@ return function(t)
   t.test("a tool request is logged with its arguments' names, never their values", function()
     local dir = fresh("hardening-ledger")
     local ledger = Ledger.new({ dir = dir })
-    local game = Bridge.new({ dir = dir, log = function(level, event, data) ledger:emit("agent", event, data,
+    local program = Bridge.new({ dir = dir, log = function(level, event, data) ledger:emit("agent", event, data,
       { level = level }) end })
-    game:tool("text_edit", function() return nil, "pw is a secret (password) field" end)
+    program:tool("text_edit", function() return nil, "pw is a secret (password) field" end)
     local bridge = Protocol.new({ dir = dir, side = "bridge" })
     bridge:send({ type = "request", id = "r1", name = "text_edit", args = { op = "set_text", id = "pw", text = "hunter2" } })
-    game:poll()
+    program:poll()
     local text = fileio.read_all(dir .. "/ledger.jsonl") or ""
     t.eq(text:find("hunter2", 1, true), nil, "the text is not in ledger.jsonl")
     local logged
@@ -141,9 +141,9 @@ return function(t)
     t.eq(logged.data.args, "id,op,text", "the names say what was asked")
   end)
 
-  -- 2. An idle on-demand game --------------------------------------------------------------------
+  -- 2. An idle on-demand program --------------------------------------------------------------------
 
-  t.test("an on-demand game that draws nothing keeps its heartbeat; a wait whose time is up asks for a frame", function()
+  t.test("an on-demand program that draws nothing keeps its heartbeat; a wait whose time is up asks for a frame", function()
     local s = Testkit.screen(function() end)
     local dir = fresh("hardening-idle")
     local dev = Dev.new({ backend = s.backend, ui = s.ui, dir = dir, title = "Spec", safe = false })
@@ -162,25 +162,25 @@ return function(t)
     t.eq(answered and answered.timed_out, true)
   end)
 
-  -- 3. A cancelled wait (the game side) -----------------------------------------------------------
+  -- 3. A cancelled wait (the program side) -----------------------------------------------------------
 
-  t.test("a cancel record drops the game's waiter; a hit past the agent's `after` is given again", function()
+  t.test("a cancel record drops the program's waiter; a hit past the agent's `after` is given again", function()
     local dir = fresh("hardening-cancel")
     local Watches = require("modules.core.dev.watches")
     local audit = { watch = function(self, _, fn) self.fn = fn return "w1" end }
     local watches = Watches.new({ audit = audit, mono = function() return 0 end })
-    local game = Bridge.new({ dir = dir })
+    local program = Bridge.new({ dir = dir })
     local answers = {}
-    game:tool("wait", function(args, id)
+    program:tool("wait", function(args, id)
       watches:wait(id, nil, 60, function(result) answers[#answers + 1] = { id = id, result = result } end, args.after)
       return nil, nil, true
     end, function(id) watches:cancel(id) end)
     assert(watches:add({ match = { id = "save" } }))
     local bridge = Protocol.new({ dir = dir, side = "bridge" })
     bridge:send({ type = "request", id = "r1", name = "wait", args = {} })
-    game:poll()
+    program:poll()
     bridge:send({ type = "cancel", id = "r1" })
-    game:poll()
+    program:poll()
     t.eq(#watches.waiters, 0, "dropped")
     audit.fn({ action = "click", target = "save" }, { id = "w1" })
     t.eq(#answers, 0, "nobody answered for the cancelled wait")
@@ -192,7 +192,7 @@ return function(t)
 
   -- 7. The steps cursor across a restart ----------------------------------------------------------
 
-  t.test("a game_steps cursor names its run: one from before a restart starts over with reset", function()
+  t.test("a program_steps cursor names its run: one from before a restart starts over with reset", function()
     local function screen() return Testkit.screen(function(ui) ui:zone({ id = "z", rect = rect.new(0, 0, 10, 10) }) end) end
     local s1 = screen()
     local first = Audit.new({ ui = s1.ui }):install()
@@ -200,7 +200,7 @@ return function(t)
     local page = first:since(0)
     t.ok(tostring(page.cursor):match("^.+:2$"), "run:seq, " .. tostring(page.cursor))
     t.eq(#first:since(page.cursor).steps, 0, "nothing new")
-    -- The game restarts: a new audit, which by now has more steps than the old cursor's seq.
+    -- The program restarts: a new audit, which by now has more steps than the old cursor's seq.
     local second = Audit.new({ ui = screen().ui }):install()
     for index = 1, 5 do second:mark("program", "step " .. index) end
     local after = second:since(page.cursor)
@@ -214,7 +214,7 @@ return function(t)
 
   t.test("past max_bytes the writer moves its file aside and the reader misses and repeats nothing", function()
     local dir = fresh("hardening-rotate")
-    local reader = Protocol.new({ dir = dir, side = "game" })
+    local reader = Protocol.new({ dir = dir, side = "program" })
     local writer = Protocol.new({ dir = dir, side = "bridge", max_bytes = 600 })
     local got = {}
     local function take() for _, record in ipairs(reader:poll()) do got[#got + 1] = record.n end end
@@ -223,44 +223,44 @@ return function(t)
       if n % 3 == 1 then take() end           -- a poll for every few records, as a frame would
     end
     take()
-    t.ok(fileio.read_all(dir .. "/to_game.jsonl.1"), "it rotated")
-    t.ok(#(fileio.read_all(dir .. "/to_game.jsonl") or "") <= 600 + 200, "the live file stays small")
+    t.ok(fileio.read_all(dir .. "/to_program.jsonl.1"), "it rotated")
+    t.ok(#(fileio.read_all(dir .. "/to_program.jsonl") or "") <= 600 + 200, "the live file stays small")
     local want = {}
     for n = 1, 60 do want[n] = n end
     t.eq(table.concat(got, ","), table.concat(want, ","))
     t.eq(#reader:poll(), 0)
   end)
 
-  -- 10. One game per run directory ----------------------------------------------------------------
+  -- 10. One program per run directory ----------------------------------------------------------------
 
-  t.test("a second game on a run directory another live game owns does not serve it until that one is gone", function()
+  t.test("a second program on a run directory another live program owns does not serve it until that one is gone", function()
     if not Protocol.pid() or Protocol.alive(1) == nil then t.skip("needs process ids (LuaJIT FFI, POSIX)") end
     local dir = fresh("hardening-owner")
     local function status(pid)
       local handle = assert(io.open(dir .. "/status.json", "wb"))
-      handle:write(json.encode({ pid = pid, at = os.date("!%Y-%m-%dT%H:%M:%SZ"), name = "game" }))
+      handle:write(json.encode({ pid = pid, at = os.date("!%Y-%m-%dT%H:%M:%SZ"), name = "program" }))
       handle:close()
     end
     status(1)                              -- a process that is always alive
     local logged = {}
-    local game = Bridge.new({ dir = dir, log = function(_, event, data) logged[#logged + 1] = { event, data } end })
+    local program = Bridge.new({ dir = dir, log = function(_, event, data) logged[#logged + 1] = { event, data } end })
     local ran = 0
-    game:tool("state", function() ran = ran + 1 return {} end)
-    t.eq(game.serving, false)
+    program:tool("state", function() ran = ran + 1 return {} end)
+    t.eq(program.serving, false)
     t.eq(logged[1][1], "run_dir_taken"); t.eq(logged[1][2].pid, 1)
     t.contains(logged[1][2].error, "will not answer")
     request(dir, "r1", "state")
-    t.eq(game:has_input(), false); game:poll()
+    t.eq(program:has_input(), false); program:poll()
     t.eq(ran, 0, "it did not execute the request")
     t.eq(response(dir, "r1"), nil, "nor answer it")
-    t.eq(game:heartbeat({ frame = 1 }), false, "nor write the owner's heartbeat")
+    t.eq(program:heartbeat({ frame = 1 }), false, "nor write the owner's heartbeat")
     t.eq(json.decode(fileio.read_all(dir .. "/status.json")).pid, 1)
     status(99999999)                       -- the owner has gone
-    game:heartbeat({ frame = 2 })
-    t.eq(game.serving, true, "it takes over")
+    program:heartbeat({ frame = 2 })
+    t.eq(program.serving, true, "it takes over")
     t.eq(json.decode(fileio.read_all(dir .. "/status.json")).pid, Protocol.pid())
     request(dir, "r2", "state")
-    game:poll()
+    program:poll()
     t.eq(ran, 1); t.ok(response(dir, "r2"))
     t.eq(Bridge.new({ dir = dir }).serving, true, "the same process may open it again")
   end)

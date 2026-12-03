@@ -17,7 +17,7 @@
 --   endpoint:send({ type = "chat", text = "gl hf" })
 --   endpoint:close()                                                       -- on quit
 --
---   -- one process, for tests and for trying a networked game alone
+--   -- one process, for tests and for trying a networked program alone
 --   local hub = Net.loopback({ latency = 2 })       -- messages arrive 2 pumps late
 --   local a, b = hub:endpoint(1), hub:endpoint(2)
 --
@@ -30,7 +30,7 @@
 --
 -- Boundaries: an adapter over LÖVE's `enet` module. Messages are JSON-safe tables; it does
 -- not look inside them beyond `type`. It moves messages and knows nothing about lockstep
--- or the game.
+-- or the program.
 local json = require("modules.core.json")
 
 local Net = {}
@@ -90,7 +90,7 @@ local function decode(data)
   return nil
 end
 
---- Host a game. opts.port (default 22122), opts.max_players (default 4), opts.bind
+--- Host a program. opts.port (default 22122), opts.max_players (default 4), opts.bind
 --- (default "*": every interface; "127.0.0.1" for this machine only).
 --- Returns the endpoint (player 1), or nil and why.
 function Net.host(opts)
@@ -133,7 +133,7 @@ function Net.host(opts)
       elseif event.type == "receive" then
         local message = decode(event.data)
         if message then
-          -- Relay to every other client, then hand it to the host's own game.
+          -- Relay to every other client, then hand it to the host's own program.
           for other, entry in pairs(self.peers) do
             if other ~= index then entry.peer:send(event.data) end
           end

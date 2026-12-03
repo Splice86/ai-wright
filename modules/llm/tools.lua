@@ -1,8 +1,8 @@
 -- Tools: the things a model is allowed to do, each with a name, a schema and a handler.
 --
--- A model cannot touch the game. It can only ask for a tool by name with JSON arguments;
+-- A model cannot touch the program. It can only ask for a tool by name with JSON arguments;
 -- this registry checks the arguments against the tool's schema and runs the handler. The
--- usual handler dispatches one of the game's own commands, so a model acts through exactly
+-- usual handler dispatches one of the program's own commands, so a model acts through exactly
 -- the path the player, a test and a replay use:
 --
 --   local Tools = require("modules.llm.tools")

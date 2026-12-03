@@ -59,8 +59,8 @@ Task: selection-box
 Worktree: ../ai_love-worktrees/selection-box
 Branch: task/selection-box
 Tier: mid
-Scope: modules/game/ui/selection.lua, modules/game/input/selection.lua,
-       modules/game/tests/selection_suite.lua
+Scope: modules/program/ui/selection.lua, modules/program/input/selection.lua,
+       modules/program/tests/selection_suite.lua
 Goal: pointer drag selects the units inside the rect; shift adds.
 Acceptance: selection_suite passes; a gray-box screenshot shows the rect and selected IDs.
 Out of scope: unit art, animation, audio, menu changes.
@@ -131,7 +131,7 @@ A task is not mergeable unless:
 The controller must remain free to interact:
 
 - run the program on the integration worktree;
-- capture screenshots and `game_state`/`game_context`;
+- capture screenshots and `program_state`/`program_context`;
 - ask and answer questions, adjust task order, or abort a task;
 - start a new independent task in another worktree;
 - delay merging until the current program is playable.
@@ -145,7 +145,7 @@ The controller splits the feature set into tasks in the order `FOUNDATION_FIRST.
 world loading, movement and orders, the core loop, gray-box UI, one content slice, real UI,
 then assets and polish. Do not open a worker task for character art while world loading and
 movement are unproven. A task may be one thin vertical slice, but it still respects the
-foundation gate, and it contains only what `GAME_SPEC.md` asks for.
+foundation gate, and it contains only what `PROGRAM_SPEC.md` asks for.
 
 ## Tooling
 
@@ -163,7 +163,7 @@ Environment:
 - `TASK_BASE` — integration branch (default: current branch)
 - `TASK_WORKTREES` — parent directory (default: sibling `<repo>-worktrees`)
 
-The script requires git. `tools/new-project.sh` initializes a git repo for a new game and
+The script requires git. `tools/new-project.sh` initializes a git repo for a new program and
 copies `task.sh`. Set `TASK_TIER=large|mid|small` to record the intended model tier; see
 `docs/MODEL_ROUTING.md`.
 

@@ -4,7 +4,7 @@ The scripts assume a LÖVE program directory with `main.lua` at its root. If the
 its own `modules/core` directory, the packager copies the module into the staging tree. From the
 staged copy it removes `modules/core/spec`, `modules/core/dev`, every module's `tests/` folder,
 `spec/`, `docs/`, `tools/bridge`, `.git`, `.ai-love/`, `.pi/`, `.agents/`, `.mcp.json`,
-`AGENTS.md`, `START_HERE.md` and `GAME_SPEC.md`.
+`AGENTS.md`, `START_HERE.md` and `PROGRAM_SPEC.md`.
 
 A program with a tray icon carries `modules/tray`; its helper is run by the packaged program's own
 LÖVE (a fused executable needs `love` on the `PATH` or `LOVE_BIN`, see [`TRAY.md`](TRAY.md)).

@@ -1,20 +1,20 @@
--- A data store for a game session.
+-- A data store for a program session.
 --
 -- This is not the UI's per-widget state (`state.lua`) and not an ECS. It is a small,
 -- serializable root table with path access, defaults, validation, ordered systems,
 -- snapshots and transactions.
 --
 --   local Store = require("modules.core.store")
---   local game = Store.new({
+--   local program = Store.new({
 --     version = 1,
 --     defaults = { player = { x = 0, y = 0, hp = 100 }, wave = 0 },
 --     schema = { ["player.hp"] = "number", ["wave"] = "number" },
 --   })
---   game:set("player.hp", 80)
---   game:add_system({ name = "regen", update = function(s, dt) ... end })
---   game:update(dt)
---   local snapshot = game:snapshot()
---   game:restore(snapshot)
+--   program:set("player.hp", 80)
+--   program:add_system({ name = "regen", update = function(s, dt) ... end })
+--   program:update(dt)
+--   local snapshot = program:snapshot()
+--   program:restore(snapshot)
 --
 -- Boundaries: pure Lua, no love.*, one store per session. The root holds plain data only
 -- (numbers, strings, booleans, tables of those), keyed by strings or as dense arrays, so
@@ -34,7 +34,7 @@ local function copy(value, seen)
 end
 
 -- Parsed paths, shared by every store. It is a cache of a pure function of the path
--- string, not game state, and it is what keeps `get`/`set` from allocating on every call.
+-- string, not program state, and it is what keeps `get`/`set` from allocating on every call.
 local PATHS = {}
 local PATH_COUNT = 0
 

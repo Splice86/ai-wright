@@ -25,7 +25,7 @@
 --
 -- Multi-touch: the first finger is the pointer. Over the UI a second finger contributes its
 -- movement to the same pan (two-finger scroll) but never becomes a second click. Over the
--- world, fingers belong to the game: `ui:unclaimed_touches()` lists them for a gesture
+-- world, fingers belong to the program: `ui:unclaimed_touches()` lists them for a gesture
 -- recogniser, and a second finger cancels the first finger's world press (a pinch is not a
 -- marquee). A zone registered with `gestures = true` (a map view, an image viewer) gets the
 -- same for the fingers that land on it: `ui:zone_touches(id)`.

@@ -24,10 +24,10 @@
 -- spinbutton or select took a new value; a row, tab, radio or tree item became selected),
 -- `gesture` (a finger's tap, swipe, touch_drag, long_press, or two fingers' pinch / rotate) and
 -- `layer_open` / `layer_close` (a menu, dialog or window). With `opts.stamp` every step
--- carries `clock` (the dev layer's wall/uptime/frame/game block) in place of `frame`, `at`, `ms`.
+-- carries `clock` (the dev layer's wall/uptime/frame/program block) in place of `frame`, `at`, `ms`.
 --
 -- `audit:watch(match, fn)` calls `fn(step, watch)` for every step that matches, which is how a
--- game feeds what the person did straight into something that reacts (an in-game model, a
+-- program feeds what the person did straight into something that reacts (an in-program model, a
 -- tutorial): `{ id =, id_prefix =, role =, label =, action =, value =, gesture = }`. The agent's
 -- own steps are skipped unless the watch says `agent = true`, so a reaction cannot feed itself.
 local json = require("modules.core.json")
@@ -158,7 +158,7 @@ end
 --- last call returned: this audit's run id and a step's `seq`); a bare `seq` number is taken as this
 --- audit's; 0 or nil is the oldest kept. Returns { steps, cursor, more?, missed?, reset? }: pass `cursor`
 --- back next time; `more` means call again now; `missed` counts steps dropped past `max_steps` before
---- they were read; `reset` means the cursor was from another run (the game restarted) or from before a
+--- they were read; `reset` means the cursor was from another run (the program restarted) or from before a
 --- `clear`, so it starts over from the oldest step kept.
 function Audit:since(cursor, limit)
   limit = math.max(1, tonumber(limit) or 50)

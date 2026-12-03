@@ -10,8 +10,8 @@
 --     mode = "locked",             -- "locked" | "warn" | "off"
 --     label = "AI CONTROL",
 --     message = "Chat and tools are driving this window.",
---     gameinput = keys,            -- optional: disables gameplay input while locked
---     on_change = function(mode) game:pause(mode == "locked") end,
+--     gameinput = keys,            -- optional: disables program input while locked
+--     on_change = function(mode) program:pause(mode == "locked") end,
 --   }):install()
 --
 -- `warn` lets the person keep working and shows a warning banner. `locked` blocks human

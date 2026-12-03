@@ -3,8 +3,8 @@
 --
 --   local NodeGraph = require("modules.nodegraph")
 --   local types = NodeGraph.Types.new({ acyclic = true })
---   types:load_kinds("modules/game/content/port_kinds", fs)
---   types:load_dir("modules/game/content/node_types", fs)
+--   types:load_kinds("modules/program/content/port_kinds", fs)
+--   types:load_dir("modules/program/content/node_types", fs)
 --   local graph = NodeGraph.build({ types = types, nodes = { ... }, wires = { "a -> b" } })
 --   NodeGraph.install({ commands = commands, history = history, types = types,
 --                       graph = function() return program.graph end })

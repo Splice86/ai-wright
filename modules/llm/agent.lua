@@ -10,8 +10,8 @@
 --   local agent = Agent.new({
 --     client = client,                               -- modules.llm.client, or a transcript's
 --     system = "You are the game master of a dungeon crawl. Keep it fair.",
---     tools = Tools.from_commands(commands, allowed), -- what it may do: the game's own commands
---     state = function() return game:snapshot() end,  -- what it may know, as data
+--     tools = Tools.from_commands(commands, allowed), -- what it may do: the program's own commands
+--     state = function() return program:snapshot() end,  -- what it may know, as data
 --     limits = { steps = 6, tool_calls = 12, seconds = 60 },
 --     on_delta = function(delta) hud.line = hud.line .. delta.text end,
 --     on_done = function(result) commands:dispatch("narrate", { text = result.text }) end,
@@ -22,13 +22,13 @@
 --   agent:update(dt)
 --
 -- It never blocks: `update` polls the client and does a bounded amount of work. It never
--- touches the game directly: a tool is the only way out, and a tool is a command. It always
+-- touches the program directly: a tool is the only way out, and a tool is a command. It always
 -- stops: steps, tool calls, seconds and output tokens are all limited, and running into a
 -- limit is reported, not hidden.
 --
 -- Boundaries: pure Lua, no love.*. The client, the tools, the event bus and the state
--- provider are passed in; the agent knows nothing about any game. `snapshot`/`restore`
--- are JSON-safe, so a conversation saves with the game.
+-- provider are passed in; the agent knows nothing about any program. `snapshot`/`restore`
+-- are JSON-safe, so a conversation saves with the program.
 local json = require("modules.core.json")
 local Message = require("modules.llm.message")
 

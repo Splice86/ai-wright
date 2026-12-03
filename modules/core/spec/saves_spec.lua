@@ -15,17 +15,17 @@ end
 return function(t)
   t.test("every source is saved and restored, in the order registered", function()
     local saves = fresh("round")
-    local game = Store.new({ defaults = { gold = 5, wave = 1 } })
+    local program = Store.new({ defaults = { gold = 5, wave = 1 } })
     local order = {}
     local settings = { volume = 0.5 }
-    saves:source("store", function() return game:to_table() end, function(data) order[#order + 1] = "store" return game:from_table(data) end)
+    saves:source("store", function() return program:to_table() end, function(data) order[#order + 1] = "store" return program:from_table(data) end)
     saves:source("settings", function() return settings end, function(data) order[#order + 1] = "settings" settings = data return true end)
     local handle = saves:save("slot1", { label = "First", meta = { wave = 1 } })
     t.eq(handle.done, true); t.eq(handle.ok, true, handle.error)
-    game:set("gold", 99); settings = { volume = 0 }
+    program:set("gold", 99); settings = { volume = 0 }
     local loading = saves:load("slot1")
     t.eq(loading.ok, true, loading.error)
-    t.eq(game:get("gold"), 5); t.eq(settings.volume, 0.5)
+    t.eq(program:get("gold"), 5); t.eq(settings.volume, 0.5)
     t.eq(table.concat(order, ","), "store,settings")
     t.eq(saves:exists("slot1"), true); t.eq(saves:exists("slot9"), false)
   end)
@@ -140,7 +140,7 @@ return function(t)
     jobs:shutdown()
   end)
 
-  -- A later source refusing must not leave the earlier ones restored: no half-loaded game.
+  -- A later source refusing must not leave the earlier ones restored: no half-loaded program.
   t.test("a load that a later source refuses puts the earlier sources back", function()
     local saves = fresh("rollback")
     local world, rules = { gold = 5 }, { wave = 1 }

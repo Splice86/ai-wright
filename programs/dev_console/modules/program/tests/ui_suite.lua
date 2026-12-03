@@ -1,9 +1,9 @@
--- The screen, tested with no window. Testkit.screen draws modules/game/ui.lua on the headless
+-- The screen, tested with no window. Testkit.screen draws modules/program/ui.lua on the headless
 -- backend and returns a bot, so this runs on a worker thread beside the rules suite.
 -- What it proves: the controls exist, can be named, and change the state they should.
 -- What it cannot prove: how the frame looks. That is what a screenshot is for.
 local Testkit = require("modules.core.dev.testkit")
-local View = require("modules.game.ui")
+local View = require("modules.program.ui")
 
 local function open(program)
   local screen = Testkit.screen(function(ui, state) View.draw(ui, ui:root(), state) end, {

@@ -1,12 +1,12 @@
 -- Headless test run: `love . --test`.
 --
--- The cheapest proof is the one with no window. This runs every `*_suite.lua` a game has,
+-- The cheapest proof is the one with no window. This runs every `*_suite.lua` a program has,
 -- each on its own worker thread, with LÖVE's window and graphics modules switched off, then
 -- prints one line per suite and exits with the verdict. It needs no display, no GPU and no
--- running game, so it is what an agent runs after every change, and what CI runs.
+-- running program, so it is what an agent runs after every change, and what CI runs.
 --
 --   love . --test                                   every suite under modules/*/tests and tests/
---   love . --test modules.game.tests.rules_suite    one suite (a module name or a file path)
+--   love . --test modules.program.tests.rules_suite    one suite (a module name or a file path)
 --   love . --test --report /tmp/tests.json          also write the reports as JSON
 --   love . --test --jobs 2 --timeout 30             worker limit; seconds allowed per suite
 --   love . --test --main-thread                     no workers: one suite after another, here
@@ -14,7 +14,7 @@
 -- Exit code: 0 every suite passed, 1 a case failed or a suite proved nothing, 2 no suite
 -- was found or the report could not be written.
 --
--- Two lines wire it into a game. The flag must be read in conf.lua, because LÖVE creates
+-- Two lines wire it into a program. The flag must be read in conf.lua, because LÖVE creates
 -- the window before main.lua runs:
 --
 --   -- conf.lua
@@ -58,7 +58,7 @@ function TestRun.conf(t, argv)
   return true
 end
 
---- `modules/game/tests/rules_suite.lua` -> `modules.game.tests.rules_suite`. A module name
+--- `modules/program/tests/rules_suite.lua` -> `modules.program.tests.rules_suite`. A module name
 --- passes through unchanged.
 function TestRun.module_name(path)
   local name = tostring(path):gsub("\\", "/"):gsub("^%./", ""):gsub("%.lua$", ""):gsub("/", ".")
@@ -95,7 +95,7 @@ function TestRun.parse(argv)
   return parsed
 end
 
---- Every suite the game carries, as module names in a stable order: `*_suite.lua` under
+--- Every suite the program carries, as module names in a stable order: `*_suite.lua` under
 --- `modules/<name>/tests/` (subdirectories included) and under a top-level `tests/`.
 --- `fs` is { items(path) -> names, is_dir(path) -> boolean }; it defaults to LÖVE's (`modules.core.fs`).
 function TestRun.discover(fs)

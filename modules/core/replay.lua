@@ -1,6 +1,6 @@
 -- Replay: record what was done, do it again with no window, and prove it came out the same.
 --
--- A deterministic game is a function of its seed and its commands. Record those two things
+-- A deterministic program is a function of its seed and its commands. Record those two things
 -- and any session can be re-run headlessly: to reproduce a bug the human just hit, to check
 -- that a change did not alter an old playthrough, or to test a whole level in milliseconds.
 --
@@ -9,8 +9,8 @@
 --   -- while playing: every command is dispatched with the tick it applies on
 --   local recorder = Replay.recorder({ seed = seed, step = 1 / 60, content = "v12" })
 --   recorder:watch(bus)                               -- hears the "command" fact that Commands emits
---   recorder:checkpoint(clock.ticks, Replay.hash(game:snapshot()))   -- now and then
---   Persist.write(path, recorder:finish(clock.ticks, Replay.hash(game:snapshot())))
+--   recorder:checkpoint(clock.ticks, Replay.hash(program:snapshot()))   -- now and then
+--   Persist.write(path, recorder:finish(clock.ticks, Replay.hash(program:snapshot())))
 --
 --   -- later, anywhere, with no window
 --   local result = Replay.run(recording, {
@@ -32,7 +32,7 @@
 -- and after the commands recorded at that last tick.
 --
 -- Boundaries: pure Lua, no love.*, no files (saving a recording is `persist`'s job). It
--- knows nothing about the game: the simulation is passed in. It can only promise what the
+-- knows nothing about the program: the simulation is passed in. It can only promise what the
 -- simulation promises: rules that read a wall clock, `math.random`, a hash table's order
 -- or a physics engine will diverge, and a mismatch is how you find out.
 local json = require("modules.core.json")

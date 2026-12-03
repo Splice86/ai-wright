@@ -177,7 +177,7 @@ It needs:
   to the host along with the file's directory as a theme path; without the library only the name
   and theme path are sent. An icon name is looked up in the icon theme by the host.
 
-**Which LÖVE runs it.** The one running the program. A fused program (the game appended to the
+**Which LÖVE runs it.** The one running the program. A fused program (the program appended to the
 LÖVE executable) can only run itself, so for one the helper is started with `$LOVE_BIN`, or
 else `love` from the `PATH`; without either, `available()` is false with the reason.
 

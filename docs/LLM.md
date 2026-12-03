@@ -17,7 +17,7 @@ It knows nothing about any program. It has no prompts, no personas and no genre.
 ## The shape of it
 
 ```text
-your game ──commands──┐                      ┌── provider config (data)
+your program ──commands──┐                      ┌── provider config (data)
                       │                      ├── credentials (the key, by reference)
    Agent ── Tools ────┘     Client ──────────┼── dialect (openai | anthropic)
      │                        │              ├── jobs (a worker thread)
@@ -257,7 +257,7 @@ local agent = LLM.Agent.new({
   client = client,
   system = "You are the game master of a dungeon crawl. Keep it fair and brief.",
   tools = tools,                                          -- what it may do
-  state = function() return { hp = game:get("player.hp"), room = game:get("room") } end,   -- what it may know
+  state = function() return { hp = program:get("player.hp"), room = program:get("room") } end,   -- what it may know
   limits = { steps = 6, tool_calls = 12, seconds = 60, window = 40 },
   approve = function(call) return call.name ~= "give_item" or shop_open, "the shop is closed" end,
   on_delta = function(delta) hud.line = hud.line .. delta.text end,
@@ -310,7 +310,7 @@ set of tools that does its job.
 local innkeeper = LLM.Conversation.new({
   client = client,
   persona = content:get("persona", "innkeeper"),      -- a content file, not code
-  tools = tools, state = function() return { gold = game:get("gold") } end,
+  tools = tools, state = function() return { gold = program:get("gold") } end,
 })
 innkeeper:say("Got any rooms?", {
   on_delta = function(delta) bubble.text = bubble.text .. delta.text end,
@@ -319,7 +319,7 @@ innkeeper:say("Got any rooms?", {
 innkeeper:update(dt)
 ```
 
-A persona is data, so it lives in `modules/game/content/personas/<id>.lua` with the rest of
+A persona is data, so it lives in `modules/program/content/personas/<id>.lua` with the rest of
 the program's content:
 
 ```lua
@@ -336,7 +336,7 @@ return {
 ## Testing without a model
 
 ```lua
--- modules/game/tests/shopkeeper_suite.lua
+-- modules/program/tests/shopkeeper_suite.lua
 local Transcript = require("modules.llm.transcript")
 local Message = require("modules.llm.message")
 

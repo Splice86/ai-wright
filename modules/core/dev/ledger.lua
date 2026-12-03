@@ -125,7 +125,7 @@ function Ledger.new(opts)
     size = file_size(path),
     run = opts.run,
     session = opts.session,
-    name = opts.name or "game",
+    name = opts.name or "program",
     clock = opts.clock or clock,
     started = (opts.clock or clock)(),
     stamp = opts.stamp,

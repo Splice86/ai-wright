@@ -18,8 +18,8 @@
 -- there unchanged, and `grid:to_table()` is how the result comes back.
 --
 -- Boundaries: pure Lua, no love.*. Randomness comes only from the RNG passed in. `noise`
--- takes the noise function as an argument (`love.math.noise` in a game) so this module
--- stays free of the host. It makes shapes; what a 1 or a 0 *means* is the game's content.
+-- takes the noise function as an argument (`love.math.noise` in a program) so this module
+-- stays free of the host. It makes shapes; what a 1 or a 0 *means* is the program's content.
 local Grid = require("modules.core.grid")
 local DoubleBuffer = require("modules.core.double_buffer")
 

@@ -1,14 +1,14 @@
 -- Watches: the agent's listeners on what the person does, delivered so they wake the agent.
 --
--- Behind `game_watch`, `game_unwatch`, `game_watches` and `game_wait`. A watch is an audit watch
+-- Behind `program_watch`, `program_unwatch`, `program_watches` and `program_wait`. A watch is an audit watch
 -- (`audit:watch`, `modules.core.audit`) on the person's steps; each hit is
 --
 --   { hit = 7, watch = "w2", note = "the human toggled sound", step = { action = "click", ... },
---     clock = { wall, uptime, frame, game } }
+--     clock = { wall, uptime, frame, program } }
 --
 -- and goes two ways at once: one JSON line appended to `<run>/watch.jsonl` (a stable path an agent
 -- harness can follow: Claude Code's Monitor tool on `tail -n0 -F .ai-love/run/watch.jsonl` wakes
--- the agent on every line), and to anyone waiting in `wait` (the `game_wait` long poll), which gets
+-- the agent on every line), and to anyone waiting in `wait` (the `program_wait` long poll), which gets
 -- every hit it has not been given yet, so nothing is missed between two waits. The agent's own
 -- steps never hit a watch unless it says `agent = true`: a reaction must not feed itself.
 local json = require("modules.core.json")
@@ -138,7 +138,7 @@ end
 
 -- Hits not yet given to a waiter, for one watch or all. `after` is the newest hit the agent is known to
 -- have received (the bridge says so): a later one handed to a request nobody was still waiting on (a
--- cancelled or abandoned `game_wait`) is given again.
+-- cancelled or abandoned `program_wait`) is given again.
 local function undelivered(self, watch, after)
   local out = {}
   for _, hit in ipairs(self.hits) do
@@ -160,7 +160,7 @@ function Watches:wait(key, watch, timeout, respond, after)
   if watch ~= nil and not self.defs[watch] then
     local known = undelivered(self, watch, after)
     if #known == 0 then
-      respond(nil, "there is no watch " .. tostring(watch) .. " (game_watches lists them)")
+      respond(nil, "there is no watch " .. tostring(watch) .. " (program_watches lists them)")
       return
     end
   end

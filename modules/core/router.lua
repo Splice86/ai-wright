@@ -77,7 +77,7 @@ function router.wants(ui, x, y)
   return layer ~= nil and layer.capture == true, nil
 end
 
--- A pointer event the UI did not take, kept for the game (`ui:unclaimed_pointer()`).
+-- A pointer event the UI did not take, kept for the program (`ui:unclaimed_pointer()`).
 local function pass_on(ui, event, kind)
   ui.unclaimed[#ui.unclaimed + 1] = { type = kind or event.type, x = event.x, y = event.y,
     button = event.button, dx = event.dx, dy = event.dy, mods = event.mods,

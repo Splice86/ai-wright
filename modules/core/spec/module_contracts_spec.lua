@@ -175,7 +175,7 @@ return function(t)
     t.eq(table.concat(buffer:read(), ","), "1,9,3")
   end)
 
-  t.test("game input: mouse and gamepad are keys, and a stick has a round dead zone", function()
+  t.test("program input: mouse and gamepad are keys, and a stick has a round dead zone", function()
     local keys = GameInput.new({ platform = "linux" })
     keys:bind("fire", { "space", "mouse:1", "pad:a" })
     keys:bind("left", { "a", "pad:leftx:neg" })

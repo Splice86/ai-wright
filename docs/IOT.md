@@ -1,7 +1,7 @@
 # IoT: devices in the program
 
 `modules/iot` connects a program to the devices around it: a temperature sensor shows up in the
-world, a button on the wall fires an event, a lever in the game turns on a real lamp. It is
+world, a button on the wall fires an event, a lever in the program turns on a real lamp. It is
 optional and separate from `modules/core`. A program that wants it copies `modules/iot` from the
 toolkit repository into its own `modules/`; a program that does not carries nothing.
 
@@ -14,7 +14,7 @@ business.
 ## The shape of it
 
 ```text
-game ── commands ── Client ──Channels──  Link (worker thread) ── TCP ── broker ── devices
+program ── commands ── Client ──Channels──  Link (worker thread) ── TCP ── broker ── devices
  (main thread)       receive()            Session (protocol)
                      publish()
 ```
@@ -37,7 +37,7 @@ local jobs = Jobs.new()
 local mqtt = assert(MQTT.new({
   jobs = jobs, host = "192.168.1.10", port = 1883, client_id = "lamp-panel",
   username = settings.mqtt_user, password = settings.mqtt_password,     -- omit for an open broker
-  will = { topic = "game/panel/status", payload = "offline", retain = true },
+  will = { topic = "program/panel/status", payload = "offline", retain = true },
 }))
 mqtt:subscribe("home/+/temperature")
 mqtt:subscribe("home/door", 1)
@@ -48,7 +48,7 @@ for _, e in ipairs(mqtt:receive()) do
   if e.type == "message" then
     commands:dispatch("device_reading", { topic = e.topic, value = e.payload })
   elseif e.type == "connected" then
-    mqtt:publish("game/panel/status", "online", { retain = true })
+    mqtt:publish("program/panel/status", "online", { retain = true })
   end
 end
 
@@ -109,7 +109,7 @@ local broker = Broker.new()                                -- users = { name = p
 local mqtt = MQTT.new({ link = Link.new({ connect = broker.connect, client_id = "test" }),
   clock = function() return now end })                     -- in-process: stepped by receive()
 broker:publish("home/room1/temperature", "21.5")         -- a device speaks
-broker.published                                           -- what the game sent
+broker.published                                           -- what the program sent
 broker:drop_all()                                          -- the network goes down
 ```
 

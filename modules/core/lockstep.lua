@@ -1,7 +1,7 @@
 -- Lockstep: several players, one simulation, kept identical by sharing only the commands.
 --
 -- If every machine starts from the same seed and applies the same commands on the same
--- ticks, every machine has the same game. So the network carries commands, not state: a
+-- ticks, every machine has the same program. So the network carries commands, not state: a
 -- few bytes per player per tick, however large the world is. This is the same property
 -- `modules.core.replay` uses, live.
 --
@@ -9,7 +9,7 @@
 --   local session = Lockstep.new({ player = my_id, players = { 1, 2 }, delay = 3,
 --     send = function(message) endpoint:send(message) end })       -- modules.core.net
 --
---   -- input: never dispatch a command directly in a networked game
+--   -- input: never dispatch a command directly in a networked program
 --   session:queue("move", { unit = 7, x = 120, y = 40 })
 --
 --   -- each frame
@@ -17,7 +17,7 @@
 --   -- each fixed step
 --   local commands, waiting = session:advance()
 --   if commands then
---     for _, c in ipairs(commands) do game_commands:dispatch(c.name, c.payload, { source = "player:" .. c.player, tick = c.tick }) end
+--     for _, c in ipairs(commands) do program_commands:dispatch(c.name, c.payload, { source = "player:" .. c.player, tick = c.tick }) end
 --     sim:step(dt)
 --     if session.tick % 60 == 0 then session:hash(session.tick, Replay.hash(sim:snapshot())) end
 --   else
@@ -27,7 +27,7 @@
 -- A command queued now applies `delay` ticks later, on every machine at once. That delay
 -- is what hides the network: at 60 steps a second a delay of 3 is 50 ms. The simulation
 -- only advances a tick when it holds every player's commands for it, so a slow link slows
--- everyone rather than splitting the game.
+-- everyone rather than splitting the program.
 --
 -- `session:hash` compares state fingerprints between machines. A difference sets
 -- `session.desync`: the rules are not deterministic somewhere (a wall clock,
@@ -36,7 +36,7 @@
 --
 -- Boundaries: pure Lua, no love.*, no sockets. Messages are plain tables handed to a
 -- `send` function and fed back through `receive`; `modules.core.net` moves them. It
--- knows nothing about the game's commands.
+-- knows nothing about the program's commands.
 local json = require("modules.core.json")
 
 local Lockstep = {}
@@ -74,7 +74,7 @@ local function canonical(name, payload)
   return copy
 end
 
---- opts.player (this machine's id), opts.players (every id in the game, this one
+--- opts.player (this machine's id), opts.players (every id in the program, this one
 --- included), opts.delay (ticks between queueing and applying, default 2; at least 1),
 --- opts.send(message): hand a message to every other player.
 function Lockstep.new(opts)

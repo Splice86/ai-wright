@@ -1,13 +1,13 @@
--- The game's half of the development bridge.
+-- The program's half of the development bridge.
 --
--- The bridge process asks the game to do things (screenshot, state, pin, reload, test) on
--- the agent's behalf, and the game answers on the same file channel. Nothing here knows
+-- The bridge process asks the program to do things (screenshot, state, pin, reload, test) on
+-- the agent's behalf, and the program answers on the same file channel. Nothing here knows
 -- about MCP, a harness or a model.
 --
--- One game serves a run directory. A game that finds another one alive there (status.json's `pid`)
+-- One program serves a run directory. A program that finds another one alive there (status.json's `pid`)
 -- does not answer, send or heartbeat: it logs `run_dir_taken` and looks again at each heartbeat,
 -- taking over once the other has gone. Taking over starts the channel files afresh
--- (`Protocol.rotate`): what was asked of an earlier game is not this one's to do.
+-- (`Protocol.rotate`): what was asked of an earlier program is not this one's to do.
 local Protocol = require("modules.core.dev.protocol")
 
 local Bridge = {}
@@ -20,21 +20,21 @@ Bridge.__index = Bridge
 function Bridge.new(opts)
   opts = opts or {}
   local self = setmetatable({
-    protocol = Protocol.new({ dir = opts.dir, name = opts.name or "game", clock = opts.clock }),
+    protocol = Protocol.new({ dir = opts.dir, name = opts.name or "program", clock = opts.clock }),
     tools = {},
     cancels = {},          -- tool name -> cancel(id)
     inflight = {},         -- request id -> tool name, for a deferred request not yet answered
     on_record = opts.on_record,
     log = opts.log,
     seq = 0,
-    serving = nil,         -- true once this game owns the run directory; false while another one does
+    serving = nil,         -- true once this program owns the run directory; false while another one does
   }, Bridge)
   self:claim()
   return self
 end
 
---- Serve the run directory unless another live game does. The first time it may, the channel files
---- start afresh and the heartbeat names this process. Returns true when this game serves it.
+--- Serve the run directory unless another live program does. The first time it may, the channel files
+--- start afresh and the heartbeat names this process. Returns true when this program serves it.
 function Bridge:claim()
   if self.serving then return true end
   local other = self.protocol:other_owner()
@@ -50,7 +50,7 @@ function Bridge:claim()
     return false
   end
   local protocol = self.protocol
-  Protocol.rotate(protocol.to_game)
+  Protocol.rotate(protocol.to_program)
   Protocol.rotate(protocol.to_bridge)
   protocol.offset, protocol.head = 0, ""   -- the old requests went with the old file
   if self.serving == false and self.log then
@@ -70,7 +70,7 @@ function Bridge:tool(name, fn, cancel)
   return self
 end
 
---- Write a record to the agent's side of the channel (nothing while another game serves it).
+--- Write a record to the agent's side of the channel (nothing while another program serves it).
 function Bridge:send(record)
   if not self.serving then return false, "another program serves this run directory" end
   return self.protocol:send(record)
@@ -122,7 +122,7 @@ function Bridge:poll()
   local records, malformed = self.protocol:poll()
   if self.log then
     for _, bad in ipairs(malformed or {}) do
-      self.log("warn", "malformed_record", { file = self.protocol.to_game, offset = bad.offset,
+      self.log("warn", "malformed_record", { file = self.protocol.to_program, offset = bad.offset,
         bytes = bad.bytes, error = bad.error })
     end
   end
@@ -166,7 +166,7 @@ function Bridge:poll()
   return #records
 end
 
---- Heartbeat; call about once a second. While another game serves the run directory this only looks
+--- Heartbeat; call about once a second. While another program serves the run directory this only looks
 --- again whether it has gone.
 function Bridge:heartbeat(fields)
   if not self:claim() then return false end

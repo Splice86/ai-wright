@@ -20,10 +20,10 @@ reports averages, percentiles and each scope's share of the frame.
 
 ```lua
 local profile = Profile.new({ clock = love.timer.getTime })
-world.profiler = profile; game.profiler = profile      -- every ecs and store system, timed by name
+world.profiler = profile; program.profiler = profile      -- every ecs and store system, timed by name
 profile:frame(dt)                                      -- once per frame
 profile:count("entities", world:entity_count())
--- in Game.state(), while tuning:  profile = profile:report()
+-- in Program.state(), while tuning:  profile = profile:report()
 ```
 
 Read `frame.p95` and `frame.max`, not the average: a program that averages 8 ms and spikes to
@@ -112,7 +112,7 @@ layer (`ui:begin_layer`/`end_layer`), the end of a Ui frame, and `backend.flush(
 *not* a barrier: each draw carries its own scissor, set at the flush only when it changes.
 
 **The rule for direct drawing.** Recorded draws reach the screen at the next flush. Anything
-drawn with `love.graphics` directly in the middle of a Ui frame (a game view, a canvas, a
+drawn with `love.graphics` directly in the middle of a Ui frame (a program view, a canvas, a
 3D panel, a camera transform) must flush first, or it lands *under* widgets drawn before it
 (for example, a 3D view drawn into a panel without a flush disappears behind the panel's
 background). One call does it:
@@ -211,7 +211,7 @@ end)
 While `key` is unchanged and nothing below invalidates it, the region is one canvas draw and the
 function is not called: no Lua, no draws, no garbage. The zones it registered when the picture was
 made are registered again from a copy (id, rect, role, label, value, flags), so a click, a Tab, a
-`game_ui` query or an automation `click("#item:7")` on a cached frame finds every control. What it
+`program_ui` query or an automation `click("#item:7")` on a cached frame finds every control. What it
 returns: what `fn` returned when it ran, nothing on a cached frame (an event like "clicked" cannot
 happen there: a click puts the pointer inside, which redraws).
 
@@ -311,7 +311,7 @@ fan-out bounded. A direct call is correct when there is exactly one known consum
 Do not repeatedly search lists/tables in hot loops, cache IDs/records locally, and avoid
 rebuilding lookup tables per frame. In ECS, query once per system; do not call a selector per entity.
 
-## Game loop and frame budget
+## Program loop and frame budget
 
 - fixed simulation step; clamp long frames;
 - avoid catch-up spirals;
@@ -352,7 +352,7 @@ redraws when nothing changed.
 ## Level of detail, culling and batching
 
 - Distance/importance LOD for meshes, textures, update rates and AI.
-- Frustum/occlusion culling for rendering, not for simulation unless gameplay requires it.
+- Frustum/occlusion culling for rendering, not for simulation unless program requires it.
 - Batch sprites/meshes and avoid per-object shader changes.
 - Keep simulation LOD separate from render LOD; agents need deterministic simulation.
 

@@ -1,6 +1,6 @@
 -- The program's interface as the agent reads it: every control of the last drawn frame, as data.
 --
--- Behind `game_ui` and `game_act`. It is a view over what the toolkit already knows (the zones
+-- Behind `program_ui` and `program_act`. It is a view over what the toolkit already knows (the zones
 -- a frame registered and `inspect.semantics`): ids, roles, labels, values, rects, focus, hover,
 -- the accessibility actions, and the layers (menus, dialogs) with the one on top. Nothing here
 -- reads pixels, and nothing here changes the Ui.
@@ -342,7 +342,7 @@ function UiTree.find(ui, target)
   else
     why = why .. ". On screen: " .. automation.candidates(nodes, 15)
   end
-  return nil, why .. ". Read game_ui for every id."
+  return nil, why .. ". Read program_ui for every id."
 end
 
 return UiTree

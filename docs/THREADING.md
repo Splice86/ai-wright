@@ -38,7 +38,7 @@ Use `modules.core.jobs`. It keeps a pool of workers and gives every slow operati
 same shape: **start, poll, collect.**
 
 ```lua
-local job = jobs:run("modules.game.gen.cave", "generate", { seed = 7, width = 128, height = 96 })
+local job = jobs:run("modules.program.gen.cave", "generate", { seed = 7, width = 128, height = 96 })
 
 -- every frame
 jobs:update()
@@ -50,7 +50,7 @@ end
 A long job reports progress and can be cancelled:
 
 ```lua
--- modules/game/gen/cave.lua: a pure module
+-- modules/program/gen/cave.lua: a pure module
 function M.generate(args, ctx)
   for row = 1, args.height do
     if ctx.cancelled() then return nil end

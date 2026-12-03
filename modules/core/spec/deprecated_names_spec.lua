@@ -111,4 +111,19 @@ return function(t)
     out = shell("sh tools/package.sh /nonexistent-dir --love-" .. OLD .. " love.app")
     t.ok(not out:find("unknown option", 1, true), "--love-" .. OLD .. " still parses")
   end)
+
+  t.test("the dev panel's log filter \"game\" (deprecated) matches what \"program\" matches", function()
+    local Overlay = require("modules.core.dev.overlay")
+    for _, record in ipairs({ { kind = "command" }, { kind = "event" }, { kind = "pin" } }) do
+      t.eq(Overlay.matches("game", record), Overlay.matches("program", record))
+    end
+    t.eq(Overlay.matches("game", { kind = "command" }), true)
+  end)
+
+  t.test("host.dev{ game_clock = } (deprecated) still fills the clock block", function()
+    local dir = require("modules.core.spec.helpers").tmp_path("deprecated-clock")
+    local dev = Dev.new({ backend = require("modules.core.backend").stub({}), dir = dir,
+      game_clock = function() return { tick = 9 } end })
+    t.eq(dev:program_clock().tick, 9)
+  end)
 end

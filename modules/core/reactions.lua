@@ -4,7 +4,7 @@
 -- shake, and if that something is hand-written subscriptions scattered through the screens,
 -- sound and feel are coupled to code again. Here the mapping is content:
 --
---   -- modules/game/content/reactions.lua
+--   -- modules/program/content/reactions.lua
 --   return {
 --     enemy_killed = {
 --       { effect = "sound", id = "pop" },
@@ -23,7 +23,7 @@
 --   reactions:bind(bus)
 --   reactions:update(dt)          -- each frame: cooldowns
 --
--- Changing the feel of the game is now editing a data file. `reactions:check()` reports a
+-- Changing the feel of the program is now editing a data file. `reactions:check()` reports a
 -- reaction that names an effect nobody registered, at load, not at the moment it should
 -- have fired.
 --

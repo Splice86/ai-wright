@@ -54,7 +54,7 @@ function loop.run(program)
       -- No pcall: an error in an input handler must reach `love.errorhandler` (`view.install` makes that
       -- report and exit). Swallowing it left a window that drew and ignored input, with no symptom.
       -- (In a development run the handler is the dev layer's wrapper, which contains the program's error and
-      -- records it: "When the game breaks" in docs/DEV_PLATFORM.md.)
+      -- records it: "When the program breaks" in docs/DEV_PLATFORM.md.)
       if handler then handler(a, b, c, d) end
       dirty = true
     end

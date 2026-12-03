@@ -4,7 +4,7 @@
 -- person and an agent should use the same command path; that is what makes a run testable.
 --
 --   local Commands = require("modules.core.commands")
---   local commands = Commands.new({ state = game, events = bus })
+--   local commands = Commands.new({ state = program, events = bus })
 --   commands:define("move", {
 --     validate = function(state, p) return p.x and p.y end,
 --     apply = function(state, p) state:set("player.x", p.x); state:set("player.y", p.y) end,

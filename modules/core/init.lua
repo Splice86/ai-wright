@@ -403,7 +403,7 @@ function Ui:needs_frame(now)
 end
 
 --- Keep the window redrawing for as long as the caller keeps asking: a video, a live canvas, a busy spinner,
---- a game view. This is an OPT-IN. The default is the opposite: an idle window draws nothing.
+--- a program view. This is an OPT-IN. The default is the opposite: an idle window draws nothing.
 ---
 ---     function my_canvas(ui, rect)
 ---       ui:continuous("my_canvas")          -- every wake, up to the loop's ~60Hz cap
@@ -547,7 +547,7 @@ local function raw_done(backend, ...)
   return ...
 end
 
---- Draw with the host's graphics API directly, in the middle of a frame: a game view, a canvas,
+--- Draw with the host's graphics API directly, in the middle of a frame: a program view, a canvas,
 --- a 3D panel. A batching backend holds the frame's draws until a flush, so drawing around it
 --- would land under widgets drawn before it; `raw` flushes first, then calls `draw(...)` and
 --- returns what it returns. Inside it nothing is held back: backend draws and LÖVE draws keep
