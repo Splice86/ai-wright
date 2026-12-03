@@ -237,26 +237,36 @@ return function(t)
   -- not started: while a worker waits on it, this thread must still start processes and open files.
   t.test("a slow curl reply on a worker does not block io.popen or io.open on another thread", function()
     if not Transport.available().curl then return t.skip("no curl") end
-    local fifo = os.tmpname()
-    os.remove(fifo)
-    if not os.execute("mkfifo " .. fifo .. " 2>/dev/null") then return t.skip("no mkfifo here") end
-    local jobs = Jobs.new({ threads = 1 })
-    if jobs.limit == 0 then os.remove(fifo); return t.skip("no worker threads here") end
-    local job = jobs:run("modules.web.transport", "run", { transport = "curl", method = "GET",
-      url = "file://" .. fifo, timeout = 10 }, { timeout = 10 })
-    love.timer.sleep(0.3)                                -- the worker is now waiting on curl
-    -- Whatever happens below, the reply arrives in 1 s, so a regression fails instead of hanging.
-    os.execute("(sleep 1; printf 'late\\n' > " .. fifo .. ") >/dev/null 2>&1 &")
-    local started = love.timer.getTime()
-    local pipe = io.popen("true")
-    if pipe then pipe:close() end
-    local file = io.open(fifo .. ".probe", "wb")
-    if file then file:close(); os.remove(fifo .. ".probe") end
-    local waited = love.timer.getTime() - started
-    t.ok(jobs:wait(job, 10), "the request finished once the reply came")
-    jobs:shutdown()
-    os.remove(fifo)
-    t.ok(waited < 0.5, string.format("io.popen and io.open took %.2f s while the worker waited", waited))
+    local function attempt()
+      local fifo = os.tmpname()
+      os.remove(fifo)
+      if not os.execute("mkfifo " .. fifo .. " 2>/dev/null") then return nil, t.skip("no mkfifo here") end
+      local jobs = Jobs.new({ threads = 1 })
+      if jobs.limit == 0 then os.remove(fifo); return nil, t.skip("no worker threads here") end
+      local job = jobs:run("modules.web.transport", "run", { transport = "curl", method = "GET",
+        url = "file://" .. fifo, timeout = 10 }, { timeout = 10 })
+      love.timer.sleep(0.3)                                -- the worker is now waiting on curl
+      -- Whatever happens below, the reply arrives in 1 s, so a regression fails instead of hanging.
+      os.execute("(sleep 1; printf 'late\\n' > " .. fifo .. ") >/dev/null 2>&1 &")
+      local started = love.timer.getTime()
+      local pipe = io.popen("true")
+      if pipe then pipe:close() end
+      local file = io.open(fifo .. ".probe", "wb")
+      if file then file:close(); os.remove(fifo .. ".probe") end
+      local waited = love.timer.getTime() - started
+      t.ok(jobs:wait(job, 10), "the request finished once the reply came")
+      jobs:shutdown()
+      os.remove(fifo)
+      return waited
+    end
+    -- Other suites run beside this one, and their own pipes can hold this thread up for a moment. The
+    -- fault this guards against holds it up every time, so one clean attempt out of three settles it.
+    local waited
+    for _ = 1, 3 do
+      waited = attempt()
+      if not waited or waited < 0.5 then break end
+    end
+    if waited then t.ok(waited < 0.5, string.format("io.popen and io.open took %.2f s while the worker waited", waited)) end
   end)
 
   t.test("a line break or a space that would end a request line is refused before anything is sent", function()

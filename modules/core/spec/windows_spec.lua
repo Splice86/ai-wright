@@ -83,6 +83,26 @@ return function(t)
     end
   end)
 
+  t.test("a button in a window behind raises it and still gets its click", function()
+    local set = windows.new({ rect = rect.new(0, 0, 800, 600) })
+    local clicks = 0
+    set:add({ id = "low", title = "Low", rect = rect.new(20, 20, 300, 200),
+      build = function(ui, content)
+        if widgets.button(ui, { id = "low:go", label = "Go", rect = rect.new(content.x + 10, content.y + 10, 100, 30) }) then
+          clicks = clicks + 1
+        end
+      end })
+    set:add({ id = "mid", title = "Mid", rect = rect.new(150, 20, 300, 200) })
+    set:add({ id = "high", title = "High", rect = rect.new(400, 20, 300, 200) })
+    local s = helpers.screen(function(ui) set:draw(ui) end)
+    s:frame(2)
+    s:click("low:go")
+    s:frame(2)
+    t.eq(set:top(), "low")
+    t.eq(clicks, 1, "one press, one click")
+    t.eq(table.concat(set.order, ","), "mid,high,low", "the others keep their order")
+  end)
+
   t.test("the close button is a target at every scale", function()
     for _, scale in ipairs({ 1, 2 }) do
       local set = windows.new({ rect = rect.new(0, 0, 800 * scale, 600 * scale) })

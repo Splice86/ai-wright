@@ -285,6 +285,18 @@ local function children_array(list)
   return array
 end
 
+-- The children `fill` puts into a list. When one of them cannot be built, those already built are
+-- let go before the error goes on.
+local function collect(fill)
+  local list = {}
+  local ok, why = pcall(fill, list)
+  if not ok then
+    for _, child in ipairs(list) do gio.drop(child) end
+    error(why, 0)
+  end
+  return list
+end
+
 build = function(signature, value)
   local g, c = lib.gio, signature:sub(1, 1)
   if c == "b" then
@@ -317,27 +329,34 @@ build = function(signature, value)
       return g.g_variant_new_fixed_array(variant_type("y"), value, #value, 1)
     end
     assert(type(value) == "table", "gio: " .. signature .. " wants a table")
-    local list = {}
-    if element:sub(1, 1) == "{" then
-      local pair = members(element)
-      local keys = {}
-      for key in pairs(value) do keys[#keys + 1] = key end
-      table.sort(keys)
-      for _, key in ipairs(keys) do
-        local k = build(pair[1], key)
-        list[#list + 1] = g.g_variant_new_dict_entry(k, build(pair[2], value[key]))
+    local list = collect(function(list)
+      if element:sub(1, 1) == "{" then
+        local pair = members(element)
+        local keys = {}
+        for key in pairs(value) do keys[#keys + 1] = key end
+        table.sort(keys)
+        for _, key in ipairs(keys) do
+          local k = build(pair[1], key)
+          local ok, v = pcall(build, pair[2], value[key])
+          if not ok then
+            gio.drop(k)
+            error(v, 0)
+          end
+          list[#list + 1] = g.g_variant_new_dict_entry(k, v)
+        end
+      else
+        for index = 1, #value do list[index] = build(element, value[index]) end
       end
-    else
-      for index = 1, #value do list[index] = build(element, value[index]) end
-    end
+    end)
     return g.g_variant_new_array(variant_type(element), children_array(list), #list)
   elseif c == "(" then
     assert(type(value) == "table", "gio: " .. signature .. " wants a table")
-    local list = {}
-    for index, member in ipairs(members(signature)) do
-      assert(value[index] ~= nil, "gio: " .. signature .. " is missing member " .. index)
-      list[index] = build(member, value[index])
-    end
+    local list = collect(function(list)
+      for index, member in ipairs(members(signature)) do
+        assert(value[index] ~= nil, "gio: " .. signature .. " is missing member " .. index)
+        list[index] = build(member, value[index])
+      end
+    end)
     return g.g_variant_new_tuple(children_array(list), #list)
   end
   error("gio: cannot build " .. signature)
@@ -351,6 +370,14 @@ function gio.variant(signature, value)
   return build(signature, value)
 end
 
+-- Unpack a child that is ours to unref, whether or not unpacking it works.
+local function take(child)
+  local ok, value = pcall(gio.unpack, child)
+  G().g_variant_unref(child)
+  if not ok then error(value, 0) end
+  return value
+end
+
 --- A GVariant as plain Lua: tuples and arrays are lists, `ay` a string, dictionaries tables.
 function gio.unpack(variant)
   local g = G()
@@ -360,12 +387,7 @@ function gio.unpack(variant)
   if INTEGERS[c] then return tonumber(g["g_variant_get_" .. INTEGERS[c]](variant)) end
   if c == "d" then return tonumber(g.g_variant_get_double(variant)) end
   if c == "s" or c == "o" or c == "g" then return ffi.string(g.g_variant_get_string(variant, nil)) end
-  if c == "v" then
-    local inner = g.g_variant_get_variant(variant)
-    local value = gio.unpack(inner)
-    g.g_variant_unref(inner)
-    return value
-  end
+  if c == "v" then return take(g.g_variant_get_variant(variant)) end
   if signature == "ay" then
     local n = ffi.new("size_t[1]")
     local data = g.g_variant_get_fixed_array(variant, n, 1)
@@ -375,10 +397,12 @@ function gio.unpack(variant)
   local out = {}
   local dictionary = signature:sub(1, 2) == "a{"
   for index = 0, tonumber(g.g_variant_n_children(variant)) - 1 do
-    local child = g.g_variant_get_child_value(variant, index)
-    local value = gio.unpack(child)
-    g.g_variant_unref(child)
-    if dictionary then out[value[1]] = value[2] else out[index + 1] = value end
+    local value = take(g.g_variant_get_child_value(variant, index))
+    if not dictionary then
+      out[index + 1] = value
+    elseif value[1] == value[1] then       -- a peer may send a NaN key, which a table cannot hold
+      out[value[1]] = value[2]
+    end
   end
   return out
 end

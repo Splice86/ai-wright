@@ -15,6 +15,7 @@ local json = require("modules.core.json")
 local Probe = {}
 
 local CDEF = [[
+void g_usleep(unsigned long microseconds);
   typedef struct _AtspiAccessible AtspiAccessible;
   typedef struct _AtspiStateSet AtspiStateSet;
   typedef struct _AtspiEventListener AtspiEventListener;
@@ -181,7 +182,7 @@ local function pump(seconds)
   local deadline = gio.monotonic() + seconds
   repeat
     while gio.iterate(false) do end
-    os.execute("sleep 0.01")
+    glib.g_usleep(10000)        -- in this process: a shell per tick would swallow Ctrl-C
   until gio.monotonic() >= deadline
 end
 
