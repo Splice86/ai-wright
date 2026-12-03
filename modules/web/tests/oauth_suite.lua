@@ -459,7 +459,9 @@ return function(t)
     t.ok(reply:find("^HTTP/1.1 200 OK"), reply)
     t.ok(reply:find("text/plain", 1, true)); t.ok(reply:find("You can close this window.", 1, true))
     listener:close()
-    t.eq(socket.connect("127.0.0.1", listener.port), nil, "closed")
+    -- Not "a connect is refused": suites run side by side, and another may be given the freed port.
+    t.eq(listener.server, nil, "closed")
+    t.eq(#listener:poll(), 0)
   end)
 
   t.test("end to end: real listener, a browser on a socket, the exchange on a worker thread", function()
