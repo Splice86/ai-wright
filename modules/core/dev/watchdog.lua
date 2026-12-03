@@ -75,7 +75,7 @@ while true do
         .. "(a loop the JIT compiled, or a blocking C call)", config.hang, tostring(where)) })
   end
   if inside and config.exit and stuck > config.exit then
-    local message = string.format("the game did not respond for %gs (stuck in %s: a loop the JIT compiled, "
+    local message = string.format("the program did not respond for %gs (stuck in %s: a loop the JIT compiled, "
       .. "or a blocking C call); the watchdog ended the process", config.exit, tostring(where))
     report("hang_exit", { where = where, seconds = math.floor(stuck * 10) / 10, error = message, exit = 70 })
     pcall(function()

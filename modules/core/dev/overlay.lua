@@ -103,7 +103,7 @@ function Overlay.new(opts)
   local self = setmetatable({
     backend = backend,
     theme = built_theme,
-    title = opts.title or "Game",
+    title = opts.title or "Program",
     on_action = opts.on_action,
     records = opts.records or function() return {} end,
     status_fn = opts.status or function() return {} end,

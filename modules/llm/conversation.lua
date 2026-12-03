@@ -32,7 +32,7 @@ Conversation.__index = Conversation
 function Conversation.system_prompt(persona)
   persona = persona or {}
   local lines = {}
-  local who = persona.name and ("You are " .. persona.name) or "You are a character in a game"
+  local who = persona.name and ("You are " .. persona.name) or "You are a character in a program"
   if persona.role then who = who .. ", " .. persona.role end
   lines[#lines + 1] = who .. "."
   if persona.description then lines[#lines + 1] = persona.description end

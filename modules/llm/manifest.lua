@@ -42,7 +42,7 @@ Manifest.modules = {
   },
   {
     name = "llm.tools", path = "modules/llm/tools.lua", kind = "pure", deterministic = true,
-    summary = "Tool registry with JSON-schema argument checks; from_commands exposes an allow-list of game commands as tools.",
+    summary = "Tool registry with JSON-schema argument checks; from_commands exposes an allow-list of program commands as tools.",
     entry = "Tools.new(); add{name, description, parameters, handler}; call(name, args); specs; Tools.from_commands(commands, allow)",
     dependencies = { "none (a commands instance is passed in)" }, tests = "modules/llm/tests/agent_suite.lua",
   },

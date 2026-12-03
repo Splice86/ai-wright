@@ -47,7 +47,7 @@ Manifest.modules = {
   },
   {
     name = "time", path = "modules/core/time.lua", kind = "pure", deterministic = true,
-    summary = "Fixed-step game clock: pause/scale, max-frame clamp, timers and state round-trip.",
+    summary = "Fixed-step program clock: pause/scale, max-frame clamp, timers and state round-trip.",
     entry = "Time.new(opts); advance; step_once; after/every; to_table/from_table",
     dependencies = { "none" }, tests = "modules/core/spec/time_spec.lua",
   },
@@ -438,7 +438,7 @@ Manifest.modules = {
   },
   {
     name = "dev", path = "modules/core/dev/init.lua", kind = "dev", deterministic = true,
-    summary = "The development layer, in every game until it is packaged: the ` panel (pause, pin, log, step, reload, test), the bridge the agent's tools call, a file watcher that reloads saved modules, screenshots without the panel, worker tests, the ledger; and a contained frame: a runtime error rolls back a recent reload or stops the program in an error state while every tool keeps answering.",
+    summary = "The development layer, in every program until it is packaged: the ` panel (pause, pin, log, step, reload, test), the bridge the agent's tools call, a file watcher that reloads saved modules, screenshots without the panel, worker tests, the ledger; and a contained frame: a runtime error rolls back a recent reload or stops the program in an error state while every tool keeps answering.",
     entry = "host.dev(opts) -> dev | nil (preferred); Dev.new(opts):install(); dev:context; dev:log; dev:pin(note); dev:screenshot; dev:wants_frame; opts.safe = {hang_seconds=, rollback_seconds=, rollback_frames=, exit_seconds=} | false; dev.broken; dev:resume(restart)",
     dependencies = { "overlay", "bridge", "ledger", "context", "reload", "testing", "guard", "dev.watchdog" },
     tests = "modules/core/spec/dev_platform_spec.lua",
@@ -457,13 +457,13 @@ Manifest.modules = {
   },
   {
     name = "dev.act", path = "modules/core/dev/act.lua", kind = "dev", deterministic = true,
-    summary = "One agent step on the interface (game_act) through automation's own gestures, across the game's real frames: press, set_value, focus, type, key, scroll, drag, hover, tap, touch_drag, swipe, long_press, pinch, rotate; events tagged source = agent; the answer says what changed.",
+    summary = "One agent step on the interface (game_act) through automation's own gestures, across the program's real frames: press, set_value, focus, type, key, scroll, drag, hover, tap, touch_drag, swipe, long_press, pinch, rotate; events tagged source = agent; the answer says what changed.",
     entry = "Act.start(ui, {action=, target=, ...}, {audit=, allow_secret=}) -> ticket | nil, why; Act.advance(ui, ticket); Act.settle(ui, ticket, {tree=}) -> result | nil, why; Act.ACTIONS",
     dependencies = { "automation", "dev.uitree" }, tests = "modules/core/spec/dev_ui_spec.lua",
   },
   {
     name = "dev.clocks", path = "modules/core/dev/clocks.lua", kind = "dev", deterministic = true,
-    summary = "One clock block for every record the agent reads: local ISO wall time with milliseconds and UTC offset, seconds since start, frame, and the game's own clock.",
+    summary = "One clock block for every record the agent reads: local ISO wall time with milliseconds and UTC offset, seconds since start, frame, and the program's own clock.",
     entry = "Clocks.new({mono=, time=, frame=, game=}); clocks:stamp() -> {wall, uptime, frame, game}; Clocks.offset(epoch)",
     dependencies = { "none" }, tests = "modules/core/spec/dev_watch_spec.lua",
   },
@@ -561,7 +561,7 @@ Manifest.builtins = {
   { need = "share a large array between threads without copying", use = "love.data.newByteData + ffi.cast on getFFIPointer()", layer = "adapter" },
   { need = "gamepads with one button layout for every controller", use = "love.joystick gamepad callbacks (fed to gameinput.lua)", layer = "adapter" },
   { need = "random numbers for gameplay", use = "modules.core.rng, not love.math.random or math.random", layer = "pure",
-    note = "rng.lua has named streams and saves with the game; LÖVE's generator is fine for presentation jitter only." },
+    note = "rng.lua has named streams and saves with the program; LÖVE's generator is fine for presentation jitter only." },
 }
 
 Manifest.by_name = {}

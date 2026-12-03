@@ -79,8 +79,8 @@ function Credentials.env(getenv)
       if value == "" then value = nil end
       return value
     end,
-    set = function() return false, "an environment variable is set outside the game, not from it" end,
-    delete = function() return false, "an environment variable is unset outside the game" end,
+    set = function() return false, "an environment variable is set outside the program, not from it" end,
+    delete = function() return false, "an environment variable is unset outside the program" end,
   }
 end
 

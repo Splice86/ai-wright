@@ -66,7 +66,7 @@ Manifest.modules = {
   },
   {
     name = "web.ws.client", path = "modules/web/ws/client.lua", kind = "adapter", deterministic = false,
-    summary = "The game's non-blocking WebSocket handle: send, send_binary, ping, receive() events once per frame, status().",
+    summary = "The program's non-blocking WebSocket handle: send, send_binary, ping, receive() events once per frame, status().",
     entry = "Client.new{jobs=, url=, headers=, ...} | Client.new{link=}; send(text); send_binary(bytes); ping(data); receive(); status(); close(code, reason)",
     dependencies = { "core.jobs", "web.ws.link", "web.ws.handshake" }, tests = "modules/web/tests/ws_link_suite.lua",
   },

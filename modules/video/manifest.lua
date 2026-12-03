@@ -36,7 +36,7 @@ Manifest.modules = {
   },
   {
     name = "video.stream", path = "modules/video/stream.lua", kind = "adapter", deterministic = false,
-    summary = "The game's non-blocking handle on a live source: update() takes the newest frame into one Image (replacePixels), status(), stall watchdog, close().",
+    summary = "The program's non-blocking handle on a live source: update() takes the newest frame into one Image (replacePixels), status(), stall watchdog, close().",
     entry = "Stream.new{jobs=, url=|input=, width=, height=, fps=, ...}; update() -> events; image(); imagedata(); status(); describe(); close()",
     dependencies = { "core.jobs", "video.feed", "video.process" }, tests = "modules/video/tests/live_suite.lua",
   },

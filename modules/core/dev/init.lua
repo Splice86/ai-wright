@@ -127,7 +127,7 @@ function Dev.new(opts)
   ensure_dir(dir .. "/artifacts")
   local self = setmetatable({
     backend = backend,
-    title = opts.title or "Game",
+    title = opts.title or "Program",
     dir = dir,
     run = opts.run or ("run-" .. tostring(os.time())),
     session = opts.session,
@@ -521,7 +521,7 @@ end
 --- Continue from the error state; with `restart`, start the scene again first (`opts.restart`, else the
 --- reload adapter's rebuild). Returns a result table, or nil and why.
 function Dev:resume(restart)
-  if not self.broken then return { resumed = false, running = true, note = "the game is not in the error state" } end
+  if not self.broken then return { resumed = false, running = true, note = "the program is not in the error state" } end
   if restart then
     local fn = self.restart_fn or (self.reload and self.reload.rebuild)
     if not fn then return nil, "nothing to restart with: pass opts.restart or a reload adapter" end
@@ -536,7 +536,7 @@ function Dev:resume(restart)
         return { resumed = true, restarted = false, rolled_back = failure.rolled_back,
           error = failure.message, artifact = failure.artifact,
           note = "the restart failed and reload " .. tostring(failure.rolled_back)
-            .. " was rolled back: the game runs the code from before it" }
+            .. " was rolled back: the program runs the code from before it" }
       end
       return nil, "the restart failed: " .. tostring(failure.message)
     end
@@ -716,7 +716,7 @@ function Dev:action(name, value)
       self:run_program("step", self.step_fn, 1 / 60)
       self.overlay:say("Stepped one frame.")
     else
-      self.overlay:say("This game has no step function.")
+      self.overlay:say("This program has no step function.")
     end
   elseif name == "reload" then
     if self.reload then
@@ -724,7 +724,7 @@ function Dev:action(name, value)
       self.overlay:say(report.ok and ("Reloaded " .. #report.modules .. " module(s): generation " .. report.generation .. ".")
         or ("Reload failed and was rolled back: " .. tostring(report.error)))
     else
-      self.overlay:say("This game has no reload adapter.")
+      self.overlay:say("This program has no reload adapter.")
     end
   elseif name == "test" then
     self:start_tests()
@@ -895,7 +895,7 @@ function Dev:register_tools()
     return nil, nil, true
   end)
   bridge:tool("steps", function(args)
-    if not self.audit then return nil, "no audit is attached: the game passes its `ui` to host.dev" end
+    if not self.audit then return nil, "no audit is attached: the program passes its `ui` to host.dev" end
     local limit = math.max(1, math.min(200, tonumber(args.limit) or 50))
     local since = args.since
     if since == nil then since = math.max(0, self.audit.seq - limit) end
@@ -949,7 +949,7 @@ function Dev:settle_act(id, ticket)
   ticket.waited = ticket.waited + 1
   if not result and not err and ticket.waited > 900 then
     Act.cancel(ticket)
-    err = "the game did not draw the frames this step needs, so it did not finish"
+    err = "the program did not draw the frames this step needs, so it did not finish"
   end
   if not (result or err) then return false end
   self.pending_acts[id] = nil
@@ -1008,7 +1008,7 @@ function Dev:update(dt)
     local result, err = Text.settle(self.ui, ticket)
     ticket.waited = ticket.waited + 1
     if not result and not err and ticket.waited > 300 then
-      err = "the game did not draw a frame with " .. tostring(ticket.id) .. " in it, so the edit was not taken"
+      err = "the program did not draw a frame with " .. tostring(ticket.id) .. " in it, so the edit was not taken"
     end
     if result or err then
       self.pending_text[id] = nil

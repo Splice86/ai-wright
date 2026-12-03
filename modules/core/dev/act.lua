@@ -225,7 +225,7 @@ function Act.start(ui, args, opts)
     local zone = ui:find_zone(node and node.id or ui.focus)
     if zone and zone.secret then
       if not opts.allow_secret then
-        return nil, tostring(zone.id) .. " is a secret (password) field: the game does not let the agent type into it"
+        return nil, tostring(zone.id) .. " is a secret (password) field: the program does not let the agent type into it"
       end
       extra.secret = true
     end

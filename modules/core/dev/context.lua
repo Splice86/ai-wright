@@ -101,7 +101,7 @@ end
 function Context.render(packet, opts)
   opts = opts or {}
   local out = {}
-  out[#out + 1] = "## Game context"
+  out[#out + 1] = "## Program context"
   if packet.moment then
     local m = packet.moment
     out[#out + 1] = string.format("- frame: %s  tick: %s  scene: %s  paused: %s  generation: %s",

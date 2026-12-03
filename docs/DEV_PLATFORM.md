@@ -459,7 +459,7 @@ through `Guard.blocking(fn, ...)`: the hook is off for it, the watchdog stands d
 own; nothing else may block the frame (`docs/THREADING.md`). A `thread = false` test suite
 (`game_test`) runs contained the same way, and its hang timers and the heartbeat are renewed
 before each case, so only a single stuck case fails. On the MCP side, a request
-that has waited 5 s while `status.json` is older than 5 s fails with "game not responding
+that has waited 5 s while `status.json` is older than 5 s fails with "program not responding
 (last heartbeat Ns ago)" instead of waiting for its timeout. The bridge does not start the
 program, so it cannot restart it: start `love .` again.
 

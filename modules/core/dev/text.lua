@@ -237,7 +237,7 @@ function Text.edit(ui, args, opts)
   local id = zone.id
   local secret = zone.secret == true
   if secret and not opts.allow_secret then
-    return nil, tostring(id) .. " is a secret (password) field: the game does not let the agent edit it"
+    return nil, tostring(id) .. " is a secret (password) field: the program does not let the agent edit it"
   end
   if zone.disabled then return nil, tostring(id) .. " is disabled" end
   if CHANGES[op] and zone.readonly then return nil, tostring(id) .. " is read-only" end

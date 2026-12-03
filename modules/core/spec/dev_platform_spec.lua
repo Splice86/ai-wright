@@ -36,7 +36,7 @@ return function(t)
     t.ok(packet.timeline and #packet.timeline >= 2)
     t.ok(#packet.timeline > 0)
     local rendered = Context.render(packet)
-    t.contains(rendered, "Game context")
+    t.contains(rendered, "Program context")
     t.contains(rendered, "hp")
   end)
 

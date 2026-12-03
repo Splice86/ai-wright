@@ -89,7 +89,7 @@ end
 function Watches:add(args)
   args = args or {}
   if not (self.audit and self.audit.watch) then
-    return nil, "no audit is attached: the game passes its `ui` to host.dev (or dev:attach_ui(ui))"
+    return nil, "no audit is attached: the program passes its `ui` to host.dev (or dev:attach_ui(ui))"
   end
   local match = {}
   local source = type(args.match) == "table" and args.match or args

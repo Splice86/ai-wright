@@ -48,7 +48,7 @@ Manifest.modules = {
   },
   {
     name = "iot.mqtt.client", path = "modules/iot/mqtt/client.lua", kind = "adapter", deterministic = false,
-    summary = "The game's non-blocking MQTT handle: publish, subscribe, receive() events once per frame, status().",
+    summary = "The program's non-blocking MQTT handle: publish, subscribe, receive() events once per frame, status().",
     entry = "Client.new{jobs=, host=, client_id=, ...} | Client.new{link=}; publish(topic, payload, {qos, retain}); subscribe(filter, qos); unsubscribe; receive(); status(); close()",
     dependencies = { "core.jobs", "iot.mqtt.link", "iot.mqtt.topic" }, tests = "modules/iot/tests/client_suite.lua",
   },

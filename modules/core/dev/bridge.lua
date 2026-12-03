@@ -40,7 +40,7 @@ function Bridge:claim()
   local other = self.protocol:other_owner()
   if other then
     if self.serving == nil then
-      local message = "another game (pid " .. tostring(other.pid) .. ") is serving " .. tostring(self.protocol.dir)
+      local message = "another program (pid " .. tostring(other.pid) .. ") is serving " .. tostring(self.protocol.dir)
         .. ": this one will not answer the agent until it has gone"
       if self.log then self.log("error", "run_dir_taken", { pid = other.pid, mine = Protocol.pid(),
         dir = self.protocol.dir, error = message }) end
@@ -72,7 +72,7 @@ end
 
 --- Write a record to the agent's side of the channel (nothing while another game serves it).
 function Bridge:send(record)
-  if not self.serving then return false, "another game serves this run directory" end
+  if not self.serving then return false, "another program serves this run directory" end
   return self.protocol:send(record)
 end
 
@@ -130,7 +130,7 @@ function Bridge:poll()
     if record.type == "request" then
       local fn = self.tools[record.name]
       if not fn then
-        self:respond(record.id, false, nil, "unknown game tool: " .. tostring(record.name))
+        self:respond(record.id, false, nil, "unknown program tool: " .. tostring(record.name))
       else
         local started = self.protocol.clock()
         if self.log then self.log("info", "tool_request", { name = record.name, args = arg_names(record.args) }) end

@@ -85,7 +85,7 @@ This package contains $safe.love, a ZIP archive with main.lua and the ai_love li
 Run it with a LÖVE 11.5 runtime:
   love "$safe.love"
 
-The platform folders contain the same game with a runtime launcher or bundle.
+The platform folders contain the same program with a runtime launcher or bundle.
 TXT
 
 case "$platform" in
