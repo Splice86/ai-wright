@@ -205,8 +205,8 @@ tray:shutdown()
 ```
 
 The helper runs on the tray's own thread; a helper that dies is reported (`exited`), never
-raised, and the program keeps running. Linux only so far (`python3` with PyGObject, a
-StatusNotifierItem or `Gtk.StatusIcon`); on macOS and Windows `tray:available()` is false. The
+raised, and the program keeps running. Linux only so far (a StatusNotifierItem tray; the helper
+is a second LÖVE process with no window, so nothing else needs installing); on macOS and Windows `tray:available()` is false. The
 protocol, the API and how to add a platform are in [`TRAY.md`](TRAY.md).
 
 ## Packaging

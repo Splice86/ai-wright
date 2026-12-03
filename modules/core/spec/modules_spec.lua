@@ -13,7 +13,7 @@ return function(t)
     "net", "render", "batch", "imagediff", "saves", "physics", "settings_view",
     "list", "tree", "menu", "dialog", "select", "spinner", "scroll", "tooltip", "feed", "transition", "cache", "image",
     "icons", "json", "dragdrop", "automation", "audit", "drive", "filedialog", "datepicker",
-    "colorpicker", "rich", "tabbar", "bidi", "shaping", "bidilayout", "dock", "propertygrid", "desktop", "a11y", "procwindow", "windows",
+    "colorpicker", "rich", "tabbar", "bidi", "shaping", "bidilayout", "dock", "propertygrid", "desktop", "a11y", "gio", "procwindow", "windows",
     "fileio", "remote", "host", "view", "session", "crash", "log", "shots",
     "dev", "dev.bridge", "dev.capture", "dev.context", "dev.ledger", "dev.overlay",
     "dev.protocol", "dev.reload", "dev.testing", "dev.testkit", "dev.testrun", "dev.watchdog", "guard",

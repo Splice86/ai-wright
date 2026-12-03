@@ -57,7 +57,7 @@ local Game = require("modules.game")
 - `video/` — optional: show live video (RTSP cameras, MJPEG, webcams, files) through ffmpeg on
   a worker thread, newest frame only, in a widget. `docs/VIDEO.md` is the guide.
 - `tray/` — optional: a system-tray icon with a menu through a small helper process (Linux so
-  far: `python3` with PyGObject). Clicks and chosen items come back as events each frame; a
+  far: a second LÖVE process with no window, no other install). Clicks and chosen items come back as events each frame; a
   dead helper is reported, not raised. `docs/TRAY.md` is the guide.
 - `kiosk/` — optional: run a program on an unattended touch panel. Full screen on a chosen
   display, cursor hidden for fingers, dim and blank when idle (the waking touch presses

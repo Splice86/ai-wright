@@ -208,6 +208,7 @@ return function(t)
     t.eq(yes:available(), nil)
     pump(yes, function() return yes:available() ~= nil end)
     t.eq(yes:available(), true)
+    t.eq(yes:status().reason, nil, "no reason when a tray can be shown")
     yes:shutdown()
 
     local no = new("unavailable")

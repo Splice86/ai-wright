@@ -364,6 +364,12 @@ Manifest.modules = {
     dependencies = { "automation", "shots", "json", "log" }, tests = "modules/core/spec/drive_spec.lua",
   },
   {
+    name = "gio", path = "modules/core/gio.lua", kind = "adapter", deterministic = false,
+    summary = "GLib/GIO through FFI for helper processes (not a program's frame): GVariant, D-Bus calls, signals, exported objects, bus names, the main loop. Turns the JIT off in the process that loads it.",
+    entry = "gio.load(); variant(sig, value); unpack; session_bus; connect_bus; call_sync/call; emit; interfaces(xml); register; watch_name/own_name; every/watch_fd/on_signal; iterate",
+    dependencies = { "ffi", "libglib-2.0, libgobject-2.0, libgio-2.0" }, tests = "modules/core/spec/gio_spec.lua",
+  },
+  {
     name = "a11y", path = "modules/core/a11y.lua", kind = "ui", deterministic = true,
     summary = "JSON semantic snapshot out, JSON action lines in, acknowledgement.",
     entry = "a11y.install(ui, opts); a11y.paths",

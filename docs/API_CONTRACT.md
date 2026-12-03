@@ -148,7 +148,7 @@ deprecated: use the new name in new code. `modules/core/spec/deprecated_names_sp
 | an add-on's default entry file `app.lua` (deprecated) | `program.lua` |
 | `tools/new-gui-app.sh`, `tools/run-app.sh` (deprecated wrappers) | `tools/new-program.sh`, `tools/run-program.sh` |
 | `tools/package.sh --love-app` (deprecated) | `--love-bundle` |
-| `tools/a11y-atspi/probe.py --app` (deprecated) | `--program` |
+| `love tools/a11y-atspi --probe --app` (deprecated) | `--program` |
 
 Renamed outright, with no alias: the folders `apps/` (now `programs/`) and a template's `modules/app` (deprecated; now
 `modules/program`), the starters' ids `app:chat` and `app:settings` (deprecated; now `program:chat`, `program:settings`), the

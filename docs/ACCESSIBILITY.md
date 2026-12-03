@@ -9,12 +9,13 @@ the same action lines an automation driver writes.
 
 ```sh
 love programs/notepad --a11y "$DIR/np" &                      # the window: publishes $DIR/np.json
-python3 tools/a11y-atspi/server.py --prefix "$DIR/np" --name "Notepad" --pid $!
+love tools/a11y-atspi --prefix "$DIR/np" --name "Notepad" --pid $!
 ```
 
 `$DIR` is a private directory (mode 0700): whoever can write the actions file can press and type as
 this user. The helper exits when the window does (`--pid`), on SIGINT/SIGTERM, and leaves the bus with
-it; the registry drops the application when its connection goes.
+it; the registry drops the application when its connection goes. It logs JSON lines on stderr, and
+exits 2 on bad arguments or when there is no accessibility bus.
 
 | option | meaning |
 |---|---|
@@ -25,21 +26,23 @@ it; the registry drops the application when its connection goes.
 | `--poll MS` | how often the snapshot is looked at (default 50) |
 | `--verbose` | every event and request, as JSON lines on stderr |
 
-Needs: python3 with PyGObject (`gi`, Gio/GLib), a session bus and the AT-SPI bus (`at-spi2-core`, on
-any desktop with accessibility on). No LÖVE change, no D-Bus in the LÖVE process, no native code.
+Needs: LÖVE, the system's GLib/GIO libraries, a session bus and the AT-SPI bus (`at-spi2-core`, on
+any desktop with accessibility on). Nothing to compile or install; no D-Bus in the window's
+process.
 
-## Why a helper process, in Python
+## Why a helper process
 
 AT-SPI2 is D-Bus: an application exports objects on the accessibility bus, answers calls on them and
-emits signals. LÖVE has no D-Bus, and binding libdbus through FFI into the frame's process would put a
-blocking IPC library, its callbacks and its crashes next to the frame ([`NATIVE.md`](NATIVE.md)). The
-portable half already speaks files, so the adapter is a separate process: the window stays a plain LÖVE
-program, the adapter can crash or be restarted without touching it, and the same two files serve a
-plan, an agent and a screen reader.
+emits signals. LÖVE has no D-Bus, and binding a D-Bus library through FFI into the frame's process
+would put IPC, its callbacks and its crashes next to the frame ([`NATIVE.md`](NATIVE.md)). The
+portable half already speaks files, so the adapter is a separate process: the window stays a plain
+LÖVE program, the adapter can crash or be restarted without touching it, and the same two files serve
+a plan, an agent and a screen reader.
 
-Python with Gio is the standard way to serve AT-SPI without a GUI toolkit: Gio does the bus, the
-introspection and `org.freedesktop.DBus.Properties`, and the helper only answers. The mapping is pure
-Python (`model.py`, no D-Bus) with its own suite; `server.py` is the D-Bus edge.
+The adapter is Lua, run by LÖVE with no window, and calls the system's GIO through LuaJIT's FFI
+(`modules/core/gio.lua`, shared with the tray helper): GIO does the bus, the introspection and
+`org.freedesktop.DBus.Properties`, and the adapter only answers. `model.lua` is the pure mapping
+(no D-Bus), with its own spec; `server.lua` is the D-Bus edge.
 
 ## What a screen reader sees
 
@@ -127,11 +130,11 @@ because libatspi 2.56 aborts the client on an error reply to `Properties.Set` (t
 ## Checking it
 
 ```sh
-cd tools/a11y-atspi && python3 -m unittest          # the mapping, the diff, the requests: no bus
-python3 tools/a11y-atspi/probe.py --program NAME [--press LABEL] [--events SECONDS]
+love . --spec atspi_model_spec                       # the mapping, the diff, the requests: no bus
+love tools/a11y-atspi --probe --program NAME [--press LABEL] [--events SECONDS] [--wait SECONDS]
 ```
 
-`probe.py` is a libatspi client (`gi.repository.Atspi`), the library Orca uses: it walks the
+`--probe` is a libatspi client (the library Orca uses, called through the FFI): it walks the
 application, prints one JSON line per element (role, name, states, extents, actions, value, text),
 runs the default action of the element named LABEL and prints the events that follow.
 
@@ -151,4 +154,4 @@ runs the default action of the element named LABEL and prints the events that fo
   and the libatspi cache is answered empty (each property is read on demand, kept current by events).
 - **What the semantic model does not say, the reader does not hear**: a list does not mark its
   selected row; a menubar title offers no action. Those are fixes in the widgets, not in the helper.
-- **Untested with Orca speaking.** `probe.py` uses libatspi, the library Orca reads through.
+- **Untested with Orca speaking.** `--probe` uses libatspi, the library Orca reads through.

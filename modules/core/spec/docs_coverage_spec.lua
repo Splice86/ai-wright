@@ -20,7 +20,7 @@ add(under("modules/core/", {
   "sheet", "mathx", "tween", "grid",
   "heap", "collide", "camera", "anim", "content", "scenes", "fs", "assets", "audio", "jobs",
   "replay", "profile", "imagediff", "saves", "reactions", "drawlist", "render", "batch", "i18n",
-  "settings", "physics", "json", "host", "guard", "notify", "crash",
+  "settings", "physics", "json", "host", "guard", "notify", "crash", "gio",
 }))
 add(under("modules/core/dev/", {
   "bridge", "capture", "context", "init", "ledger", "overlay", "protocol", "reload",
@@ -37,6 +37,7 @@ add(under("modules/llm/", {
 }))
 add(under("modules/db/", { "init", "db", "conn", "sqlite", "manifest" }))
 add(under("modules/tray/", { "init", "tray", "protocol", "host", "manifest" }))
+add(under("modules/tray/helpers/", { "menu", "sni", "run" }))
 add({ "modules/demo3d/art.lua", "modules/web/update.lua", "modules/web/oauth.lua" })
 
 return function(t)

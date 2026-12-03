@@ -1,6 +1,7 @@
 -- modules.tray: a system-tray icon with a menu, through a small helper process. Optional, and
 -- a sibling of `modules/core`, not part of it: a program that wants a tray icon copies
--- `modules/tray` beside `core`. Linux only so far (python3 with PyGObject); see docs/TRAY.md.
+-- `modules/tray` beside `core`. Linux only so far (the helper is a second
+-- LÖVE process with no window, using the system's GIO libraries); see docs/TRAY.md.
 --
 --   local Tray = require("modules.tray")
 --   local tray = Tray.new({ id = "notes", title = "Notes", menu = { { id = "quit", label = "Quit" } } })

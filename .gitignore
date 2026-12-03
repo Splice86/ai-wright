@@ -8,7 +8,6 @@ dist/
 .vscode/
 .idea/
 .DS_Store
-__pycache__/
 
 # AI development platform runtime
 .ai-love/run/

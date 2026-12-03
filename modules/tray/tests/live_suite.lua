@@ -1,7 +1,7 @@
--- modules.tray with the real Linux helper and the desktop's tray host. It puts an icon in the
--- person's panel for a moment, so it runs only when asked: AI_LOVE_TRAY_LIVE=1 love . --test
--- modules.tray.tests.live_suite. With `busctl`, it also reads the menu back over D-Bus and
--- clicks the icon and an item the way the panel would.
+-- modules.tray with the real Linux helper (modules/tray/helpers/linux) and the desktop's tray
+-- host. It puts an icon in the person's panel for a moment, so it runs only when asked:
+-- AI_LOVE_TRAY_LIVE=1 love . --test modules.tray.tests.live_suite. With `busctl`, it also reads
+-- the menu back over D-Bus and clicks the icon and an item the way the panel would.
 local Tray = require("modules.tray")
 
 local function shell(command)

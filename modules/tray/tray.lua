@@ -198,7 +198,8 @@ function Tray:update()
     if not reply then break end
     if reply.kind == "probe" then
       self.probing, self.known = false, reply.ok == true
-      self.reason = reply.ok and nil or reply.reason
+      self.reason = nil
+      if not reply.ok then self.reason = reply.reason end
       if reply.ok then self.probe_backend = reply.backend end
     elseif reply.kind == "failed" then
       self.state, self.error = "dead", reply.error

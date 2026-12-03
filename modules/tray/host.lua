@@ -1,12 +1,12 @@
 -- tray.host: start a tray helper process, write commands to its stdin, read its stdout,
 -- stop it. Runs on the tray's own thread (modules/tray/worker.lua), never on the frame.
 --
---   local proc = Host.spawn({ argv = { "python3", "/abs/linux.py", "--id", "program" } })  -- or nil, why
+--   local proc = Host.spawn({ argv = { "/usr/bin/love", "/abs/helpers/linux", "--id", "program" } })  -- or nil, why
 --   proc:write('{"cmd":"show"}')        -- false once the helper has exited
 --   for _, line in ipairs(proc:poll()) do ... end   -- complete lines so far; never waits
 --   proc.code                           -- the exit code, once the launcher has written it
 --   proc:stop(1)                        -- quit, wait up to 1 s, kill if it must; returns stderr tail
---   Host.probe({ "python3", "/abs/linux.py", "--probe" })   -- { ok, backend, reason }
+--   Host.probe({ "/usr/bin/love", "/abs/helpers/linux", "--probe" })   -- { ok, backend, reason }
 --
 -- How (POSIX `sh`): the helper runs under a small shell launcher started with
 -- `io.popen(launcher, "w")`, so the program holds the write end of the helper's stdin. Its stdout
@@ -103,23 +103,99 @@ function Host.probe(argv, dir)
   for line in text:gmatch("[^\n]+") do
     local event = Protocol.decode(line)
     if event and event.event == "probe" then
-      return { ok = event.ok == true, backend = event.backend,
-        reason = event.ok and nil or (type(event.reason) == "string" and event.reason or "the helper says no tray is available") }
+      local reason = nil
+      if event.ok ~= true then
+        reason = type(event.reason) == "string" and event.reason or "the helper says no tray is available"
+      end
+      return { ok = event.ok == true, backend = event.backend, reason = reason }
     end
   end
   if code == 127 then return { ok = false, reason = "the tray helper could not be run: " .. tostring(argv[1]) .. " was not found" } end
   return { ok = false, reason = "the tray helper did not answer the probe (exit " .. tostring(code) .. ")" }
 end
 
---- The helper script each platform runs, relative to the game's source, with its interpreter.
---- Only Linux (and the BSDs, which have the same desktops) has one; see docs/TRAY.md.
+--- The helper each platform runs. `script` is relative to the game's source: a directory LÖVE runs
+--- (with `files`, everything the helper needs, to copy out of a .love archive), or one script for
+--- an `interpreter` of your own. Only Linux (and the BSDs, which have the same desktops) has one;
+--- see docs/TRAY.md.
 Host.HELPERS = {
-  linux = { interpreter = "python3", script = "modules/tray/helpers/linux.py" },
+  linux = {
+    script = "modules/tray/helpers/linux",
+    files = {
+      "modules/tray/helpers/linux/conf.lua", "modules/tray/helpers/linux/main.lua",
+      "modules/tray/helpers/run.lua", "modules/tray/helpers/menu.lua", "modules/tray/helpers/sni.lua",
+      "modules/core/gio.lua", "modules/core/json.lua", "modules/core/utf8x.lua",
+    },
+  },
 }
 
---- The base argv of the platform's own helper: { interpreter, /abs/script }, or nil and why.
---- A script inside a .love archive is copied to `dir` first (an interpreter cannot read the
---- archive). Uses love.filesystem; call it on a worker.
+--- The LÖVE program that runs a helper: the one running this program. A fused program can only run
+--- itself, so it takes `$LOVE_BIN`, else `love` from the PATH. Returns the path, or nil and why.
+function Host.runtime()
+  local fs = love and love.filesystem
+  if not fs then return nil, "love.filesystem is needed to find the tray helper" end
+  if fs.isFused and fs.isFused() then
+    local override = os.getenv("LOVE_BIN")
+    return (override and override ~= "") and override or "love"
+  end
+  local path = fs.getExecutablePath and fs.getExecutablePath()
+  if not path or path == "" then return "love" end
+  return path
+end
+
+-- `path` on the real disk below the game's source, or nil (inside a .love archive, or missing).
+local function on_disk(fs, path)
+  local real = fs.getRealDirectory and fs.getRealDirectory(path)
+  if not real then return nil end
+  local full = real .. "/" .. path
+  local file = io.open(full, "rb")
+  if not file then return nil end
+  file:close()
+  return full, real
+end
+
+local function copy(fs, path, target)
+  local code = fs.read(path)
+  if not code then return false, "the tray helper file " .. path .. " is missing" end
+  local file = io.open(target, "wb")
+  if not file then return false, "could not copy the tray helper to " .. target end
+  local ok = file:write(code)
+  file:close()
+  if not ok then return false, "could not copy the tray helper to " .. target end
+  return true
+end
+
+-- The directory LÖVE is to run for a directory helper: in place when every file is on disk under
+-- one root, else a copy in `dir` laid out as a LÖVE directory of its own.
+local function helper_directory(fs, helper, dir)
+  local root = nil
+  for index, path in ipairs(helper.files) do
+    local _, real = on_disk(fs, path)
+    if not real or (index > 1 and real ~= root) then root = nil break end
+    root = real
+  end
+  if root then return root .. "/" .. helper.script end
+  if not dir then return nil, "no directory to copy the tray helper to" end
+  local target = dir .. "/helper"
+  local prefix = helper.script .. "/"
+  local made = {}
+  for _, path in ipairs(helper.files) do
+    local name = path:sub(1, #prefix) == prefix and path:sub(#prefix + 1) or path
+    local full = target .. "/" .. name
+    local parent = full:match("^(.*)/")
+    if not made[parent] then
+      os.execute("mkdir -p " .. Host.quote(parent))
+      made[parent] = true
+    end
+    local ok, why = copy(fs, path, full)
+    if not ok then return nil, why end
+  end
+  return target
+end
+
+--- The base argv of the platform's own helper: { program, /abs/helper }, or nil and why. A helper
+--- inside a .love archive is copied to `dir` first (another process cannot read the archive).
+--- Uses love.filesystem; call it on a worker.
 function Host.default_argv(platform, dir)
   local helper = Host.HELPERS[platform]
   if not helper then
@@ -127,21 +203,25 @@ function Host.default_argv(platform, dir)
   end
   local fs = love and love.filesystem
   if not fs then return nil, "love.filesystem is needed to find the tray helper" end
-  local real = fs.getRealDirectory and fs.getRealDirectory(helper.script)
-  if real then
-    local path = real .. "/" .. helper.script
-    local file = io.open(path, "rb")
-    if file then file:close() return { helper.interpreter, path } end
+  local program, why = helper.interpreter, nil
+  if not program then
+    program, why = Host.runtime()
+    if not program then return nil, why end
   end
-  local code = fs.read(helper.script)
-  if not code then return nil, "the tray helper " .. helper.script .. " is missing" end
+  if helper.files then
+    local path
+    path, why = helper_directory(fs, helper, dir)
+    if not path then return nil, why end
+    return { program, path }
+  end
+  local full = on_disk(fs, helper.script)
+  if full then return { program, full } end
   if not dir then return nil, "no directory to copy the tray helper to" end
   local path = dir .. "/" .. helper.script:match("[^/]+$")
-  local file = io.open(path, "wb")
-  if not file then return nil, "could not copy the tray helper to " .. path end
-  file:write(code)
-  file:close()
-  return { helper.interpreter, path }
+  local ok
+  ok, why = copy(fs, helper.script, path)
+  if not ok then return nil, why end
+  return { program, path }
 end
 
 local Proc = {}

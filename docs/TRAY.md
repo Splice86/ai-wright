@@ -7,9 +7,11 @@ program talks to it over its stdin and stdout, one JSON object a line.
 
 It is optional and separate from `modules/core`. A program that wants it copies `modules/tray`
 beside `core`. **Linux only so far** (and the BSDs, which run the same desktops): the helper
-is `modules/tray/helpers/linux.py`, which needs `python3` with PyGObject (`python3-gi`).
-macOS and Windows have no helper yet; on them `available()` is false at once and the program does
-without (see "Adding a platform").
+is Lua, `modules/tray/helpers/`, run by a second LÖVE process with no window, which talks to the
+desktop through the system's GLib/GIO libraries over LuaJIT's FFI. There is nothing to compile
+and nothing to install beyond LÖVE and what a Linux desktop already has. The desktop needs a
+StatusNotifierItem tray (see "The Linux helper"). macOS and Windows have no helper yet; on them
+`available()` is false at once and the program does without (see "Adding a platform").
 
 ## The quickest start
 
@@ -70,7 +72,7 @@ current state instead.
 tray:available()      -- nil the first time: a probe starts on the tray's thread
 -- after an update or two:
 tray:available()      -- true | false
-tray:status().reason  -- why not: "no StatusNotifierWatcher on the session bus and no X11 display ..."
+tray:status().reason  -- why not: "no StatusNotifierWatcher on the session bus"
 ```
 
 The probe runs the helper with `--probe`. A program that cannot show a tray decides the
@@ -159,24 +161,36 @@ Nothing is left running either way.
 
 ## The Linux helper
 
-`modules/tray/helpers/linux.py`, standard library and PyGObject only. It picks:
+`love modules/tray/helpers/linux` is the helper: a LÖVE directory whose `conf.lua` switches off
+the window and every module it does not use. It shows a StatusNotifierItem with a
+`com.canonical.dbusmenu` menu, written directly over D-Bus with GIO
+(`modules/core/gio.lua`). This is what libappindicator does underneath. KDE Plasma, GNOME with
+the AppIndicator extension, XFCE, Cinnamon, MATE, LXQt, waybar and most panels host it.
 
-1. **`sni`**: a StatusNotifierItem with a `com.canonical.dbusmenu` menu, written directly over
-   D-Bus with Gio. This is what libappindicator does underneath, without needing its typelib
-   (`gir1.2-ayatanaappindicator3`), which many systems have the library for but not the
-   binding. Hosted by KDE Plasma, GNOME with the AppIndicator extension, XFCE, Cinnamon, MATE,
-   LXQt, waybar and most panels. Needs a `StatusNotifierWatcher` on the session bus.
-2. **`statusicon`**: `Gtk.StatusIcon` (XEmbed), when there is no watcher. X11 only; under
-   Wayland it runs on XWayland and needs the desktop's XEmbed proxy. Ready only once a tray
-   has embedded the icon; after 5 s without one it exits 3.
+It needs:
 
-An icon path is sent to the host as pixels (and as a theme path); an icon name is looked up
-in the icon theme. In a `.love` archive the script is copied to a private directory first,
-since `python3` cannot read inside the archive.
+- a session bus with a `StatusNotifierWatcher` on it. Without one, `available()` is false and
+  says so. A desktop that only offers the older XEmbed tray (a bare X11 window manager with a
+  stand-alone tray, GNOME without the extension) shows no icon;
+- `libglib-2.0`, `libgobject-2.0` and `libgio-2.0`;
+- for an icon given as an image path, `libgdk_pixbuf-2.0`. The pixels (at most 64x64) are sent
+  to the host along with the file's directory as a theme path; without the library only the name
+  and theme path are sent. An icon name is looked up in the icon theme by the host.
+
+**Which LÖVE runs it.** The one running the program. A fused program (the game appended to the
+LÖVE executable) can only run itself, so for one the helper is started with `$LOVE_BIN`, or
+else `love` from the `PATH`; without either, `available()` is false with the reason.
+
+**Packaging.** `tools/package.sh` keeps `modules/tray` and adds `modules/core`, which is all
+the helper needs. In a `.love` archive another process cannot read the files, so the helper is
+copied to a private temporary directory first (`Host.HELPERS.linux.files` lists what is copied)
+and removed when the tray shuts down.
 
 ## Tests
 
 - `modules/tray/tests/protocol_suite.lua`: commands, menus, decoding and malformed lines.
+- `modules/tray/tests/menu_suite.lua`: the helper's commands, menu properties, clicks and icon
+  setting as data, and the copy of the helper out of a `.love` archive.
 - `modules/tray/tests/tray_suite.lua`: the whole path with a fake helper
   (`fake_helper.sh`, a shell script speaking the protocol): ready, menu updates, an item
   chosen, an icon click, a helper that dies (reported, the program carries on, it restarts), a
@@ -196,18 +210,22 @@ AI_LOVE_TRAY_LIVE=1 love . --test modules.tray.tests.live_suite
 ## Adding a platform
 
 A helper for macOS or Windows is a program that speaks the protocol above. Add it under
-`modules/tray/helpers/`, add its interpreter and script to `Host.HELPERS` in
-`modules/tray/host.lua`, and let `Tray.new` stop refusing the platform. On Windows the
-launcher also needs a non-`sh` version (`host.lua` is POSIX). Do not ship one that has not
-been run on its platform; the fake-helper suite shows what it must do.
+`modules/tray/helpers/`, add it to `Host.HELPERS` in `modules/tray/host.lua`, and let
+`Tray.new` stop refusing the platform. An entry is either a LÖVE directory
+(`{ script = "modules/tray/helpers/NAME", files = { ... } }`, `files` being everything it
+requires) or one script for another interpreter (`{ interpreter = "...", script = "..." }`).
+On Windows the launcher also needs a non-`sh` version (`host.lua` is POSIX). Do not ship one
+that has not been run on its platform; the fake-helper suite shows what it must do.
 
-Possible shapes: on Windows, a PowerShell script with `System.Windows.Forms.NotifyIcon` and a
-`ContextMenuStrip`, reading stdin on a background runspace; on macOS, a small Swift or
-Objective-C program with `NSStatusItem` and an `NSMenu`, or Python with PyObjC.
+Possible shapes: a LÖVE helper that calls the platform's own API through LuaJIT's FFI
+(`Shell_NotifyIcon` on Windows, `NSStatusItem` through the Objective-C runtime on macOS), or on
+Windows a PowerShell script with `System.Windows.Forms.NotifyIcon`.
 
 ## Limits
 
 - Linux and the BSDs only. macOS and Windows: no helper yet.
+- StatusNotifierItem only: no XEmbed (X11 status icon) fallback.
+- The helper is a LÖVE process: it takes a LÖVE's memory, and a fraction of a second to start.
 - One level of menu: no submenus, no icons on items.
 - A check item is not toggled by the helper; the program sends the new menu.
 - `hide` on the `sni` backend releases the item's bus name, which removes it from the host;

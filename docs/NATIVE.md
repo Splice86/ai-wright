@@ -102,6 +102,12 @@ JIT is off, where the FFI path is far slower. The 3D maths deliberately does not
 the JIT an FFI matrix multiply gains little over a Lua table, and without it is many times slower
 (see [`3D.md`](3D.md)).
 
+**Callbacks from C.** `modules/core/gio.lua` binds GLib/GIO for the two helper processes (the tray
+and the AT-SPI adapter), where C calls back into Lua. It shows what that takes: the JIT off for the
+whole process (a callback that arrives through a compiled call aborts LuaJIT), one anchored
+`ffi.cast` closure per C signature, no Lua error allowed out of one, and a thread that is always the
+caller's own. That is a reason to keep such a binding in a separate process, not in a game's frame.
+
 ## 7. A C module of your own
 
 Nothing in this toolkit needs one, and a game should need a measured reason to be the

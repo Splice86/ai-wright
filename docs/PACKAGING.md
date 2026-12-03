@@ -6,6 +6,9 @@ staged copy it removes `modules/core/spec`, `modules/core/dev`, every module's `
 `spec/`, `docs/`, `tools/bridge`, `.git`, `.ai-love/`, `.pi/`, `.agents/`, `.mcp.json`,
 `AGENTS.md`, `START_HERE.md` and `GAME_SPEC.md`.
 
+A program with a tray icon carries `modules/tray`; its helper is run by the packaged program's own
+LÖVE (a fused executable needs `love` on the `PATH` or `LOVE_BIN`, see [`TRAY.md`](TRAY.md)).
+
 ```sh
 # Development without staging by hand
 tools/run-program.sh programs/starter
