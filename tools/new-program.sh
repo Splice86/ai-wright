@@ -116,6 +116,10 @@ sed -i "s|/tmp/ai_love-$kind-starter|/tmp/$slug|g" "$dir/plan.json"
 sed -i "1s|.*|# $name|;
         s| (in the toolkit repository: love programs/${kind}_starter)||" "$dir/README.md"
 
+# What the starter's README says about the toolkit is not true of the new project.
+sed '/^<!-- toolkit only -->$/,/^<!-- \/toolkit only -->$/d' "$dir/README.md" | cat -s > "$dir/README.md.new"
+mv "$dir/README.md.new" "$dir/README.md"
+
 cat > "$dir/.gitignore" <<'EOF'
 dist/
 *.love

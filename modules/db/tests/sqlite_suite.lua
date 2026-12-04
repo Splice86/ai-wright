@@ -122,6 +122,65 @@ return function(t)
     conn:close()
   end)
 
+  t.test("read only: an existing file is read and never changed", function()
+    local Conn = require("modules.db.conn")
+    local base = (os.getenv("TMPDIR") or "/tmp"):gsub("/+$", "")
+    local dir = string.format("%s/ai_love-ro-%d-%d", base, os.time(), math.floor(love.timer.getTime() * 1e6) % 1e9)
+    os.execute("mkdir -p '" .. dir .. "'")
+    local function bytes(path)
+      local handle = io.open(path, "rb")
+      if not handle then return nil end
+      local content = handle:read("*a")
+      handle:close()
+      return content
+    end
+    local SCHEMA = { "CREATE TABLE n (v INTEGER)" }
+
+    local missing, why, code = Conn.open({ path = dir .. "/none.db", readonly = true })
+    t.eq(missing, nil); t.eq(code, "SQLITE_CANTOPEN"); t.contains(why, "none.db")
+    t.eq(bytes(dir .. "/none.db"), nil, "nothing was created")
+    t.eq(select(3, Conn.open({ path = ":memory:", readonly = true })), "SQLITE_MISUSE")
+    local junk = assert(io.open(dir .. "/junk.db", "wb")); junk:write(("not a database "):rep(100)); junk:close()
+    missing, why = Conn.open({ path = dir .. "/junk.db", readonly = true })
+    t.eq(missing, nil); t.contains(why, "junk.db")
+
+    -- A file in the default journal mode keeps every byte.
+    local writer = assert(Conn.open({ path = dir .. "/plain.db", wal = false }))
+    t.ok(writer:migrate(SCHEMA).ok); t.ok(writer:exec("INSERT INTO n VALUES (7)").ok); writer:close()
+    local before = bytes(dir .. "/plain.db")
+    local view = assert(Conn.open({ path = dir .. "/plain.db", readonly = true }))
+    t.eq(view:query("SELECT v FROM n").rows[1].v, 7)
+    for _, sql in ipairs({ "INSERT INTO n VALUES (8)", "DELETE FROM n", "DROP TABLE n", "CREATE TABLE m (x)" }) do
+      local refused = view:exec(sql)
+      t.eq(refused.ok, false, sql); t.eq(refused.code, "SQLITE_READONLY", sql)
+    end
+    local read = view:transaction({ { "SELECT v FROM n" }, { "SELECT count(*) AS c FROM n" } })
+    t.ok(read.ok, read.error); t.eq(read.results[2].rows[1].c, 1)
+    local write = view:transaction({ { "INSERT INTO n VALUES (9)" } })
+    t.eq(write.ok, false); t.eq(write.code, "SQLITE_READONLY")
+    t.eq(view:query("SELECT count(*) AS c FROM n").rows[1].c, 1, "usable after a refusal")
+    local same = view:migrate(SCHEMA)
+    t.ok(same.ok, same.error); t.eq(same.applied, 0)
+    t.eq(view:migrate({ SCHEMA[1], "CREATE TABLE m (x)" }).code, "SQLITE_READONLY")
+    t.eq(view:migrate({}).code, "newer")
+    view:close()
+    t.ok(bytes(dir .. "/plain.db") == before, "the file is unchanged")
+
+    -- A WAL database, with its writer still open and after it has closed.
+    writer = assert(Conn.open({ path = dir .. "/wal.db" }))
+    writer:migrate(SCHEMA); writer:exec("INSERT INTO n VALUES (1)")
+    view = assert(Conn.open({ path = dir .. "/wal.db", readonly = true }))
+    t.eq(view:query("SELECT count(*) AS c FROM n").rows[1].c, 1)
+    writer:exec("INSERT INTO n VALUES (2)")
+    t.eq(view:query("SELECT count(*) AS c FROM n").rows[1].c, 2, "sees what the writer adds")
+    view:close(); writer:close()
+    view = assert(Conn.open({ path = dir .. "/wal.db", readonly = true }))
+    t.eq(view:query("SELECT count(*) AS c FROM n").rows[1].c, 2)
+    t.eq(view:query("PRAGMA journal_mode").rows[1].journal_mode, "wal")
+    view:close()
+    os.execute("rm -rf '" .. dir .. "'")
+  end)
+
   t.test("a transaction is all or none", function()
     local conn = assert(Conn.open({ path = ":memory:" }))
     conn:exec("CREATE TABLE a (id INTEGER PRIMARY KEY, v TEXT NOT NULL)")

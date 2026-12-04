@@ -1,8 +1,12 @@
 # ai_love dashboard starter
 
 One line chart fed by a placeholder series, kept on disk by the recorder, so the chart opens with its past
-already drawn. `tools/new-program.sh --kind dashboard NAME` makes a project from it, with `modules/core`,
-`modules/charts`, `modules/recorder`, `modules/web` and `modules/iot` beside it.
+already drawn.
+
+<!-- toolkit only -->
+`tools/new-program.sh --kind dashboard NAME` makes a project from it, with `modules/core`, `modules/charts`,
+`modules/recorder`, `modules/web` and `modules/iot` beside it.
+<!-- /toolkit only -->
 
 ```sh
 love .                       # run it (in the toolkit repository: love programs/dashboard_starter)

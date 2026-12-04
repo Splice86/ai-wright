@@ -94,7 +94,7 @@ end
 
 --- Open a database. opts.path: a file under the save directory ("program.db"), an absolute path,
 --- or ":memory:". opts.lib: the SQLite library to load (default: searched, see docs/DB.md).
---- opts.wal (default true), opts.busy_timeout (ms, default 5000), opts.timeout (seconds a
+--- opts.readonly (an existing file, never changed), opts.wal (default true), opts.busy_timeout (ms, default 5000), opts.timeout (seconds a
 --- call may wait for its answer, default 30), opts.save_dir (instead of the save directory),
 --- opts.thread (false: run every call inline on this thread), opts.clock.
 --- Returns the db; `db.opened` is a handle that finishes when the connection is open (or not).
@@ -107,7 +107,7 @@ function Db.open(opts)
   end
   local path, relative = Db.resolve(opts.path, save_dir)
   local conn_opts = { path = path, relative = (not opts.save_dir) and relative or nil, lib = opts.lib,
-    names = opts.names, wal = opts.wal, busy_timeout = opts.busy_timeout }
+    names = opts.names, wal = opts.wal, busy_timeout = opts.busy_timeout, readonly = opts.readonly }
   local self = setmetatable({
     path = path, timeout = opts.timeout or 30, clock = opts.clock or now,
     pending = {}, next_id = 1, closed = false, ready = false, answered = 0,

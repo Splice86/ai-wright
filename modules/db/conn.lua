@@ -39,21 +39,34 @@ local function create_parent(relative)
   end)
 end
 
---- Open a connection. opts.path (absolute, or ":memory:"), opts.lib, opts.names (see
+--- Open a connection. opts.path (absolute, or ":memory:"), opts.readonly (a file that must exist
+--- and is never changed: no journal mode switch, writes are refused), opts.lib, opts.names (see
 --- `Sqlite.load`), opts.wal (default true: WAL journal for files), opts.busy_timeout (ms a
 --- locked database is retried, default 5000), opts.relative (the path under the save
 --- directory, whose folders are created first). Returns the connection, or nil, message, code.
 function Conn.open(opts)
   assert(type(opts) == "table" and type(opts.path) == "string", "Conn.open needs opts.path")
+  local readonly = opts.readonly == true
+  if readonly and opts.path == ":memory:" then
+    return nil, "a :memory: database cannot be opened read only: it would always be empty", "SQLITE_MISUSE"
+  end
   local lib, why = Sqlite.load({ lib = opts.lib, names = opts.names })
   if not lib then return nil, why, "SQLITE_CANTOPEN" end
-  create_parent(opts.relative)
-  local db, message, code = Sqlite.open(lib, opts.path)
+  if not readonly then create_parent(opts.relative) end
+  local db, message, code = Sqlite.open(lib, opts.path, readonly and Sqlite.OPEN_READONLY or nil)
   if not db then return nil, message, code end
   lib.sqlite3_busy_timeout(db, opts.busy_timeout or 5000)
   local self = setmetatable({ lib = lib, db = db, path = opts.path, version = Sqlite.version(lib),
-    cache = {}, cached = 0 }, Conn)
-  if opts.path ~= ":memory:" and opts.wal ~= false then
+    cache = {}, cached = 0, readonly = readonly }, Conn)
+  if readonly then
+    -- SQLite opens lazily: read once, so a file that is not a database (or a WAL database whose
+    -- side files cannot be made) fails here and not at the first query.
+    local ok, read_why, read_code = Sqlite.exec(lib, db, "SELECT count(*) FROM sqlite_master")
+    if not ok then
+      self:close()
+      return nil, "cannot read " .. opts.path .. ": " .. tostring(read_why), read_code
+    end
+  elseif opts.path ~= ":memory:" and opts.wal ~= false then
     local ok, wal_why, wal_code = Sqlite.exec(lib, db, "PRAGMA journal_mode=WAL")
     if not ok then
       self:close()
@@ -166,7 +179,8 @@ end
 --- (one { changes, last_id, rows, columns } per statement), or the first failure with
 --- `index`, after rolling everything back.
 function Conn:transaction(list)
-  local ok, why, code, rc = Sqlite.exec(self.lib, self.db, "BEGIN IMMEDIATE")
+  -- A read-only connection takes no write lock: its transaction is one consistent view to read.
+  local ok, why, code, rc = Sqlite.exec(self.lib, self.db, self.readonly and "BEGIN" or "BEGIN IMMEDIATE")
   if not ok then return failure(why, code, rc) end
   local results = {}
   for index, item in ipairs(list) do
@@ -190,9 +204,22 @@ end
 
 --- Bring the schema up to date: `steps[i]` is the SQL that takes the database from version
 --- i - 1 to i (PRAGMA user_version). The steps not yet applied run in one transaction.
---- Returns { ok, version, applied }; or a failure with `step`, everything rolled back.
+--- Returns { ok, version, applied }; or a failure with `step`, everything rolled back. A read-only
+--- connection applies nothing: it succeeds when the file is already at `#steps`.
 function Conn:migrate(steps)
   local lib, db = self.lib, self.db
+  if self.readonly then
+    local current = run(self, "PRAGMA user_version")
+    if not current.ok then return current end
+    local version = current.rows[1] and current.rows[1].user_version or 0
+    if version == #steps then return { ok = true, version = version, applied = 0 } end
+    if version > #steps then
+      return failure("the database is at version " .. version .. ", newer than the " .. #steps
+        .. " migrations given", "newer", 0, { version = version })
+    end
+    return failure("the database is at version " .. version .. " and needs migrating to " .. #steps
+      .. ", but it is open read only", "SQLITE_READONLY", 8, { version = version })
+  end
   local ok, why, code, rc = Sqlite.exec(lib, db, "BEGIN IMMEDIATE")
   if not ok then return failure(why, code, rc) end
   local current = run(self, "PRAGMA user_version")

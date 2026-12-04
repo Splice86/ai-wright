@@ -1,7 +1,7 @@
 -- Thread body for modules/db/db.lua: owns one SQLite connection for its whole life.
 --
 -- Started by `Db.open` with (requests, replies, package.path, opts). It opens the connection
--- (opts: path, relative, lib, wal, busy_timeout), answers { id = 0, ok, error, code, version },
+-- (opts: path, relative, lib, wal, busy_timeout, readonly), answers { id = 0, ok, error, code, version },
 -- then takes requests from its own channel, one at a time and in order, and answers each with
 -- the connection's result plus the request's id. { op = "close" } closes the connection and
 -- ends the thread; so does { quit = true }.

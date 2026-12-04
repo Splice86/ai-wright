@@ -1,10 +1,13 @@
 # ai_love kiosk starter
 
-A full-screen touch panel with one big button. `modules/kiosk` fills the display, hides the cursor for fingers,
-dims after 2 minutes and blanks after 10 without a touch, and refuses to quit unless an admin taps the top-left
-corner five times within three seconds and types the PIN (`2468`: change it in `main.lua`).
+A full-screen touch panel with one big button. `modules/kiosk` fills the display, hides the cursor for
+fingers, dims after 2 minutes and blanks after 10 without a touch, and refuses to quit unless an admin taps
+the top-left corner five times within three seconds and types the PIN (`2468`: change it in `main.lua`).
+
+<!-- toolkit only -->
 `tools/new-program.sh --kind kiosk NAME` makes a project from it, with `modules/core`, `modules/kiosk` and the
 kiosk's tools (`tools/kiosk-run.sh`, `tools/kiosk-install.sh`, `tools/kiosk-gen/`) beside it.
+<!-- /toolkit only -->
 
 ```sh
 love .                       # run it (in the toolkit repository: love programs/kiosk_starter)

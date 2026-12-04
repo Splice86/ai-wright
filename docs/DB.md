@@ -43,7 +43,7 @@ gets the same rows on the same tick without a database.
 
 | Call | What |
 |---|---|
-| `Db.open{path, lib, wal, busy_timeout, timeout, save_dir, thread, clock}` | Open on a new thread. `path`: a file name under the save directory (`"program.db"`, `"data/program.db"`; folders are created), an absolute path, or `":memory:"`. `lib`: the SQLite library to load instead of searching. `wal` (default `true`): WAL journal for files. `busy_timeout` (ms, default 5000): how long a locked file is retried. `timeout` (s, default 30): how long a call may wait for its answer. `save_dir`: a folder to use instead of the save directory. `thread = false`: run every call inline (where there is no `love.thread`). `db.opened` is a handle for the open; `db.ready` is true once it succeeded. |
+| `Db.open{path, readonly, lib, wal, busy_timeout, timeout, save_dir, thread, clock}` | Open on a new thread. `path`: a file name under the save directory (`"program.db"`, `"data/program.db"`; folders are created), an absolute path, or `":memory:"`. `readonly` (default `false`): see "Read only". `lib`: the SQLite library to load instead of searching. `wal` (default `true`): WAL journal for files. `busy_timeout` (ms, default 5000): how long a locked file is retried. `timeout` (s, default 30): how long a call may wait for its answer. `save_dir`: a folder to use instead of the save directory. `thread = false`: run every call inline (where there is no `love.thread`). `db.opened` is a handle for the open; `db.ready` is true once it succeeded. |
 | `db:query(sql, params)` | One statement that returns rows. Handle: `rows` (a list of tables keyed by column name), `columns` (names, in order). |
 | `db:exec(sql, params)` | One statement that changes something. Handle: `changes` (rows changed by the last INSERT, UPDATE or DELETE), `last_id` (the last inserted rowid). |
 | `db:transaction{ {sql, params}, ... }` | All or none. Handle: `results`, one `{ changes, last_id }` per statement (and `rows`, `columns` for one that returned rows). On a failure everything is rolled back and `index` names the statement that failed. |
@@ -123,6 +123,26 @@ transaction with the version update, so a failing step leaves the database exact
 it takes no parameters. **Never edit or reorder a step that has shipped**: add one. A database
 at a higher version than the list (an older build opened a newer file) is refused with
 `code = "newer"`.
+
+## Read only
+
+```lua
+local view = Db.open({ path = "inventory.db", readonly = true })
+local list = view:query("SELECT * FROM items ORDER BY name")
+```
+
+For looking at a database another part of the program, or another program, writes: a viewer, an
+export, a check of a backup. The file must exist (nothing is created, no folders either), its
+contents and its journal mode are left as they are, and every write is refused as a result with
+`code = "SQLITE_READONLY"`. `db:migrate(SCHEMA)` applies nothing: it succeeds when the file is
+already at that version, fails with `"newer"` for a newer file and with `"SQLITE_READONLY"` for an
+older one. `db:transaction` takes no write lock, so several queries see one consistent state. A
+`":memory:"` database cannot be opened read only. A file that is not a database fails at the open.
+
+A database in WAL mode needs its `-wal` and `-shm` side files to be read: if they are not there
+(the writer closed cleanly) SQLite makes them, so the folder must be writable; on read-only media
+such a database cannot be opened. A backup meant for read-only media should be left in the default
+journal mode (`VACUUM INTO` writes it that way).
 
 ## Threading
 

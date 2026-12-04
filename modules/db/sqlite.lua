@@ -28,7 +28,7 @@ local Sqlite = {}
 -- Result codes and open flags, from sqlite3.h.
 Sqlite.OK, Sqlite.ROW, Sqlite.DONE = 0, 100, 101
 Sqlite.INTEGER, Sqlite.FLOAT, Sqlite.TEXT, Sqlite.BLOB, Sqlite.NULL = 1, 2, 3, 4, 5
-Sqlite.OPEN_READWRITE, Sqlite.OPEN_CREATE = 0x00000002, 0x00000004
+Sqlite.OPEN_READONLY, Sqlite.OPEN_READWRITE, Sqlite.OPEN_CREATE = 0x00000001, 0x00000002, 0x00000004
 
 -- Primary result code -> its name, for `code` in a result.
 Sqlite.CODES = {

@@ -27,13 +27,13 @@ Manifest.modules = {
   {
     name = "db.db", path = "modules/db/db.lua", kind = "service", deterministic = true,
     summary = "Main-thread database: plain-data requests to the database's own thread, handles answered in call order, errors as results, timeouts, close.",
-    entry = "Db.open{path, lib, wal, busy_timeout, timeout, save_dir, thread, clock} -> db; db.opened; db:query(sql, params) -> handle{rows, columns}; db:exec(sql, params) -> handle{changes, last_id}; db:transaction{{sql, params}, ...} -> handle{results | index}; db:migrate{sql, ...} -> handle{version, applied}; db:update(); db:wait(handle, timeout); db:close() -> handle",
+    entry = "Db.open{path, readonly, lib, wal, busy_timeout, timeout, save_dir, thread, clock} -> db; db.opened; db:query(sql, params) -> handle{rows, columns}; db:exec(sql, params) -> handle{changes, last_id}; db:transaction{{sql, params}, ...} -> handle{results | index}; db:migrate{sql, ...} -> handle{version, applied}; db:update(); db:wait(handle, timeout); db:close() -> handle",
     dependencies = { "love.thread", "db.conn (on its thread)" }, tests = "modules/db/tests/db_suite.lua",
   },
   {
     name = "db.conn", path = "modules/db/conn.lua", kind = "adapter", deterministic = true,
     summary = "One SQLite connection on the thread that owns it: one statement per call with bound parameters, a statement cache, transactions, migrations by PRAGMA user_version.",
-    entry = "Conn.open{path, lib, names, wal, busy_timeout, relative} -> conn | nil, why, code; conn:query / exec / transaction / migrate / handle(request) / close",
+    entry = "Conn.open{path, readonly, lib, names, wal, busy_timeout, relative} -> conn | nil, why, code; conn:query / exec / transaction / migrate / handle(request) / close",
     dependencies = { "db.sqlite" }, tests = "modules/db/tests/sqlite_suite.lua",
   },
   {
