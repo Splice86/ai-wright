@@ -173,14 +173,16 @@ runs have a deadline. The flags, exit codes and log format are in
   deleting while a reader holds the file open); there is no PID, kill or wait.
 - **Linux / POSIX** (LÖVE 11.5): the specs, the plan runner and screenshots work. A window driving another process
   is written for it but untested. The shell tooling (`tools/*.sh`), `session.lua` (UNIX sockets over FFI) and
-  `... &` launching assume it.
+  `... &` launching assume it. On Linux the optional `modules/proc` runs another program with an argument list,
+  a time limit, captured output and its exit status, and ends it with everything it started
+  ([`docs/PROC.md`](docs/PROC.md); tested on x86-64 only).
 - **macOS:** untested: the specs, the plan runner, screenshots and driving another process. There is no
   platform adapter, and the packaging script is untried.
 
 Linux has a screen-reader adapter over AT-SPI2 ([`docs/ACCESSIBILITY.md`](docs/ACCESSIBILITY.md); untested with
 Orca speaking). Not implemented on any platform: UIA and NSAccessibility adapters (the tree and inbound actions
 exist), a full Unicode bidi algorithm and Indic/SE-Asian shaping, native menu bars, raising or focusing another
-window, and process control (PID, kill, wait) beyond launching. Separate OS windows are separate processes driven
+window, and process control (PID, kill, wait) beyond launching anywhere but Linux. Separate OS windows are separate processes driven
 over files ([`docs/MULTIWINDOW.md`](docs/MULTIWINDOW.md)). `session.lua` is Linux-only and expects an external
 socket server; it is optional and not needed for a normal LÖVE program.
 

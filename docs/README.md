@@ -31,6 +31,7 @@ Each topic has one home. Other documents link to it instead of repeating it.
 | run automations ("when the door opens after 22:00, show camera 3"): rules as data, explained, edited as node graphs | [`RULES.md`](RULES.md) |
 | chain slow steps behind a trigger ("push a button: take a camera picture, ask a model, show the answer"; "tell a joke"), with a local model or an external agent over MQTT | [`FLOWS.md`](FLOWS.md) |
 | show live video: an IP camera (RTSP), an MJPEG feed, a webcam, a file | [`VIDEO.md`](VIDEO.md) |
+| run another program (a command-line tool, a script, `git`) with an argument list, a time limit and captured output, and know exactly how it ended (Linux) | [`PROC.md`](PROC.md) |
 | put an icon with a menu in the system tray, and hear when it is clicked (Linux so far) | [`TRAY.md`](TRAY.md) |
 | run the program on an unattended touch panel: full screen, dim and blank when idle, admin exit, restart after a crash, start at login | [`KIOSK.md`](KIOSK.md) |
 | run add-ons (labelled modules from a catalog) in a running program, switch and replace them without a restart, and survive one that fails or hangs | [`ADDONS.md`](ADDONS.md) |

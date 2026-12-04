@@ -56,6 +56,12 @@ local Program = require("modules.program")
   result widget. `docs/FLOWS.md` is the guide.
 - `video/` — optional: show live video (RTSP cameras, MJPEG, webcams, files) through ffmpeg on
   a worker thread, newest frame only, in a widget. `docs/VIDEO.md` is the guide.
+- `proc/` — optional: run another program from Lua and know exactly how it ended (Linux, through
+  LuaJIT FFI: `posix_spawn`, `poll`, `waitpid`). Arguments are a list no shell reads; every run has a
+  time limit, after which the program and everything it started are ended (SIGTERM, then SIGKILL);
+  stdout and stderr are captured up to a limit; input goes to stdin; the result says `exited`,
+  `signalled`, `timed_out`, `cancelled`, `not_started` or `lost`, and only exit code 0 is `ok`.
+  `run` waits (on a worker, as a job); `start` and `poll` never wait. `docs/PROC.md` is the guide.
 - `tray/` — optional: a system-tray icon with a menu through a small helper process (Linux so
   far: a second LÖVE process with no window, no other install). Clicks and chosen items come back as events each frame; a
   dead helper is reported, not raised. `docs/TRAY.md` is the guide.

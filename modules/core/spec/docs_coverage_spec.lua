@@ -37,6 +37,7 @@ add(under("modules/llm/", {
 }))
 add(under("modules/db/", { "init", "db", "conn", "sqlite", "manifest" }))
 add(under("modules/tray/", { "init", "tray", "protocol", "host", "manifest" }))
+add(under("modules/proc/", { "init", "posix", "manifest" }))
 add(under("modules/tray/helpers/", { "menu", "sni", "run" }))
 add({ "modules/demo3d/art.lua", "modules/web/update.lua", "modules/web/oauth.lua" })
 

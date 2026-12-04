@@ -81,6 +81,14 @@ atomically), `session.lua` (UNIX sockets on Linux), and the dev layer's `dev/pro
 (process id and liveness) and `dev/watchdog.lua` (`_exit`); `modules/web/transport.lua` and
 `modules/video/process.lua` call `read` on a pipe. Each is guarded or optional.
 
+**`modules/proc`** (`PROC.md`) runs other programs through the C library: `posix_spawn`, `poll`,
+`waitpid` and `kill`, all in one adapter (`modules/proc/posix.lua`). Every declaration has a
+prefixed name bound to the real symbol with `__asm__`, so it cannot clash with another module's;
+the C library's opaque types get buffers larger than any Linux C library's and are only touched
+through its own functions; the constants are checked for x86-64, x86, arm64 and 32-bit ARM, and
+on any other architecture the module refuses to load rather than guess. Calls the C library may
+lack (the `cwd` and descriptor-closing ones) are looked up under `pcall`.
+
 A wrong `cdef` does not raise a Lua error. It corrupts memory or crashes the process with
 no traceback, which is the one failure the rest of this toolkit is built to avoid. Keep
 declarations minimal, copy them from the platform's headers, and cover the binding with a

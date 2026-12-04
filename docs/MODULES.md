@@ -45,6 +45,7 @@ neither does, and put it in `modules/program`.
 | slow work off the main thread (see `THREADING.md`) | `jobs` |
 | records to query (an inventory, a log, contacts): SQL, transactions, migrations, off the main thread | the optional `modules/db` (SQLite; see `DB.md`) |
 | a desktop notification while the window may be in the background ("the export finished") | `notify` (see `DESKTOP.md`) |
+| run another program (a tool, a script) with a time limit, captured output and its exit status; end it and everything it started | the optional `modules/proc` (Linux; see `PROC.md`) |
 | an icon in the system tray with a menu ("Open", "Mute", "Quit") | the optional `modules/tray` (Linux so far; see `TRAY.md`) |
 | to re-run a session headlessly and prove it came out the same | `replay` |
 | a save with slots that does not hitch the frame | `saves` |

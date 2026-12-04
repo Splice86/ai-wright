@@ -99,6 +99,7 @@ interface as data instead of guessing pixels), `program_steps`, `program_watch`,
 | call a web service (an HTTP API, a WebSocket feed) | `docs/WEB.md`: the optional `modules/web` |
 | keep records the program can query (a local SQLite database) | `docs/DB.md`: the optional `modules/db` |
 | keep a password, token or key (an MQTT or camera login, an API token) | `docs/SECRETS.md`: the optional `modules/secrets` |
+| run another program (a command-line tool, a script) with a time limit and know how it ended | `docs/PROC.md`: the optional `modules/proc` (Linux) |
 | show a workflow or design as a node graph (boxes and wires) that a person edits or an agent builds | `docs/NODEGRAPH.md`: the optional `modules/nodegraph` |
 | set up automations ("when the door opens after 22:00, show camera 3"): triggers, conditions and actions as data, shown as node graphs | `docs/RULES.md`: the optional `modules/rules` (it needs `modules/nodegraph`) |
 | automate a chain of slow steps ("push a button: take a camera picture, ask the model if the car is there, show the answer"), or connect an external agent over MQTT | `docs/FLOWS.md`: flows in `modules/rules` (steps run on workers; a data file per flow) |
