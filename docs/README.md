@@ -58,6 +58,7 @@ Each topic has one home. Other documents link to it instead of repeating it.
 
 | I need to | Read |
 |---|---|
+| know what reloads by itself, what needs a restart, and where to put new code so it reloads | [`DEV_PLATFORM.md`](DEV_PLATFORM.md), "Reload without a restart" |
 | use the dev panel, the MCP tools, live reload and logs | [`DEV_PLATFORM.md`](DEV_PLATFORM.md) |
 | lock the window while I act, or share it with the human | [`AI_CONTROL.md`](AI_CONTROL.md) |
 | split work across branches and worker agents | [`BRANCH_WORKFLOW.md`](BRANCH_WORKFLOW.md) |

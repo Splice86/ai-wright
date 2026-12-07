@@ -89,7 +89,9 @@ MCP client) in this directory. \`.pi/mcp.json\` and \`.mcp.json\` already give i
 
 - Press \` in the program to pause and open the dev panel: a log, STEP, RELOAD, TEST.
 - PIN captures the moment you are looking at, with a note. Tell the agent "look at my pin".
-- Edited modules reload by themselves; the program does not restart.
+- Everything under \`modules/program/\` reloads when it is saved; the host adapter
+  (\`modules/program/init.lua\`) and \`main.lua\` do not. Add behaviour as a module and call it
+  from the host; then the program does not restart.
 - An agent reads \`START_HERE.md\` first.
 
 The toolkit is \`modules/core\` and is vendored, not edited per program. The program's own code is

@@ -39,11 +39,14 @@ local driver
 local run
 
 --- Called after the changed modules have been dropped from package.loaded: pick up the new
---- ones. The view requires the rules, so it is always rebuilt.
+--- ones. Everything the host owns is rebuilt here; the view requires the rules, so it is
+--- always rebuilt, and content is data on disk, so it is always loaded again.
 local function rebuild()
-  package.loaded["modules.program.ui"] = nil
   rules = require("modules.program.rules")
   view = require("modules.program.ui")
+  local Content = require("modules.program.content")
+  Program.content = Content.load(Fs.love())
+  program.bands = Content.bands(Program.content)
   if desktop then desktop:invalidate() end
 end
 
@@ -144,9 +147,13 @@ function Program.install()
     pause = pause,
     reload = {
       rebuild = rebuild,
-      -- Saved files reload by themselves. Add a module here when it can be rebuilt; the
-      -- host adapter (this file) and the content loader need a restart.
-      watch = { "modules/program/ui.lua", "modules/program/rules.lua" },
+      -- Everything under modules/program reloads, including content data. The host adapter
+      -- (this file) is the one exception: it owns the LÖVE callbacks and this watch list, so
+      -- changing it needs a restart. Put behaviour in a module; `all` reloads the modules
+      -- together because they require each other.
+      watch = { "modules/program/" },
+      ignore = { "modules/program/init.lua" },
+      all = true,
       snapshot = function() return { value = program.value, flag = program.flag, name = program.name, row = program.row } end,
       restore = function(s) for key, value in pairs(s or {}) do program[key] = value end end,
     },

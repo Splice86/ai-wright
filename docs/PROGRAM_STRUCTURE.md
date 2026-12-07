@@ -203,8 +203,21 @@ function love.load() Program.install() end
 
 `Program.install()` builds the services, loads content and assets, creates the UI, installs
 the dev platform and defines the LÖVE callbacks. Keeping `main.lua` this small is what
-makes everything under `modules/program` reloadable. The program module's own surface stays
-small too:
+makes the program layer reloadable. The host adapter (`modules/program/init.lua`) is the one
+file under `modules/program` that does not reload: it owns the callbacks and the watch list.
+Watch the folder and leave the adapter out, so every other module — including one added
+later — reloads on save and the bootstrap never needs editing for a feature:
+
+```lua
+reload = {
+  watch = { "modules/program/" },
+  ignore = { "modules/program/init.lua" },
+  all = true,
+  rebuild = rebuild,
+}
+```
+
+The program module's own surface stays small too:
 
 ```lua
 Program.install()       -- wire host, services, UI, dev platform, callbacks

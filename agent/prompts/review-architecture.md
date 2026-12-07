@@ -9,6 +9,10 @@ Review ${@:-the current program} for:
 - module-level mutable state and hidden dependencies
 - graphics resources without a rebuild/dispose path
 - stale closures that would break hot reload
+- behaviour added to main.lua, conf.lua or the host adapter instead of a module, so every
+  such change needs a restart
+- a watch list of individual files instead of the program layer, so a new module needs a
+  bootstrap edit (and a restart) to reload
 - missing tests for rules and missing screenshots for visuals
 - unstructured logging or missing correlation IDs
 - content written in code (branches on a kind's name) instead of data files under content/<kind>/

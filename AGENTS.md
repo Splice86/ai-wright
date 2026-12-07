@@ -229,6 +229,14 @@ See `docs/AUDIT_AND_CONTROL.md`.
 
 - `main.lua`/`conf.lua` are a stable bootstrap. Keep `love.*` callbacks thin and
   dispatch into a reloadable `Program` or scene.
+- **The host is the only part of the program that does not reload.** If a change needs you
+  to edit `main.lua`, `conf.lua` or the host wiring (`init.lua`), stop: behaviour belongs in
+  a module. Only wiring, window settings and the watch list go in the host.
+- Watch the layer, not a list of files: `watch = { "modules/program/" }` and
+  `ignore = { "modules/program/init.lua" }`. A new module then reloads without an edit to
+  the bootstrap (an edit that would itself need the restart).
+- Use `all = true` when modules require each other, and have `rebuild` re-require every
+  module that owns long-lived state and load content again.
 - Reload systems and scenes from factories; do not patch module tables in place.
 - A reload is a transaction: snapshot state, invalidate modules, rebuild, smoke test,
   commit or roll back.
@@ -236,7 +244,7 @@ See `docs/AUDIT_AND_CONTROL.md`.
   path. Treat them as an asset scope.
 - If a change touches the bootstrap, core loop, or the bridge itself, restart the program.
 
-The reload contract is in `docs/DEV_PLATFORM.md`.
+The reload contract and the full reload/restart table are in `docs/DEV_PLATFORM.md`.
 
 ## Logging and context
 

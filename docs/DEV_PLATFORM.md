@@ -58,7 +58,8 @@ local dev = host.dev({
   pause = function(on) program.paused = on end,                -- the panel and program_time
   step = function(dt) program:step(dt) end,                    -- STEP and program_time
   reload = {
-    watch = { "modules/program/ui/", "modules/program/rules.lua" },   -- a trailing / is a directory
+    watch = { "modules/program/" },                     -- a trailing / is a directory: every .lua under it
+    ignore = { "modules/program/init.lua" },            -- except the host adapter: it needs a restart
     all = true,                -- optional: any change reloads every watched module together
     rebuild = function() Program = require("modules.program.program"); Program.reload() end,
     snapshot = function() return program:snapshot() end,
@@ -366,7 +367,52 @@ end, { cooldown = 2 })
 
 The program watches the files in `reload.watch`. When one is saved, by the agent or anyone,
 the program reloads it at the next frame and logs the result. Nothing has to tell the program
-what changed. `program_reload` and the RELOAD button force it.
+what changed. `program_reload` and the RELOAD button force it. A watched directory (a path
+ending in `/`) includes every `.lua` under it, including files added later, so a new module
+needs no edit to the watch list.
+
+### What reloads, and what needs a restart
+
+| You changed | Result |
+|---|---|
+| a screen, scene, system, rule or tuning module under the watched tree | reloads on save |
+| a content data file under a watched tree | reloads when `rebuild` loads content again |
+| a new `.lua` file under a watched directory | watched as new code; reloads; no watch-list edit |
+| `main.lua` or `conf.lua` | restart |
+| the host adapter (`modules/program/init.lua`: LÖVE callbacks, services, `host.dev`) | restart |
+| the watch/ignore list, `host.dev` options, window settings, enabled LÖVE modules | restart |
+| `tools/bridge` or its transport | restart |
+| a state shape the `restore` step cannot reconcile | restart |
+| shaders, audio, GPU resources | reload only with a rebuild/dispose path (`assets:release()`) |
+
+Everything under the program layer reloads **except the one host adapter**. `main.lua` is a
+bootstrap, `conf.lua` is window settings, and the host adapter is wiring. They are kept small
+so that the answer for a feature is "write a module", never "edit the host".
+
+### Writing code that reloads
+
+1. **Keep the host thin.** `main.lua` requires the program and calls `install()`. The host
+   adapter creates services, defines the LÖVE callbacks, calls `host.dev` and nothing else
+   that has behaviour. If you are about to add a feature there, add a module and call it.
+2. **Watch the layer, not a list of files.** `watch = { "modules/program/" }` plus
+   `ignore = { "modules/program/init.lua" }` (the scaffold's setting). Adding a module then
+   needs no change to the bootstrap, which is the change that would have needed a restart.
+3. **Reload the layer together.** `all = true` when modules require one another, as program
+   modules usually do: each keeps the copy it required at the top, so reloading one alone
+   leaves the others talking to the old one.
+4. **Rebuild every owner in `rebuild`.** Re-require the modules that own long-lived state,
+   load content again, and invalidate the Ui/scene stack. A module the host captured at
+   startup is not reloadable; a module `rebuild` re-requires is.
+5. **No module-level mutable state and no long-lived closures** to functions in a module that
+   will be replaced. Subscribe after the rebuild and drop the old subscriptions.
+6. **After a reload**, call `jobs:reload()` so workers read the new code, `scenes:reload()` to
+   rebuild the scene stack, and `assets:release()` if media changed.
+7. **Prove it.** Save the file and read `program_logs` (kind `reload`) or call
+   `program_reload`. A clean `love . --test` does not prove that the running program picked the
+   change up.
+
+The scaffold from `tools/new-project.sh` (and `programs/dev_console` in the toolkit) is
+configured this way; copy its shape rather than writing a watch list from scratch.
 
 ## Reload contract
 
