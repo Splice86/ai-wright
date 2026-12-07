@@ -1,5 +1,5 @@
 #!/bin/sh
-# kiosk-run.sh -- keep an ai_love program running on an unattended panel.
+# kiosk-run.sh -- keep an ai-wright program running on an unattended panel.
 #
 #   tools/kiosk-run.sh [options] PROGRAM [PROGRAM ARGS...]          runs: love PROGRAM ARGS...
 #   tools/kiosk-run.sh [options] --cmd COMMAND [ARGS...]    runs any command (a test uses a stub)
@@ -14,8 +14,8 @@
 # Options:
 #   --name NAME          names the state directories (default: the program's directory name)
 #   --love PATH          the LÖVE binary (default $KIOSK_LOVE, else love)
-#   --state DIR          kiosk.log, last-exit.json; persistent (default $XDG_STATE_HOME/ai_love-kiosk/NAME)
-#   --runtime DIR        heartbeat, stop, error.json; tmpfs (default $XDG_RUNTIME_DIR/ai_love-kiosk-NAME)
+#   --state DIR          kiosk.log, last-exit.json; persistent (default $XDG_STATE_HOME/ai-wright-kiosk/NAME)
+#   --runtime DIR        heartbeat, stop, error.json; tmpfs (default $XDG_RUNTIME_DIR/ai-wright-kiosk-NAME)
 #   --max-restarts N     restarts allowed within --window (default 5)
 #   --window SECONDS     (default 600)
 #   --backoff SECONDS    first delay before a restart (default 1); doubles each restart in the window
@@ -25,10 +25,10 @@
 #   --grace SECONDS      after TERM, how long before KILL (default 5)
 #
 # What the program gets in its environment (modules/kiosk reads them; a program without it ignores them):
-#   AI_LOVE_ERROR_FILE        where the crash handler writes the error (modules/core/crash.lua)
-#   AI_LOVE_KIOSK_HEARTBEAT   a file to touch every few seconds while the program is alive
-#   AI_LOVE_KIOSK_STOP        exists when the supervisor itself is stopping: the program may quit
-#   AI_LOVE_KIOSK_REASON      last-exit.json: why the previous run ended (show it, send it)
+#   AI_WRIGHT_ERROR_FILE        where the crash handler writes the error (modules/core/crash.lua)
+#   AI_WRIGHT_KIOSK_HEARTBEAT   a file to touch every few seconds while the program is alive
+#   AI_WRIGHT_KIOSK_STOP        exists when the supervisor itself is stopping: the program may quit
+#   AI_WRIGHT_KIOSK_REASON      last-exit.json: why the previous run ended (show it, send it)
 #
 # Under systemd with Type=notify (NOTIFY_SOCKET set), it sends READY=1 once and WATCHDOG=1 while the program is
 # alive and its heartbeat is fresh, so WatchdogSec= catches a frozen supervisor or program.
@@ -86,8 +86,8 @@ if [ -z "$name" ]; then
     [ "$cmd_mode" = 1 ] || [ "$name" != "." ] || name=$(basename -- "$(pwd)")
 fi
 name=$(printf '%s' "$name" | tr -c 'A-Za-z0-9._-' '-')
-state=${state:-${XDG_STATE_HOME:-$HOME/.local/state}/ai_love-kiosk/$name}
-runtime=${runtime:-${XDG_RUNTIME_DIR:-/tmp}/ai_love-kiosk-$name}
+state=${state:-${XDG_STATE_HOME:-$HOME/.local/state}/ai-wright-kiosk/$name}
+runtime=${runtime:-${XDG_RUNTIME_DIR:-/tmp}/ai-wright-kiosk-$name}
 mkdir -p "$state" || exit 2
 # The runtime directory holds the stop file (its presence lets a locked program quit) and the
 # heartbeat the program writes. Without XDG_RUNTIME_DIR it is in /tmp, where another user could
@@ -111,8 +111,8 @@ reason_file=$state/last-exit.json
 heartbeat=$runtime/heartbeat
 stop_file=$runtime/stop
 error_file=$runtime/error.json
-export AI_LOVE_ERROR_FILE="$error_file" AI_LOVE_KIOSK_HEARTBEAT="$heartbeat" \
-    AI_LOVE_KIOSK_STOP="$stop_file" AI_LOVE_KIOSK_REASON="$reason_file"
+export AI_WRIGHT_ERROR_FILE="$error_file" AI_WRIGHT_KIOSK_HEARTBEAT="$heartbeat" \
+    AI_WRIGHT_KIOSK_STOP="$stop_file" AI_WRIGHT_KIOSK_REASON="$reason_file"
 
 log() {
     if [ -f "$log_file" ] && [ "$(wc -c < "$log_file")" -gt 1048576 ]; then mv -f "$log_file" "$log_file.1"; fi

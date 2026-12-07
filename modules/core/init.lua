@@ -49,7 +49,7 @@ Ui.__index = Ui
 
 function Ui.new(opts)
   opts = opts or {}
-  local backend = backends.check(assert(opts.backend, "ai_love: Ui.new needs a backend"))
+  local backend = backends.check(assert(opts.backend, "ai-wright: Ui.new needs a backend"))
   local self = setmetatable({}, Ui)
   self.backend = backend
   self.theme = opts.theme or themelib.build({ backend = backend, palette = opts.palette, scale = opts.scale,
@@ -234,7 +234,7 @@ end
 --- A zone is how the *next* frame's pointer knows what it is over. Drawn inside `ui:cached`,
 --- it is given `cache` = that region's id.
 function Ui:zone(spec)
-  assert(spec and spec.rect and spec.id ~= nil, "ai_love: zone needs an id and a rect")
+  assert(spec and spec.rect and spec.id ~= nil, "ai-wright: zone needs an id and a rect")
   local zone = spec
   zone.layer = self.depth
   -- The cached region drawing it, if any, so an action on the zone can redraw that region.
@@ -419,7 +419,7 @@ end
 --- when a reason starts and stops), in `ui:awake_reasons()`, and in the accessibility snapshot's `awake`.
 --- `fps` (optional) paces the redraw; without it every wake draws.
 function Ui:continuous(reason, fps)
-  assert(type(reason) == "string" and reason ~= "", "ai_love: continuous needs a reason naming the asker")
+  assert(type(reason) == "string" and reason ~= "", "ai-wright: continuous needs a reason naming the asker")
   if self.awake[reason] == nil then
     self.awake[reason] = fps or true
     if self.prev_awake[reason] == nil then

@@ -209,7 +209,7 @@ local function say(value)
 end
 
 local function parse(argv)
-  local out = { program = "ai_love", events = 0, wait = 10 }
+  local out = { program = "ai-wright", events = 0, wait = 10 }
   -- the second name of --program is deprecated
   local keys = { ["--program"] = "program", ["--app"] = "program", -- deprecated
     ["--press"] = "press", ["--events"] = "events", ["--wait"] = "wait" }

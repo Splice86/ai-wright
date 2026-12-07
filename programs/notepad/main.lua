@@ -1,4 +1,4 @@
--- Notepad: the goto example for a ai_love desktop application.
+-- Notepad: the goto example for a ai-wright desktop application.
 --
 -- It is deliberately small and complete: a menubar, a toolbar, one editor, real files, a save
 -- dialog, an unsaved-changes guard, a status bar, theme switching and an automation plan. Every
@@ -367,9 +367,9 @@ function love.load()
       return { left = status_line(), right = "Ctrl+S save  ·  Ctrl+Z undo  ·  Ctrl+O open" }
     end,
     about = {
-      body = "Notepad, the goto example for ai_love.\n\n"
+      body = "Notepad, the goto example for ai-wright.\n\n"
         .. "One editor, real files, a save dialog, an unsaved-changes guard and an automation "
-        .. "plan. The window is LÖVE; every control is a ai_love widget.",
+        .. "plan. The window is LÖVE; every control is a ai-wright widget.",
     },
     actions = {
       new = new_file,

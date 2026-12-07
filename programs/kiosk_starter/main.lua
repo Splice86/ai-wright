@@ -43,7 +43,7 @@ function love.load()
   -- The shell without chrome: no menubar, status bar or sidebar, and none of the shell's own shortcuts; the screen
   -- gets the whole window. Finger-sized controls.
   desktop = Desktop.new({
-    backend = backend, title = "ai_love kiosk starter", width = love.graphics.getWidth(),
+    backend = backend, title = "ai-wright kiosk starter", width = love.graphics.getWidth(),
     height = love.graphics.getHeight(), chrome = false, density = "touch", keyboard = false,
     build = function(ui, content) View.draw(ui, content, program) end,
     on_quit = function() run.quit(0, "window closed") end,

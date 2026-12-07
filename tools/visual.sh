@@ -1,13 +1,13 @@
 #!/bin/sh
 # Capture every visual stress page in every built-in theme.
 #
-#   tools/visual.sh                 # /tmp/ai_love-visual
+#   tools/visual.sh                 # /tmp/ai-wright-visual
 #   tools/visual.sh /path/to/shots
 set -eu
 
 here=$(cd "$(dirname "$0")/.." && pwd)
 program="$here/programs/visual"
-out=${1:-/tmp/ai_love-visual}
+out=${1:-/tmp/ai-wright-visual}
 mkdir -p "$out"
 
 for theme in dark light midnight ember paper contrast; do

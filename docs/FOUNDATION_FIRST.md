@@ -95,7 +95,7 @@ one generic rule plus a test. Neither is a branch on a kind's name.
 
 ## 6. UI and interaction
 
-- Build real ai_love screens for the controls that exist.
+- Build real ai-wright screens for the controls that exist.
 - Add selection cards, commands, menus and dialogs.
 - Every control needs `id`, `role`, `label`, value and an automation path.
 - Audit real user steps and turn the critical path into a plan.
@@ -172,7 +172,7 @@ Example:
 - [ ] The world loads and validates.
 - [ ] Selection, movement and the core order work with placeholders.
 - [ ] A gray-box playthrough reaches win/lose.
-- [ ] Real UI uses semantic ai_love controls.
+- [ ] Real UI uses semantic ai-wright controls.
 - [ ] Assets are added only after the loop is stable.
 - [ ] Every phase has a test, screenshot or plan.
 - [ ] The agent reports the gate result, not just the code change.

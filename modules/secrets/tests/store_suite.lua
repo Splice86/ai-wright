@@ -26,7 +26,7 @@ local function read(path)
 end
 
 local function temp_dir()
-  local dir = shell('mktemp -d "${TMPDIR:-/tmp}/ai_love-secrets-test.XXXXXXXXXX" 2>/dev/null')
+  local dir = shell('mktemp -d "${TMPDIR:-/tmp}/ai-wright-secrets-test.XXXXXXXXXX" 2>/dev/null')
   return dir ~= "" and dir or nil
 end
 

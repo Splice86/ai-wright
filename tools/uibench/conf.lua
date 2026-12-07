@@ -1,7 +1,7 @@
 -- The UI benchmark's window: the gallery's size, vsync off, so a frame costs what it costs.
 function love.conf(t)
-  t.identity = "ai_love_uibench"
-  t.window.title = "ai_love uibench"
+  t.identity = "ai_wright_uibench"
+  t.window.title = "ai-wright uibench"
   t.window.width = 1280
   t.window.height = 720
   t.window.vsync = 0

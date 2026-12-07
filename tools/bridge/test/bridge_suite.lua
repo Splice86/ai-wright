@@ -31,7 +31,7 @@ end
 local function rig(opts)
   opts = opts or {}
   local root = tmpdir()
-  local run = root .. "/.ai-love/run"
+  local run = root .. "/.ai-wright/run"
   local program = ProgramBridge.new({ dir = run, name = "program" })
   local png = run .. "/artifacts/shot.png"
   write_file(png, PNG)
@@ -100,7 +100,7 @@ return function(t)
     local reply = r.rpc({ jsonrpc = "2.0", id = 1, method = "initialize", params = { protocolVersion = "2025-03-26" } })[1]
     t.eq(reply.id, 1)
     t.eq(reply.result.protocolVersion, "2025-03-26")
-    t.eq(reply.result.serverInfo.name, "ai-love-program")
+    t.eq(reply.result.serverInfo.name, "ai-wright-program")
     t.ok(r.out[1]:find('"tools":{}', 1, true), "capabilities.tools is an object")
     t.contains(reply.result.instructions, "call program_pin first")
     t.eq(r.rpc({ jsonrpc = "2.0", id = 2, method = "initialize", params = json.object() })[1].result.protocolVersion,
@@ -184,7 +184,7 @@ return function(t)
     local watch = r.call("program_watch", { match = { id = "sound", action = "press" }, note = "toggle" })
     t.eq(watch.result.structuredContent.watch.id, "w1")
     t.eq(watch.result.structuredContent.watch.match.action, "press")
-    t.contains(watch.result.structuredContent.file, "/.ai-love/run/watch.jsonl")
+    t.contains(watch.result.structuredContent.file, "/.ai-wright/run/watch.jsonl")
     t.eq(r.call("program_unwatch", { id = "w1" }).result.structuredContent.removed, true)
     t.eq(r.call("program_watches").result.structuredContent.watches[1].hits, 2)
     r.close()
@@ -437,7 +437,7 @@ return function(t)
     local r = rig()
     local link = r.root .. "-link"
     os.execute(string.format("ln -s '%s' '%s'", r.root, link))
-    local through = link .. "/.ai-love/run/artifacts/shot.png"
+    local through = link .. "/.ai-wright/run/artifacts/shot.png"
     if not fileio.read_all(through) then os.remove(link) r.close() t.skip("needs symlinks") end
     r.program:tool("screenshot", function() return { path = through, width = 1, height = 1 } end)
     local reply = r.call("program_screenshot")

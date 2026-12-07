@@ -155,7 +155,7 @@ system; repeat. UI, story and unique things stay outside.
 
 | Mistake | Consequence | Fix |
 |---|---|---|
-| ECS for UI or menus | hierarchy and events become awkward | keep UI in ai_love |
+| ECS for UI or menus | hierarchy and events become awkward | keep UI in ai-wright |
 | Behaviour in components | nothing can be snapshotted or replayed | data in components, behaviour in systems |
 | Unique things forced into components | flag soup, special cases | plain tables or a manager |
 | References to entities in components | stale references after a despawn | store IDs |

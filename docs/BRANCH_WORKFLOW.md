@@ -35,10 +35,10 @@ This creates:
 
 - branch `task/selection-box`
 - worktree `../<repo>-worktrees/selection-box`
-- a clean copy of the project where the worker can run the program and its own `.ai-love/run`
+- a clean copy of the project where the worker can run the program and its own `.ai-wright/run`
 
 The controller stays in the original worktree. The two agents do not share files, running
-processes, `.ai-love` state or build outputs.
+processes, `.ai-wright` state or build outputs.
 
 ## Task packet
 
@@ -56,7 +56,7 @@ Example:
 
 ```text
 Task: selection-box
-Worktree: ../ai_love-worktrees/selection-box
+Worktree: ../ai-wright-worktrees/selection-box
 Branch: task/selection-box
 Tier: mid
 Scope: modules/program/ui/selection.lua, modules/program/input/selection.lua,
@@ -111,7 +111,7 @@ A task is not mergeable unless:
 - [ ] the diff stays inside the task scope, and adds nothing that was not asked for;
 - [ ] the controller can run the program on `main`;
 - [ ] the core loop still works (world loads, movement/orders, win/lose);
-- [ ] no generated artifacts, `.ai-love`, secrets or env files are committed;
+- [ ] no generated artifacts, `.ai-wright`, secrets or env files are committed;
 - [ ] the reload/restart result is understood;
 - [ ] a screenshot and state verify the visible behavior;
 - [ ] conflicts are resolved by the controller, not hidden by a worker.
@@ -137,7 +137,7 @@ The controller must remain free to interact:
 - delay merging until the current program is playable.
 
 Do not run two workers in the same worktree. Do not let a worker take over the controller's
-program process or `.ai-love/run` directory.
+program process or `.ai-wright/run` directory.
 
 ## Feature-set sequencing
 
@@ -173,5 +173,5 @@ copies `task.sh`. Set `TASK_TIER=large|mid|small` to record the intended model t
 - Do not let two agents edit one worktree.
 - Do not merge uncommitted or untested work.
 - Do not use `git reset --hard` or `git clean -fd` to resolve a worker conflict.
-- Do not delete `.ai-love` artifacts until the task report is complete.
+- Do not delete `.ai-wright` artifacts until the task report is complete.
 - Do not let a worker expand scope to make its test pass.

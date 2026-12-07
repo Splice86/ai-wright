@@ -13,7 +13,7 @@ set -eu
 
 ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 TARGET=${WIKI_TARGET:-"$ROOT/docs/love2d-wiki"}
-CACHE=${WIKI_CACHE:-"${TMPDIR:-/tmp}/ai-love-wiki"}
+CACHE=${WIKI_CACHE:-"${TMPDIR:-/tmp}/ai-wright-wiki"}
 URL=${WIKI_URL:-'https://raw.githubusercontent.com/lua-rocks/love2d-wiki-archive/main/love2d.org.7z'}
 SIZE=83500030
 BLOB_SHA=98fc881b7040ec8ca4777b42b8d74e50ec480e32

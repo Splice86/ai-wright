@@ -1,5 +1,5 @@
 {
-  "report": "/tmp/ai_love-notepad-report.json",
+  "report": "/tmp/ai-wright-notepad-report.json",
   "steps": [
     { "action": "note", "text": "the goto example: edit, save to a real path, undo, redo, open, theme" },
     { "action": "focus", "target": "#notepad:editor" },
@@ -32,6 +32,6 @@
 
     { "action": "press", "target": "#toolbar:theme" },
     { "action": "check", "target": "#toolbar:theme", "expect": { "exists": true } },
-    { "action": "shot", "path": "/tmp/ai_love-notepad.png" }
+    { "action": "shot", "path": "/tmp/ai-wright-notepad.png" }
   ]
 }

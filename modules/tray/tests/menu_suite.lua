@@ -13,7 +13,7 @@ return function(t)
 
   t.test("arguments", function()
     local a = Menu.parse_args({})
-    t.eq(a.id, "ai_love"); t.eq(a.probe, false)
+    t.eq(a.id, "ai-wright"); t.eq(a.probe, false)
     t.eq(Menu.parse_args({ "--id", "notes", "--probe" }).id, "notes")
     t.eq(Menu.parse_args({ "--id" }), nil)
     t.eq(Menu.parse_args({ "--other" }), nil)

@@ -8,7 +8,7 @@ a traceback, or judging a screenshot for you. So the library, docs and tools mus
 callable, inspectable, testable and recoverable by an agent, and everything the program shows
 must be built for a person.
 
-This is ai_love: an AI-first toolkit for building LÖVE programs. This file is the same in
+This is ai-wright: an AI-first toolkit for building LÖVE programs. This file is the same in
 the toolkit's own repository and in every program made from it (`tools/new-project.sh`
 and `tools/new-program.sh --kind dashboard|kiosk|llm` copy it). Follow these rules unless the human explicitly overrides them.
 
@@ -56,7 +56,7 @@ Keep these layers separate:
 
 1. **Mechanics / simulation** — pure Lua data and rules. No `love.*`, no rendering, no
    input devices, no audio. Deterministic, testable headlessly.
-2. **Presentation / UI** — ai_love widgets, scenes, animation, theme. Reads state and
+2. **Presentation / UI** — ai-wright widgets, scenes, animation, theme. Reads state and
    sends commands; it does not own program rules.
 3. **Platform / host adapters** — LÖVE callbacks, file watching, threads, screenshots,
    audio, the dev bridge. Thin, replaceable edges.
@@ -180,7 +180,7 @@ commands and how to write each kind of suite are in `docs/TESTING.md`.
 `docs/love2d-wiki/pages/`. For
 11.5-specific behavior, verify against the live wiki or the `love-api` project.
 
-## Using ai_love
+## Using ai-wright
 
 - Create one `Ui` per surface. Call `ui:begin_frame(dt)` before drawing and
   `ui:end_frame()` after; never call them twice in one frame.
@@ -196,7 +196,7 @@ commands and how to write each kind of suite are in `docs/TESTING.md`.
   must capture input. Do not fork the focus model.
 - Keep the UI frame stateless where possible. If UI state must survive a reload, it
   belongs in the program state, keyed by widget id.
-- The AI dev overlay is an ai_love surface; do not replace it with a separate renderer.
+- The AI dev overlay is an ai-wright surface; do not replace it with a separate renderer.
 
 The API is in `docs/UI_REFERENCE.md`.
 

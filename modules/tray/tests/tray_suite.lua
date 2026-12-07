@@ -8,7 +8,7 @@ local FAKE_PATH = "modules/tray/tests/fake_helper.sh"
 
 local function scratch()
   local base = (os.getenv("TMPDIR") or "/tmp"):gsub("/+$", "")
-  local dir = string.format("%s/ai_love-traytest-%d-%d", base, os.time(), math.floor(love.timer.getTime() * 1e6) % 1e9)
+  local dir = string.format("%s/ai-wright-traytest-%d-%d", base, os.time(), math.floor(love.timer.getTime() * 1e6) % 1e9)
   os.execute("mkdir -p '" .. dir .. "'")
   return dir
 end
@@ -137,7 +137,7 @@ return function(t)
   end)
 
   t.test("a helper that cannot be run is reported as exited", function()
-    local tray = Tray.new({ helper = { "/nonexistent/ai_love-tray-helper" }, grace = 0.3, log = function() end })
+    local tray = Tray.new({ helper = { "/nonexistent/ai-wright-tray-helper" }, grace = 0.3, log = function() end })
     tray:start()
     local events = pump(tray, has("exited"))
     local exited = find(events, "exited")
@@ -218,7 +218,7 @@ return function(t)
     t.eq(no:status().reason, "no tray host (fake)")
     no:shutdown()
 
-    local missing = Tray.new({ helper = { "/nonexistent/ai_love-tray-helper" } })
+    local missing = Tray.new({ helper = { "/nonexistent/ai-wright-tray-helper" } })
     missing:available()
     pump(missing, function() return missing:available() ~= nil end)
     t.eq(missing:available(), false)

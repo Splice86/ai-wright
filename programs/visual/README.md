@@ -1,4 +1,4 @@
-# ai_love visual stress tests
+# ai-wright visual stress tests
 
 Eight pages of deliberate UI abuse:
 
@@ -20,7 +20,7 @@ outline with no ellipsis is intentional and marked "no ellipsis on purpose".
 
 ```sh
 tools/run-program.sh programs/visual --page 1 --shot text.png
-tools/visual.sh /tmp/ai_love-visual
+tools/visual.sh /tmp/ai-wright-visual
 ```
 
 The second command captures all eight pages in every built-in theme (dark, light, midnight, ember, paper,

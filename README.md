@@ -1,4 +1,4 @@
-# ai_love
+# ai-wright
 
 **A toolkit for LLM agents that build LÖVE programs for the people they are talking to.** The
 agent writes, tests and operates the program. The human uses it and says what they want to the
@@ -138,7 +138,7 @@ love . --demo menu              # open one overlay, for review
 love . --shot /tmp/out.png      # one frame, written, exit
 love . --drive plans/tour.json  # drive the gallery with a JSON plan
 tools/run-program.sh programs/notepad   # one program, staged with modules beside it
-tools/visual.sh /tmp/ai_love-visual   # 16 stress screenshots
+tools/visual.sh /tmp/ai-wright-visual   # 16 stress screenshots
 ```
 
 Every run an agent starts ends by itself and records what it did: an error exits 70 with

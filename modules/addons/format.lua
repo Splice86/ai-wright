@@ -15,7 +15,7 @@
 --   labels       optional  ["room1", "camera"]: lower case tags to list and filter by
 --   entry        optional  the Lua file that returns the add-on ("program.lua" when absent), inside the folder
 --   files        optional  what is copied when it is installed (the entry when absent), inside the folder
---   requires     optional  { "ai_love": ">=1.0", "modules": ["modules.core.widgets"] }: the add-on API version
+--   requires     optional  { "ai_wright": ">=1.0", "modules": ["modules.core.widgets"] }: the add-on API version
 --                          it was written for (Addons.VERSION; ">=x.y", "^x.y" or "x.y" = same major, at least
 --                          x.y; "=x.y.z" exactly) and modules that must load
 --   permissions  optional  ["network", "emit"]: what it will do; a host that passes `grants` refuses the rest
@@ -44,7 +44,7 @@ Format.fields = {
   { key = "files", type = "array", max = 256, default_from = "entry",
     items = { type = "string", path = true, pattern = "^[A-Za-z0-9_][A-Za-z0-9_./-]*$", max = 128 } },
   { key = "requires", type = "object", default = {}, fields = {
-    { key = "ai_love", type = "string", pattern = "^[>=^]*[0-9]+[0-9.]*$", max = 32 },
+    { key = "ai_wright", type = "string", pattern = "^[>=^]*[0-9]+[0-9.]*$", max = 32 },
     { key = "modules", type = "array", max = 64,
       items = { type = "string", pattern = "^[A-Za-z_][A-Za-z0-9_.]*$", max = 128 } },
   } },
@@ -166,7 +166,7 @@ function Format.satisfies(version, constraint)
   elseif op == "^" or op == "" then ok = have[1] == want[1] and order >= 0
   else return false, "not a version constraint: " .. tostring(constraint) end
   if ok then return true end
-  return false, "needs ai_love add-on API " .. tostring(constraint) .. ", this is " .. tostring(version)
+  return false, "needs ai-wright add-on API " .. tostring(constraint) .. ", this is " .. tostring(version)
 end
 
 --- Whether this host can run the (validated) manifest. `host`:
@@ -186,8 +186,8 @@ function Format.compatible(manifest, host)
     end
   end
   local requires = manifest.requires or {}
-  if requires.ai_love and host.version then
-    local ok, why = Format.satisfies(host.version, requires.ai_love)
+  if requires.ai_wright and host.version then
+    local ok, why = Format.satisfies(host.version, requires.ai_wright)
     if not ok then reasons[#reasons + 1] = why end
   end
   if requires.modules and host.has then

@@ -152,7 +152,7 @@ LuaJIT has it, `docs/NATIVE.md`, else `love.data.unpack`).
 ## On disk
 
 ```text
-<dir>/recorder.json             { format = "ai_love.recorder", version = 1, span, series = [{ name, dir, segments }] }
+<dir>/recorder.json             { format = "ai-wright.recorder", version = 1, span, series = [{ name, dir, segments }] }
 <dir>/<safe>/<start>.raw        raw records of the segment that starts at <start> (a multiple of span)
 <dir>/<safe>/<start>.r60        minute rollup of the same span
 <dir>/<safe>/<start>.r3600      hour rollup

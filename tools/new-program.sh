@@ -1,5 +1,5 @@
 #!/bin/sh
-# Start an application from an ai_love starter.
+# Start an application from an ai-wright starter.
 #
 #   tools/new-program.sh myprogram
 #   tools/new-program.sh "My Program" ~/Projects/myprogram
@@ -75,11 +75,11 @@ if [ "$kind" = desktop ]; then
     mkdir -p "$dir"
     cp -a "$here/programs/starter/." "$dir/"
 
-    sed -i "s|t.identity = \"ai_love-starter\"|t.identity = \"$slug\"|;
-            s|t.window.title = \"ai_love starter\"|t.window.title = \"$name\"|" "$dir/conf.lua"
-    sed -i "s|ai_love starter|$name|g; s|Starter application|$name|g" "$dir/main.lua"
-    sed -i "s|/tmp/ai_love-starter-report.json|/tmp/$slug-report.json|;
-            s|/tmp/ai_love-starter.png|/tmp/$slug.png|" "$dir/plan.json"
+    sed -i "s|t.identity = \"ai-wright-starter\"|t.identity = \"$slug\"|;
+            s|t.window.title = \"ai-wright starter\"|t.window.title = \"$name\"|" "$dir/conf.lua"
+    sed -i "s|ai-wright starter|$name|g; s|Starter application|$name|g" "$dir/main.lua"
+    sed -i "s|/tmp/ai-wright-starter-report.json|/tmp/$slug-report.json|;
+            s|/tmp/ai-wright-starter.png|/tmp/$slug.png|" "$dir/plan.json"
     sed -i "1s|.*|# $name|" "$dir/README.md"
 
     echo "created $dir"
@@ -106,13 +106,13 @@ if [ "$kind" = kiosk ]; then
 fi
 cp -a "$here/AGENTS.md" "$here/START_HERE.md" "$here/docs" "$dir/"
 "$here/agent/install.sh" "$dir"
-rm -rf "$dir/.ai-love"
+rm -rf "$dir/.ai-wright"
 
-sed -i "s|t.identity = \"ai_love-$kind-starter\"|t.identity = \"$slug\"|;
-        s|ai_love $label starter|$name|g" "$dir/conf.lua"
-sed -i "s|ai_love $label starter|$name|g;
+sed -i "s|t.identity = \"ai-wright-$kind-starter\"|t.identity = \"$slug\"|;
+        s|ai-wright $label starter|$name|g" "$dir/conf.lua"
+sed -i "s|ai-wright $label starter|$name|g;
         s| (in the toolkit repository: love programs/${kind}_starter)||" "$dir/main.lua"
-sed -i "s|/tmp/ai_love-$kind-starter|/tmp/$slug|g" "$dir/plan.json"
+sed -i "s|/tmp/ai-wright-$kind-starter|/tmp/$slug|g" "$dir/plan.json"
 sed -i "1s|.*|# $name|;
         s| (in the toolkit repository: love programs/${kind}_starter)||" "$dir/README.md"
 
@@ -125,9 +125,9 @@ dist/
 *.love
 *.tar.gz
 *.zip
-.ai-love/run/
-.ai-love/pi-sessions/
-.ai-love/sessions/
+.ai-wright/run/
+.ai-wright/pi-sessions/
+.ai-wright/sessions/
 .vscode/
 .idea/
 .DS_Store
@@ -136,7 +136,7 @@ EOF
 if command -v git >/dev/null 2>&1 && [ ! -d "$dir/.git" ]; then
     ( cd "$dir" && { git init -q -b main 2>/dev/null || git init -q; }
       git add -A
-      git -c user.name="LLM" -c user.email="llm@localhost" commit -q -m "Initial ai_love $kind program scaffold"
+      git -c user.name="LLM" -c user.email="llm@localhost" commit -q -m "Initial ai-wright $kind program scaffold"
     )
 fi
 

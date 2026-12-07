@@ -1,6 +1,6 @@
 -- Gameplay keyboard input: actions, contexts, held keys and edges.
 --
--- This is the game-side keyboard layer, separate from ai_love's UI keyboard policy.
+-- This is the game-side keyboard layer, separate from ai-wright's UI keyboard policy.
 -- The UI owns Tab/Enter/Space, text fields and shortcuts while a control has focus.
 -- Gameplay input owns movement, actions, vehicles, hotkeys and similar polling/edge
 -- queries. The application decides which layer gets a key first.
@@ -272,7 +272,7 @@ function GameInput:stick(name, deadzone)
   return x * scale, y * scale
 end
 
---- Feed a normalized ai_love input event: { type="key", key=, mods=, is_repeat= },
+--- Feed a normalized ai-wright input event: { type="key", key=, mods=, is_repeat= },
 --- { type="key_up", key= } or { type="focus_lost" }. This is the easiest way to reuse a host
 --- adapter. Returns whether an action changed (true for focus_lost; false for other types).
 function GameInput:feed(event)

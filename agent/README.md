@@ -1,6 +1,6 @@
 # Agent setup
 
-General configuration and prompts for working on an `ai_love` program with a coding agent. Nothing
+General configuration and prompts for working on an `ai-wright` program with a coding agent. Nothing
 here is needed to use the toolkit itself.
 
 | file | installed as | what |
@@ -8,7 +8,7 @@ here is needed to use the toolkit itself.
 | `claude-code/mcp.json` | `.mcp.json` | gives Claude Code the program's tools through `tools/bridge` |
 | `pi/mcp.json`, `pi/settings.json` | `.pi/` | the same for Pi |
 | `prompts/*.md` | `.pi/prompts/` | prompt templates: build, fix a visible bug, review the architecture |
-| `skills/ai-love-program-dev/SKILL.md` | `.agents/skills/` | the step-by-step workflow |
+| `skills/ai-wright-program-dev/SKILL.md` | `.agents/skills/` | the step-by-step workflow |
 
 `tools/new-project.sh` and `tools/new-program.sh` install these into every program they create. To
 install them somewhere else, including in this repository:

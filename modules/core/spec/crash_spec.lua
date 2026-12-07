@@ -38,7 +38,7 @@ return function(t)
     handler("main.lua:9: boom")
     love.errorhandler = saved
     t.eq(exited, 70)
-    t.contains(written[1], "ai_love crashed: main.lua:9: boom")
+    t.contains(written[1], "ai-wright crashed: main.lua:9: boom")
     t.contains(written[1], "stack traceback", "the stack is part of the report")
     t.contains(written[1], "rather than wait for a click")
     local document = json.decode(fileio.read_all(path))
@@ -152,12 +152,12 @@ return function(t)
     t.eq(id, nil); t.contains(reason, "full")
   end)
 
-  t.test("reports = false or AI_LOVE_CRASH_REPORTS=0 files nothing", function()
+  t.test("reports = false or AI_WRIGHT_CRASH_REPORTS=0 files nothing", function()
     t.eq(crash.reports_enabled(false), false)
     t.eq(crash.reports_enabled(nil, function() return "0" end), false)
     t.eq(crash.reports_enabled(nil, function() return nil end), true)
     local fs, out, saved = memory_fs(), {}, love.errorhandler
-    crash.install({ argv = {}, getenv = function(name) return name == "AI_LOVE_CRASH_REPORTS" and "off" or nil end,
+    crash.install({ argv = {}, getenv = function(name) return name == "AI_WRIGHT_CRASH_REPORTS" and "off" or nil end,
       stderr = { write = function() end, flush = function() end }, exit = function(code) out.exit = code end,
       configure = false, reports = { fs = fs } })("boom")
     love.errorhandler = saved

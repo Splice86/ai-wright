@@ -29,7 +29,7 @@ local fileio = require("modules.core.fileio")
 local Store = {}
 
 Store.MANIFEST = "recorder.json"
-Store.FORMAT = "ai_love.recorder"
+Store.FORMAT = "ai-wright.recorder"
 Store.VERSION = 1
 
 local function now()

@@ -436,7 +436,7 @@ says something looks wrong.
 | the program is running | `program_screenshot` (the dev console is hidden for the frame) |
 | no program running | `love . --shot /abs/out.png`: one frame, written, exit |
 | a state several steps in | a plan with one `shot` step at that point |
-| the toolkit's stress pages (this repository) | `tools/visual.sh /tmp/ai_love-visual` |
+| the toolkit's stress pages (this repository) | `tools/visual.sh /tmp/ai-wright-visual` |
 
 To keep level 4 cheap:
 

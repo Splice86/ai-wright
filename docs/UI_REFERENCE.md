@@ -655,7 +655,7 @@ end
 
 It pumps input, waits for I/O or the next deadline, and draws only when `dirty` or
 `needs_frame` says so. The wake cap is 16ms (input latency); a clean frame costs a pump and a
-sleep, not a draw and a present. `AI_LOVE_LOOP_DEBUG=1` prints one line per draw, so idling can be
+sleep, not a draw and a present. `AI_WRIGHT_LOOP_DEBUG=1` prints one line per draw, so idling can be
 checked: the notepad idles at a handful of draws per second (the caret),
 not sixty.
 
@@ -856,8 +856,8 @@ The OS-specific pieces are host adapters, not forks:
 
   ```lua
   local bridge = a11y.install(ui, {
-    path = "/tmp/ai_love-a11y.json",       -- snapshots, rewritten only when the tree changes
-    actions = "/tmp/ai_love-actions.jsonl", -- one {"id","action","value"} object per line
+    path = "/tmp/ai-wright-a11y.json",       -- snapshots, rewritten only when the tree changes
+    actions = "/tmp/ai-wright-actions.jsonl", -- one {"id","action","value"} object per line
   })
   bridge.poll()  -- each frame; queues the action on the next frame, like a person's input
   ```
@@ -883,7 +883,7 @@ context menus, dock panes, overlapping windows and a modal. Outlined rects are m
 aids; text outside them is a bug.
 
 ```sh
-tools/visual.sh /tmp/ai_love-visual
+tools/visual.sh /tmp/ai-wright-visual
 ```
 
 The script captures all eight pages in each of the six built-in themes and needs a display. When to use a screenshot at all

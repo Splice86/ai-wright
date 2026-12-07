@@ -8,7 +8,7 @@ package.path = root .. "/?.lua;" .. root .. "/?/init.lua;" .. package.path
 require("modules.core.crash").install()
 
 function love.conf(t)
-  t.identity = "ai_love-spec-fixture"
+  t.identity = "ai_wright-spec-fixture"
   t.modules.window = false
   t.modules.graphics = false
   t.modules.audio = false

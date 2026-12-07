@@ -40,7 +40,7 @@ local function shell_quote(text) return "'" .. tostring(text):gsub("'", "'\\''")
 -- A fresh private directory (mktemp -d: unguessable, created exclusively, mode 0700), or nil.
 local function private_dir()
   if not io.popen then return nil end
-  local pipe = io.popen('mktemp -d "${TMPDIR:-/tmp}/ai_love-image.XXXXXXXXXX" 2>/dev/null', "r")
+  local pipe = io.popen('mktemp -d "${TMPDIR:-/tmp}/ai-wright-image.XXXXXXXXXX" 2>/dev/null', "r")
   local dir = pipe and pipe:read("*l")
   if pipe then pipe:close() end
   if not dir or dir == "" then return nil end

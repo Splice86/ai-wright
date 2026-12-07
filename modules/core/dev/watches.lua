@@ -7,7 +7,7 @@
 --     clock = { wall, uptime, frame, program } }
 --
 -- and goes two ways at once: one JSON line appended to `<run>/watch.jsonl` (a stable path an agent
--- harness can follow: Claude Code's Monitor tool on `tail -n0 -F .ai-love/run/watch.jsonl` wakes
+-- harness can follow: Claude Code's Monitor tool on `tail -n0 -F .ai-wright/run/watch.jsonl` wakes
 -- the agent on every line), and to anyone waiting in `wait` (the `program_wait` long poll), which gets
 -- every hit it has not been given yet, so nothing is missed between two waits. The agent's own
 -- steps never hit a watch unless it says `agent = true`: a reaction must not feed itself.

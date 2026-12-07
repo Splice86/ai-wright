@@ -92,7 +92,7 @@ end
 
 function about()
   dialog.alert(ui, "about", {
-    title = "ai_love",
+    title = "ai-wright",
     body = "A portable immediate-mode widget library for LÖVE. Rects are explicit, ids are "
       .. "identity, input resolves against the frame you just saw, and every drawing call "
       .. "goes through a backend table you can replace.",
@@ -166,7 +166,7 @@ local function draw_frame(ui)
   ui.backend.rect("fill", bar.x, bar.y, bar.w, bar.h)
   ui.backend.set_color(t.color.line)
   ui.backend.rect("fill", bar.x, bar.y + bar.h - t.hairline, bar.w, t.hairline)
-  text.draw(ui.backend, "ai_love", bar.x + t.space.md, bar.y + (bar.h - text.line_height(t.font.ui)) / 2,
+  text.draw(ui.backend, "ai-wright", bar.x + t.space.md, bar.y + (bar.h - text.line_height(t.font.ui)) / 2,
     { font = t.font.ui, color = t.color.accent })
   local menubar_rect = rect.new(bar.x + 78, bar.y, math.min(420, bar.w - 200), bar.h)
   menu.bar(ui, { id = "main", rect = menubar_rect, items = pages.menus() })
@@ -288,7 +288,7 @@ function love.load()
       return
     end
   end
-  love.window.setTitle("ai_love — " .. PAGES[program.page].label)
+  love.window.setTitle("ai-wright — " .. PAGES[program.page].label)
   ui:shortcut("mod+q", function() run.quit(0, "window closed") end)
   ui:shortcut("mod+n", function() open_new_project() end)
   ui:shortcut("f1", function() program.message = "tab moves focus; enter activates; esc closes." end)
@@ -496,7 +496,7 @@ end
 pages.demo_watch(profile, function(report, snapshot)
   -- the whole game at that moment goes to a file, so the moment can be loaded and stepped again
   perf.stuck = perf.stuck + 1
-  local path = ".ai-love/run/artifacts/stuck-" .. perf.stuck .. ".json"
+  local path = ".ai-wright/run/artifacts/stuck-" .. perf.stuck .. ".json"
   local file = io.open(path, "wb")
   if file then
     file:write(require("modules.core.json").encode(snapshot))
@@ -506,7 +506,7 @@ pages.demo_watch(profile, function(report, snapshot)
   if dev then dev:log("demo", "stuck", report, { level = "warn" }) end
 end)
 
-dev = host.dev({ backend = lovebackend, title = "ai_love gallery",
+dev = host.dev({ backend = lovebackend, title = "ai-wright gallery",
   state = function()
     return { page = program and program.page, theme = program and program.theme, message = program and program.message,
       playing = play.on, demo3d = (program and (program.page == 9 or play.on)) and pages.demo_state() or nil }

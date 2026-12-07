@@ -1,5 +1,5 @@
 #!/bin/sh
-# Package a LÖVE program that uses ai_love.
+# Package a LÖVE program that uses ai-wright.
 #
 #   tools/package.sh programs/starter --platform linux --name Starter
 #   tools/package.sh programs/starter --platform windows --love-zip love-11.5-win64.zip
@@ -69,7 +69,7 @@ fi
 # runner), every module's suites, and the project's guidance. A program asks for the dev layer
 # through host.dev, which returns nil when it is not there.
 rm -rf "$stage/modules/core/spec" "$stage/modules/core/dev" "$stage/modules/core/dev.lua" "$stage/spec" "$stage/.git" \
-  "$stage/.ai-love" "$stage/.pi" "$stage/.mcp.json" "$stage/.agents" "$stage/tools/bridge" \
+  "$stage/.ai-wright" "$stage/.pi" "$stage/.mcp.json" "$stage/.agents" "$stage/tools/bridge" \
   "$stage/AGENTS.md" "$stage/START_HERE.md" "$stage/docs" "$stage/PROGRAM_SPEC.md"
 for tests in "$stage"/modules/*/tests; do
   [ -d "$tests" ] && rm -rf "$tests"
@@ -79,9 +79,9 @@ rm -f "$stage"/*.love
 
 cat > "$work/README.txt" <<TXT
 $name $version
-Built with ai_love on LÖVE 11.5.
+Built with ai-wright on LÖVE 11.5.
 
-This package contains $safe.love, a ZIP archive with main.lua and the ai_love library.
+This package contains $safe.love, a ZIP archive with main.lua and the ai-wright library.
 Run it with a LÖVE 11.5 runtime:
   love "$safe.love"
 
@@ -110,7 +110,7 @@ RUN
     if [ -n "$icon" ]; then cp "$icon" "$work/linux/$safe.png"; fi
     {
       printf '%s\n' "[Desktop Entry]" "Type=Application" "Name=$name"
-      printf '%s\n' "Comment=ai_love desktop application" "Exec=$safe" "Terminal=false"
+      printf '%s\n' "Comment=ai-wright desktop application" "Exec=$safe" "Terminal=false"
       printf '%s\n' "Categories=Utility;"
       [ -z "$icon" ] || printf '%s\n' "Icon=$safe"
     } > "$work/linux/$safe.desktop"

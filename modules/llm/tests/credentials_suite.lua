@@ -150,7 +150,7 @@ return function(t)
     t.ok(path_a, cleanup_a)
     local cfg = path_a("request.cfg")
     local dir = cfg:match("^(.*)/request%.cfg$")
-    t.ok(dir and dir:match("ai_love%-llm%.%w+$"), "the directory has a random suffix: " .. tostring(dir))
+    t.ok(dir and dir:match("ai%-wright%-llm%.%w+$"), "the directory has a random suffix: " .. tostring(dir))
     t.ok(dir ~= path_b("request.cfg"):match("^(.*)/"), "two requests never share a directory")
     local pipe = io.popen("ls -ld '" .. dir .. "'")
     local listing = pipe:read("*l") or ""

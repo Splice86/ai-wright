@@ -1,4 +1,4 @@
--- modules.kiosk: run an ai_love program on an unattended touch panel (a dashboard on a wall). Optional, and a
+-- modules.kiosk: run an ai-wright program on an unattended touch panel (a dashboard on a wall). Optional, and a
 -- sibling of `modules/core`, not part of it: a program that is a kiosk copies `modules/kiosk` beside `core`
 -- (and `tools/kiosk-run.sh`, `tools/kiosk-install.sh`, `tools/kiosk-gen/`); one that is not carries nothing.
 --

@@ -17,7 +17,7 @@
 -- opts.dir is the store's own directory, in the save directory and never in the project; it
 -- is created 0700. It is required for the file, and with a keychain it holds the list of
 -- names (`secrets-index.json`, names only), because a keychain cannot be listed without
--- printing its values. opts.service (default "ai_love") names the keychain entries;
+-- printing its values. opts.service (default "ai-wright") names the keychain entries;
 -- opts.popen and opts.os are passed to the keychain.
 --
 -- `get`, `has` and `delete` also take a reference ("secret:camera/front-door" or
@@ -67,7 +67,7 @@ function Store.new(opts)
     and type(backend.delete) == "function", "Store.new: backend is nil, \"keychain\", \"file\", \"memory\" or a backend table")
   local self = setmetatable({
     backend = backend, where = backend.name, warning = backend.warning, dir = dir,
-    service = opts.service or "ai_love", seen = {}, index = nil,
+    service = opts.service or "ai-wright", seen = {}, index = nil,
   }, Store)
   return self
 end

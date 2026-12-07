@@ -5,9 +5,9 @@ do
 end
 
 function love.conf(t)
-  t.identity = "ai-love-llm-demo"
+  t.identity = "ai_wright-llm-demo"
   t.version = "11.5"
-  t.window.title = "ai_love LLM demo"
+  t.window.title = "ai-wright LLM demo"
   t.window.width = 1000
   t.window.height = 680
   t.window.minwidth = 760

@@ -6,8 +6,8 @@
 --
 --   {"t":"2026-11-02T16:55:14Z","ms":1840,"level":"info","event":"step","name":"notes","index":2,"ok":true}
 --
--- Where it goes is the caller's to say: `--log-file PATH` (or `AI_LOVE_LOG_FILE`), `--log-level debug|info|warn|error`
--- (or `AI_LOVE_LOG_LEVEL`). With no file there is no file; `error` always also goes to stderr, so a failure is never
+-- Where it goes is the caller's to say: `--log-file PATH` (or `AI_WRIGHT_LOG_FILE`), `--log-level debug|info|warn|error`
+-- (or `AI_WRIGHT_LOG_LEVEL`). With no file there is no file; `error` always also goes to stderr, so a failure is never
 -- silent.
 --
 -- Three rules, so that a hung run can still be read:
@@ -100,8 +100,8 @@ end
 function log.configure(opts)
   opts = opts or {}
   local getenv = opts.getenv or os.getenv
-  state.path = opts.path or option(opts.argv, "--log-file") or nonempty(getenv("AI_LOVE_LOG_FILE"))
-  local level = opts.level or option(opts.argv, "--log-level") or nonempty(getenv("AI_LOVE_LOG_LEVEL")) or "info"
+  state.path = opts.path or option(opts.argv, "--log-file") or nonempty(getenv("AI_WRIGHT_LOG_FILE"))
+  local level = opts.level or option(opts.argv, "--log-level") or nonempty(getenv("AI_WRIGHT_LOG_LEVEL")) or "info"
   state.level = log.LEVELS[level] and level or "info"
   state.name = opts.name or state.name
   state.write = opts.write
@@ -154,7 +154,7 @@ function log.event(level, event, fields, echo)
         end
       end
       if (echo == nil and rank >= log.LEVELS.error or echo == true) and state.stderr then
-        state.stderr:write("[ai_love] " .. tostring(event) .. ": " .. tostring(fields and (fields.error or fields.reason) or "") .. "\n")
+        state.stderr:write("[ai-wright] " .. tostring(event) .. ": " .. tostring(fields and (fields.error or fields.reason) or "") .. "\n")
       end
     end
     return true

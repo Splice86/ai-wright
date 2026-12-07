@@ -37,7 +37,7 @@ end
 
 function love.load()
   local base = (os.getenv("TMPDIR") or "/tmp"):gsub("/+$", "")
-  local dir = base .. "/ai_love-recorder-bench-" .. os.time()
+  local dir = base .. "/ai-wright-recorder-bench-" .. os.time()
   local jobs = Jobs.new({ threads = 2 })
   local out = {}
   local function say(fmt, ...) out[#out + 1] = string.format(fmt, ...) print(out[#out]) end

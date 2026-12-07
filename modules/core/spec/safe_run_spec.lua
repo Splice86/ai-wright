@@ -36,7 +36,7 @@ end
 --- reload adapter for it, and LÖVE callbacks installed through the dev layer (put back by `done`).
 local function program(name, opts)
   opts = opts or {}
-  local module = "ai_love_spec_safe_" .. name
+  local module = "ai-wright_spec_safe_" .. name
   local world = { version = 1, fails = {}, score = 0, updates = 0, draws = 0, keys = 0 }
   package.loaded[module] = nil
   package.preload[module] = function()

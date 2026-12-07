@@ -158,7 +158,7 @@ Renamed outright, with no alias: the folders `apps/` (now `programs/`) and a tem
 audit's default note kind and source value, the dev layer's frame counter `program_frames`, and the kiosk and
 mqtt default slugs (`program`). Also renamed outright: a scaffold's `modules/game` (deprecated; now
 `modules/program`), `GAME_SPEC.md` (deprecated; now `PROGRAM_SPEC.md`), the MCP server and skill names
-`ai-love-game` and `ai-love-game-dev` (deprecated; now `ai-love-program` and `ai-love-program-dev`), the
+`ai-wright-game` and `ai-wright-game-dev` (deprecated; now `ai-wright-program` and `ai-wright-program-dev`), the
 `game` field of a `clock` block (deprecated; now `program`) and the bridge's `to_game.jsonl` (deprecated; now
 `to_program.jsonl`). Modules for actual games keep their names (`modules/3d`, `modules/demo3d`, `gameinput`).
 
@@ -172,4 +172,4 @@ module becomes a supported entry point.
 ## Sources
 
 The documentation strategy is informed by the Generalist Programmer pattern catalog and
-Robert Nystrom's *Game Programming Patterns*, but this contract is specific to `ai_love`.
+Robert Nystrom's *Game Programming Patterns*, but this contract is specific to `ai-wright`.

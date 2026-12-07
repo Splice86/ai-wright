@@ -4,7 +4,7 @@
 set -eu
 
 ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
-CACHE=${LOVE_API_CACHE:-"${TMPDIR:-/tmp}/ai-love-api"}
+CACHE=${LOVE_API_CACHE:-"${TMPDIR:-/tmp}/ai-wright-api"}
 TARBALL="$CACHE/love-api.tar.gz"
 SRC="$CACHE/love-api-master"
 URL=${LOVE_API_URL:-'https://codeload.github.com/love2d-community/love-api/tar.gz/refs/heads/master'}

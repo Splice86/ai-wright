@@ -69,7 +69,7 @@ return function(t)
     local popen, calls, vault = fake_popen({ which = "/usr/bin/secret-tool\n" })
     local root
     if posix() then
-      local pipe = io.popen('mktemp -d "${TMPDIR:-/tmp}/ai_love-secrets-test.XXXXXXXXXX"')
+      local pipe = io.popen('mktemp -d "${TMPDIR:-/tmp}/ai-wright-secrets-test.XXXXXXXXXX"')
       root = pipe:read("*l"); pipe:close()
     end
     local store = assert(Store.new({ popen = popen, os = "Linux", dir = root }))

@@ -11,7 +11,7 @@ It has two halves:
   `(t, value)` samples with range queries, stats and min/max downsampling. `Scale` is the axis
   arithmetic: nice ticks, time ticks and labels, value-to-pixel mapping. Both run in a test, a
   worker thread or a rule with no window.
-- **Widgets**, drawn through the ai_love backend with theme colours, in the same shape as
+- **Widgets**, drawn through the ai-wright backend with theme colours, in the same shape as
   every other widget: `Charts.line(ui, o)` with an explicit `rect` and a stable `id`. Each
   registers one zone, role `"image"`, whose `value` is the chart as text, so automation, a
   test or a screen reader can read it without pixels:

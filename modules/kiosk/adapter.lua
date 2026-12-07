@@ -22,8 +22,8 @@
 --
 -- In an automated run (`--drive`, `--shot`, `--test`, `--spec`) it changes nothing: those runs must end by
 -- themselves. With `lock = "auto"` (the default) a development run (modules/core/dev present, not
--- `AI_LOVE_DEV=0` or `--no-dev`) is not locked either, so the agent can stop and restart it; a packaged build,
--- or one started by the generated unit (it sets AI_LOVE_DEV=0), is.
+-- `AI_WRIGHT_DEV=0` or `--no-dev`) is not locked either, so the agent can stop and restart it; a packaged build,
+-- or one started by the generated unit (it sets AI_WRIGHT_DEV=0), is.
 --
 -- Everything LÖVE is reached through `opts.love` (default the global), so a suite runs it with a fake.
 local Admin = require("modules.kiosk.admin")
@@ -47,17 +47,17 @@ end
 
 --- Is this a development run (the dev platform will be installed)? `exists(path)` says whether a file is there.
 function Adapter.dev_run(argv, getenv, exists)
-  if (getenv or os.getenv)("AI_LOVE_DEV") == "0" then return false end
+  if (getenv or os.getenv)("AI_WRIGHT_DEV") == "0" then return false end
   for _, value in ipairs(argv or {}) do
     if value == "--no-dev" or Adapter.AUTOMATED[value] then return false end
   end
   return exists ~= nil and exists("modules/core/dev/init.lua") or false
 end
 
---- Why the previous run ended, from the supervisor's reason file (`AI_LOVE_KIOSK_REASON`), or nil.
+--- Why the previous run ended, from the supervisor's reason file (`AI_WRIGHT_KIOSK_REASON`), or nil.
 --- { name, reason ("crash", "hang", "signal 9", "clean", ...), exit, ran, restarts, time, error = {...} }
 function Adapter.last_exit(getenv, read)
-  local path = (getenv or os.getenv)("AI_LOVE_KIOSK_REASON")
+  local path = (getenv or os.getenv)("AI_WRIGHT_KIOSK_REASON")
   if path == nil or path == "" then return nil end
   local text
   if read then text = read(path) else
@@ -122,7 +122,7 @@ local INPUT = { "mousemoved", "mousepressed", "mousereleased", "wheelmoved", "ke
 ---   lock        "auto" (default) | true | false: drop quit events
 ---   on_unlock   function(kiosk): what a right PIN does (default: quit with exit code 0)
 ---   brightness  function(level 0..1) or nil; sleep_when_blank (default true)
----   backend     the ai_love backend for the PIN entry (default modules.core.backend.love)
+---   backend     the ai-wright backend for the PIN entry (default modules.core.backend.love)
 ---   active      force on (true) or off (false); default: off in an automated run
 ---   love, argv, getenv, now, clock, log, exists   replaceable (a suite passes fakes)
 function Adapter.install(opts)
@@ -154,9 +154,9 @@ function Adapter.install(opts)
   end
   self.cursor = Cursor.new({ mode = opts.cursor or "auto" })
   self.admin = opts.admin and Admin.new(opts.admin) or nil
-  self.heartbeat = self.getenv("AI_LOVE_KIOSK_HEARTBEAT")
+  self.heartbeat = self.getenv("AI_WRIGHT_KIOSK_HEARTBEAT")
   if self.heartbeat == "" then self.heartbeat = nil end
-  self.stop_file = self.getenv("AI_LOVE_KIOSK_STOP")
+  self.stop_file = self.getenv("AI_WRIGHT_KIOSK_STOP")
   self.beat_at = -math.huge
   self.pin_entry = nil
   self.state_name = "awake"

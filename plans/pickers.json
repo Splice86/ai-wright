@@ -1,12 +1,12 @@
 {
-  "report": "/tmp/ai_love-pickers-report.json",
+  "report": "/tmp/ai-wright-pickers-report.json",
   "steps": [
     { "action": "click", "target": "#pages:7" },
     { "action": "click", "target": "#due" },
     { "action": "check", "target": "#due:day:2026-10-21", "expect": { "exists": true } },
     { "action": "click", "target": "#due:day:2026-10-21" },
     { "action": "check", "target": "#due", "expect": { "value": "2026-10-21" } },
-    { "action": "shot", "path": "/tmp/ai_love-pickers-date.png" },
+    { "action": "shot", "path": "/tmp/ai-wright-pickers-date.png" },
     { "action": "click", "target": "#accent" },
     { "action": "check", "target": "#accent:sv", "expect": { "exists": true } },
     { "action": "click", "target": "#accent:sv" },
@@ -15,6 +15,6 @@
     { "action": "check", "target": "#tabs", "expect": { "value": 2 } },
     { "action": "click", "target": "#rich:link:1" },
     { "action": "check", "target": "#rich", "expect": { "exists": true } },
-    { "action": "shot", "path": "/tmp/ai_love-pickers.png" }
+    { "action": "shot", "path": "/tmp/ai-wright-pickers.png" }
   ]
 }

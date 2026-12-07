@@ -60,7 +60,7 @@ end
 function love.load()
   shell = Desktop.new({
     backend = backend,
-    title = "ai_love visual tests",
+    title = "ai-wright visual tests",
     width = love.graphics.getWidth(),
     height = love.graphics.getHeight(),
     palette = palette,
@@ -74,7 +74,7 @@ function love.load()
         right = "F1 about  ·  Ctrl+B sidebar" }
     end,
     about = {
-      body = "Visual stress cases for ai_love. Outlined boxes are intentional measurement aids; "
+      body = "Visual stress cases for ai-wright. Outlined boxes are intentional measurement aids; "
         .. "text painted outside an outline is a bleed bug.",
     },
     on_quit = function() run.quit(0, "window closed") end,

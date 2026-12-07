@@ -9,7 +9,7 @@
 local found, Web = pcall(require, "modules.web.transport")
 if not found then
   if tostring(Web):find("module 'modules.web.transport' not found", 1, true) then
-    error("modules.llm needs modules.web: copy modules/web from the ai_love toolkit beside modules/llm", 0)
+    error("modules.llm needs modules.web: copy modules/web from the ai-wright toolkit beside modules/llm", 0)
   end
   error(Web, 0)
 end

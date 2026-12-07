@@ -14,7 +14,7 @@
 --   box:move(ui:pointer_at())                              -- every frame while held
 --   local r = box:rect()                                   -- nil until it is a drag
 --
--- Pure: no LÖVE, no Ui. `feed` takes ai_love's normalised pointer events, so it works on the
+-- Pure: no LÖVE, no Ui. `feed` takes ai-wright's normalised pointer events, so it works on the
 -- UI's unclaimed events, a replay or a test alike. It can also be driven by press/move/release.
 
 local Marquee = {}

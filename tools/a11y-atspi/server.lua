@@ -1,4 +1,4 @@
--- The D-Bus edge of the AT-SPI2 adapter: one ai_love window on the accessibility bus.
+-- The D-Bus edge of the AT-SPI2 adapter: one ai-wright window on the accessibility bus.
 --
 -- The window runs with `--a11y PREFIX` and publishes its semantic tree to `PREFIX.json`; this
 -- process reads it, serves it as an AT-SPI application (application -> frame -> elements), announces
@@ -19,7 +19,7 @@ Server.USAGE = [[usage: love tools/a11y-atspi --prefix PREFIX [--name NAME] [--p
                              [--poll MS] [--verbose]
        love tools/a11y-atspi --probe [--program NAME] [--press LABEL] [--events SECONDS]
   --prefix PREFIX   the window's `--a11y` prefix (required)
-  --name NAME       the application's and the frame's name (default: ai_love)
+  --name NAME       the application's and the frame's name (default: ai-wright)
   --pid PID         exit when this process (the window) exits
   --origin X,Y      the window's position on screen, added to SCREEN coordinates (default 0,0)
   --poll MS         how often to look at the snapshot (default 50)
@@ -119,7 +119,7 @@ end
 
 --- argv -> options { prefix, name, pid, origin = { x, y }, poll, verbose, help }, or nil and why.
 function Server.parse(argv)
-  local out = { name = "ai_love", pid = 0, origin = { 0, 0 }, poll = 50, verbose = false }
+  local out = { name = "ai-wright", pid = 0, origin = { 0, 0 }, poll = 50, verbose = false }
   local takes = { prefix = true, name = true, pid = true, origin = true, poll = true }
   local index = 1
   local function whole(text) return text:match("^%s*[-+]?%d+%s*$") and tonumber(text) end
@@ -324,7 +324,7 @@ function Adapter:on_get(path, interface, property)
   local node = self.model.by_path[path]
   local V = gio.variant
   if interface == APPLICATION then
-    if property == "ToolkitName" then return V("s", "ai_love") end
+    if property == "ToolkitName" then return V("s", "ai-wright") end
     if property == "Version" then return V("s", TOOLKIT_VERSION) end
     if property == "AtspiVersion" then return V("s", "2.1") end
     if property == "Id" then return V("i", self.program_id) end
@@ -491,7 +491,7 @@ function Adapter:accessible(path, node, method, args)
   local role, states, children, index, attributes, interfaces
   if path == ROOT then
     role, states, children, index = Model.ROLE.APPLICATION, {}, { FRAME }, -1
-    attributes, interfaces = { toolkit = "ai_love" }, { ACCESSIBLE, APPLICATION }
+    attributes, interfaces = { toolkit = "ai-wright" }, { ACCESSIBLE, APPLICATION }
   elseif path == FRAME then
     role, states, index = Model.ROLE.FRAME, Model.frame_states(), 0
     children = {}

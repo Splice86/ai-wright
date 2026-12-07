@@ -1,4 +1,4 @@
--- The pure half of the AT-SPI2 adapter: ai_love's accessibility snapshot -> the AT-SPI object model.
+-- The pure half of the AT-SPI2 adapter: ai-wright's accessibility snapshot -> the AT-SPI object model.
 --
 -- No D-Bus, no GLib, no files. Everything here takes plain data and returns plain data, so the
 -- mapping is tested by `love . --spec atspi_model_spec` without a bus, a window or a screen reader.
@@ -37,7 +37,7 @@ local STATE = {
 }
 Model.STATE = STATE
 
---- ai_love role (the ARIA-like names `inspect.semantics` publishes) -> AT-SPI role name.
+--- ai-wright role (the ARIA-like names `inspect.semantics` publishes) -> AT-SPI role name.
 --- A role not listed is UNKNOWN when it offers no action, PUSH_BUTTON when it can be pressed.
 Model.ROLE_MAP = {
   button = "PUSH_BUTTON", tool = "PUSH_BUTTON", shortcut = "PUSH_BUTTON",
@@ -66,7 +66,7 @@ local SELECTABLE_ROLES = { option = true, row = true, tab = true, treeitem = tru
 local VALUE_ROLES = { slider = true, spinbutton = true, progressbar = true, scrollbar = true }
 local TEXT_ROLES = { textbox = true, text = true, heading = true, status = true }
 
---- ai_love actions that are AT-SPI actions. `set_value` takes a value, so it is reached through
+--- ai-wright actions that are AT-SPI actions. `set_value` takes a value, so it is reached through
 --- Value.CurrentValue instead; `focus` is also Component.GrabFocus.
 Model.ACTION_DESCRIPTIONS = {
   press = "Press", focus = "Focus", increment = "Increase the value", decrement = "Decrease the value",
@@ -136,7 +136,7 @@ function Model.state_words(states)
   return { low, high }
 end
 
---- ai_love role -> AT-SPI role number.
+--- ai-wright role -> AT-SPI role number.
 function Model.role_of(semantic)
   local role = semantic.role
   if role == "textbox" and truthy(semantic.secret) then return ROLE.PASSWORD_TEXT end
@@ -393,7 +393,7 @@ end
 local function slice(text, starts, from, to) return text:sub(starts[from], starts[to] - 1) end
 
 --- string, start, end at `offset`: one character, one word (with its trailing spaces), or for
---- sentence, line and paragraph the whole text, which is one line in every ai_love text node but a
+--- sentence, line and paragraph the whole text, which is one line in every ai-wright text node but a
 --- multi-line field (a documented limit).
 function Model.text_at(text, offset, granularity)
   local codes, starts, n = split(text)

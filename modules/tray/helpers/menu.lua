@@ -28,7 +28,7 @@ end
 
 --- The helper's own arguments -> { id, probe }, or nil for a usage error.
 function Menu.parse_args(argv)
-  local out, index = { id = "ai_love", probe = false }, 1
+  local out, index = { id = "ai-wright", probe = false }, 1
   while index <= #argv do
     if argv[index] == "--probe" then
       out.probe = true

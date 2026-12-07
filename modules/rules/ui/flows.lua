@@ -1,6 +1,6 @@
 -- Flows on screen: a button that fires a flow, the live result of a flow (status, streamed
 -- text, the picture, when it last ran, its error), and the notifications flows send. Built
--- from ai_love widgets; it owns no flow state, only reads the engine and the display.
+-- from ai-wright widgets; it owns no flow state, only reads the engine and the display.
 --
 --   local FlowsUi = require("modules.rules.ui.flows")
 --   -- between ui:begin_frame and ui:end_frame

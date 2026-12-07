@@ -4,8 +4,8 @@
 --
 --   Mqtt.install(registry, {
 --     client = mqtt,                       -- a modules.iot MQTT client, created by the program
---     program = "home",                        -- the <program> in ai_love/<program>/agent/...
---     instance = "panel",                  -- this program's reply topic: ai_love/<program>/agent/reply/<instance>
+--     program = "home",                        -- the <program> in ai-wright/<program>/agent/...
+--     instance = "panel",                  -- this program's reply topic: ai-wright/<program>/agent/reply/<instance>
 --     jobs = jobs,                         -- to encode pictures for agent.ask (or encoder = fn)
 --     display = display,                   -- for agent.ask's `into`
 --   })
@@ -29,7 +29,7 @@ Mqtt.AGENT_VERSION = 1
 
 --- The convention's topics for a program: request, reply (for an instance).
 function Mqtt.topics(program, instance)
-  local base = "ai_love/" .. tostring(program or "program") .. "/agent"
+  local base = "ai-wright/" .. tostring(program or "program") .. "/agent"
   return base .. "/request", base .. "/reply/" .. tostring(instance or "main")
 end
 

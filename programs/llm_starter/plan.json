@@ -1,11 +1,11 @@
 {
-  "report": "/tmp/ai_love-llm-starter-report.json",
+  "report": "/tmp/ai-wright-llm-starter-report.json",
   "steps": [
     { "action": "note", "text": "a first run, with no provider: the settings screen is shown and the chat waits for one; nothing is saved" },
     { "action": "check", "target": "#llm:providers:add", "expect": { "exists": true } },
     { "action": "check", "target": "#llm:providers:preset", "expect": { "exists": true } },
     { "action": "check", "target": "#program:chat", "expect": { "exists": true, "disabled": true } },
     { "action": "check", "target": "#chat:input", "expect": { "exists": false } },
-    { "action": "shot", "path": "/tmp/ai_love-llm-starter.png" }
+    { "action": "shot", "path": "/tmp/ai-wright-llm-starter.png" }
   ]
 }

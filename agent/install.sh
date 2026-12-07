@@ -21,4 +21,4 @@ put "$here/claude-code/mcp.json" "$dir/.mcp.json"
 put "$here/pi/mcp.json" "$dir/.pi/mcp.json"
 put "$here/pi/settings.json" "$dir/.pi/settings.json"
 for f in "$here"/prompts/*.md; do put "$f" "$dir/.pi/prompts/${f##*/}"; done
-put "$here/skills/ai-love-program-dev/SKILL.md" "$dir/.agents/skills/ai-love-program-dev/SKILL.md"
+put "$here/skills/ai-wright-program-dev/SKILL.md" "$dir/.agents/skills/ai-wright-program-dev/SKILL.md"

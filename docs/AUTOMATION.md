@@ -16,7 +16,7 @@ that is the part to read first, because it is what makes a failed run debuggable
 ```
 
 ```sh
-cd /path/to/ai_love
+cd /path/to/ai-wright
 love programs/starter --drive /tmp/plan.json --log-file /tmp/run.log --error-file /tmp/run.error.json
 echo $?          # 0 passed, 1 a step failed, 2 the plan could not run, 70 crashed, 71 timed out
 ```
@@ -68,7 +68,7 @@ A run an agent starts must never wait for a click. Three things guarantee that.
 **Errors end the process.** LÖVE's default error handler draws the traceback in a window and *waits*. Ours
 (`modules/core/crash.lua`, installed from every `conf.lua` before anything can fail) prints the error and the stack to
 stderr and exits **70**. That covers the failures a handler installed later never sees: a `require` that cannot find
-its module, a syntax error, an error in `conf.lua`. With `--error-file PATH` (or `AI_LOVE_ERROR_FILE`) it also writes
+its module, a syntax error, an error in `conf.lua`. With `--error-file PATH` (or `AI_WRIGHT_ERROR_FILE`) it also writes
 
 ```json
 {"ok": false, "exit": 70, "error": "main.lua:12: attempt to ...", "traceback": "..."}
@@ -80,7 +80,7 @@ that look secret redacted), and keeps the newest 10. On someone else's machine t
 on the next start the program can list them (`crash.reports()`, newest first), read one (`crash.read(id)`), show or
 send it (its own choice; nothing is ever sent by the toolkit), and delete them (`crash.clear(id)`,
 `crash.clear_all()`). Filing never changes the printed error or the exit code. Turn it off with
-`reports = false` in `crash.install` / `view.install` / `host.start`, or `AI_LOVE_CRASH_REPORTS=0`.
+`reports = false` in `crash.install` / `view.install` / `host.start`, or `AI_WRIGHT_CRASH_REPORTS=0`.
 
 **Runs with an end in mind have a deadline.** `--drive` defaults to `--timeout 120` and `--shot` to `--timeout 30`.
 At the deadline the process logs, writes the error file (exit 71) and quits. `--timeout N` sets it anywhere,
@@ -99,7 +99,7 @@ process, so the last line of a log says how the run ended.
 
 ### The log
 
-`--log-file PATH` (or `AI_LOVE_LOG_FILE`) writes **JSON Lines**, flushed per line so a killed process has still
+`--log-file PATH` (or `AI_WRIGHT_LOG_FILE`) writes **JSON Lines**, flushed per line so a killed process has still
 written everything before it; `--log-level debug|info|warn|error` (default `info`). `error` is also echoed to
 stderr. Logging never raises.
 

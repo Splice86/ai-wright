@@ -6,13 +6,13 @@ local Sqlite = require("modules.db.sqlite")
 
 local function scratch(tag)
   local base = (os.getenv("TMPDIR") or "/tmp"):gsub("/+$", "")
-  local dir = string.format("%s/ai_love-db-%s-%d-%d", base, tag, os.time(), math.floor(love.timer.getTime() * 1e6) % 1e9)
+  local dir = string.format("%s/ai-wright-db-%s-%d-%d", base, tag, os.time(), math.floor(love.timer.getTime() * 1e6) % 1e9)
   os.execute("mkdir -p '" .. dir .. "'")
   return dir
 end
 
 local function remove(dir)
-  if dir:match("/ai_love%-db%-[%w%-]+$") then os.execute("rm -rf '" .. dir .. "'") end
+  if dir:match("/ai%-wright%-db%-[%w%-]+$") then os.execute("rm -rf '" .. dir .. "'") end
 end
 
 local function done(t, db, handle)

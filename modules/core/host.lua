@@ -141,18 +141,18 @@ function host.start(opts)
   return { argv = argv, flags = flags, quit = quit, watchdog = watchdog, shots = shots.from_args(argv) }
 end
 
---- `--a11y PREFIX` (or the older `AI_LOVE_A11Y` environment variable) -> the bridge's options, or `false`.
+--- `--a11y PREFIX` (or the older `AI_WRIGHT_A11Y` environment variable) -> the bridge's options, or `false`.
 --- A window started with this is one a `remote` driver can steer; without it nothing is published.
 function host.accessibility(argv, getenv)
-  local prefix = view.option(argv, "--a11y") or (getenv or os.getenv)("AI_LOVE_A11Y")
+  local prefix = view.option(argv, "--a11y") or (getenv or os.getenv)("AI_WRIGHT_A11Y")
   if prefix == nil or prefix == "" then return false end
   return a11y.paths(prefix)
 end
 
---- `--debug PREFIX` (or `AI_LOVE_DEBUG`) -> the debug hook's paths, or `false`. The hook only watches: see
+--- `--debug PREFIX` (or `AI_WRIGHT_DEBUG`) -> the debug hook's paths, or `false`. The hook only watches: see
 --- `debughook.lua`. A window started without it publishes nothing of the kind.
 function host.debug(argv, getenv)
-  local prefix = view.option(argv or {}, "--debug") or (getenv or os.getenv)("AI_LOVE_DEBUG")
+  local prefix = view.option(argv or {}, "--debug") or (getenv or os.getenv)("AI_WRIGHT_DEBUG")
   if prefix == nil or prefix == "" then return false end
   return debughook.paths(prefix)
 end
@@ -236,12 +236,12 @@ end
 ---   * the build was packaged (`tools/package.sh` removes `modules/core/dev`);
 ---   * the run is an automated one (`--drive`, `--shot`, `--test`, `--spec`), which must
 ---     not depend on, or write to, a development session;
----   * it was switched off with `--no-dev` or `AI_LOVE_DEV=0`.
+---   * it was switched off with `--no-dev` or `AI_WRIGHT_DEV=0`.
 --- So a program calls this unconditionally and checks the result before using it.
 function host.dev(opts)
   opts = opts or {}
   local getenv = opts.getenv or os.getenv
-  if getenv("AI_LOVE_DEV") == "0" then return nil end
+  if getenv("AI_WRIGHT_DEV") == "0" then return nil end
   for _, value in ipairs(opts.argv or arg or {}) do
     if value == "--no-dev" or value == "--drive" or value == "--shot" or value == "--test" or value == "--spec" then
       return nil

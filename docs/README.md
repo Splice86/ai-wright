@@ -77,7 +77,7 @@ Each topic has one home. Other documents link to it instead of repeating it.
 |---|---|
 | Orientation and what to read first | `START_HERE.md` |
 | Rules an agent must follow | `AGENTS.md` |
-| The step-by-step workflow | `agent/skills/ai-love-program-dev/SKILL.md` (in a program: `.agents/skills/`) |
+| The step-by-step workflow | `agent/skills/ai-wright-program-dev/SKILL.md` (in a program: `.agents/skills/`) |
 | Machine-readable module index | `modules/core/manifest.lua` |
 | Prompt templates | `agent/prompts/` (in a program: `.pi/prompts/`) |
 | A program's own feature contract | `PROGRAM_SPEC.md` in the program's root |

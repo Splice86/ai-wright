@@ -31,7 +31,7 @@ local password, why = Secrets.resolve(store, settings.mqtt.password)
 
 ## Where values live
 
-`Store.new{ dir=, service="ai_love", backend= }`:
+`Store.new{ dir=, service="ai-wright", backend= }`:
 
 | `backend` | Where | Notes |
 |---|---|---|

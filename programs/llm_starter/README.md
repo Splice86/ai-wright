@@ -1,4 +1,4 @@
-# ai_love LLM starter
+# ai-wright LLM starter
 
 A chat with a language model, and `modules/llm`'s settings screen to choose the provider: a server on the LAN
 (llama.cpp, vLLM, Ollama, LM Studio: no key) or a hosted one (OpenAI, Anthropic, OpenRouter: a key, typed into

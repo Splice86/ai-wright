@@ -18,7 +18,7 @@
 -- Boundaries: this file only gives lazy access to the pieces. It holds no state.
 local Addons = {}
 
---- The add-on API version: what a manifest's `requires.ai_love` is checked against. The major number changes
+--- The add-on API version: what a manifest's `requires.ai_wright` is checked against. The major number changes
 --- when an add-on written for the old one would break (the lifecycle, ctx, the manifest's meaning).
 Addons.VERSION = "1.0.0"
 

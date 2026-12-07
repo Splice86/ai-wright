@@ -34,7 +34,7 @@ function Capture.new(opts)
   opts = opts or {}
   return setmetatable({
     backend = assert(opts.backend, "Capture.new needs a backend"),
-    dir = opts.dir or ".ai-love/run/artifacts",
+    dir = opts.dir or ".ai-wright/run/artifacts",
     prefix = opts.prefix or "shot",
     counter = 0,
   }, Capture)

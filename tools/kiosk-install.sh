@@ -13,10 +13,10 @@
 #   --install            write under ${XDG_CONFIG_HOME:-~/.config}; needs one --kind (default systemd)
 #   --enable             with --install and --kind systemd: daemon-reload and enable (starts at next login)
 #   --kind K             systemd | desktop | both (both only for printing or --out)
-#   --name NAME          the unit is ai_love-kiosk-NAME.service (default: the program's directory name)
+#   --name NAME          the unit is ai-wright-kiosk-NAME.service (default: the program's directory name)
 #   --love PATH          the LÖVE binary the supervisor runs (default: love on the PATH at run time)
 #   --watchdog SECONDS   Type=notify + WatchdogSec (the supervisor pings while the program's heartbeat is fresh)
-#   --dev                keep the dev panel (the files set AI_LOVE_DEV=0 otherwise)
+#   --dev                keep the dev panel (the files set AI_WRIGHT_DEV=0 otherwise)
 #   --env NAME=VALUE     more environment for the program (repeatable)
 #   --run-opt WORD       an option for kiosk-run.sh, e.g. --run-opt --max-restarts --run-opt 10 (repeatable)
 #

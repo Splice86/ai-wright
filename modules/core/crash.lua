@@ -10,7 +10,7 @@
 -- that lives behind a `require` cannot report that. (`view.install` calls `install` again later, so an
 -- program that skipped `conf.lua` is still covered from `main.lua` on.)
 --
--- The error can also be *returned as data*: `--error-file PATH` (or the `AI_LOVE_ERROR_FILE` environment
+-- The error can also be *returned as data*: `--error-file PATH` (or the `AI_WRIGHT_ERROR_FILE` environment
 -- variable) writes
 --
 --   { "ok": false, "exit": 70, "error": "main.lua:12: attempt to ...", "traceback": "..." }
@@ -33,7 +33,7 @@
 -- show or send it as it chooses, and delete them (`crash.clear(id)`, `crash.clear_all()`).
 --
 -- Turn it off with `install({ reports = false })` (pass the same to `view.install` / `host.start`, which
--- install again) or `AI_LOVE_CRASH_REPORTS=0`; configure it with `reports = { keep = N, dir = "...",
+-- install again) or `AI_WRIGHT_CRASH_REPORTS=0`; configure it with `reports = { keep = N, dir = "...",
 -- program_version = "1.2" }`. The filesystem and clock are injectable (`reports.fs`, `reports.clock`).
 
 local crash = {}
@@ -246,27 +246,27 @@ function crash.clear_all(opts)
   return count
 end
 
---- Whether the handler files reports: `reports = false` or `AI_LOVE_CRASH_REPORTS` = 0/off/false/no turn it off.
+--- Whether the handler files reports: `reports = false` or `AI_WRIGHT_CRASH_REPORTS` = 0/off/false/no turn it off.
 function crash.reports_enabled(reports, getenv)
   if reports == false then return false end
-  local value = (getenv or os.getenv)("AI_LOVE_CRASH_REPORTS")
+  local value = (getenv or os.getenv)("AI_WRIGHT_CRASH_REPORTS")
   value = value and tostring(value):lower()
   return not (value == "0" or value == "off" or value == "false" or value == "no")
 end
 
 --- The text printed to stderr. `trace` is the message with its stack, as `debug.traceback` makes it.
 function crash.report(trace)
-  return "ai_love crashed: " .. tostring(trace or "unknown failure") .. "\n"
+  return "ai-wright crashed: " .. tostring(trace or "unknown failure") .. "\n"
     .. "(the process ended itself with exit code " .. crash.EXIT .. " rather than wait for a click)"
 end
 
---- Where to write the error document: `--error-file PATH` (the last one wins), else `AI_LOVE_ERROR_FILE`.
+--- Where to write the error document: `--error-file PATH` (the last one wins), else `AI_WRIGHT_ERROR_FILE`.
 function crash.error_file(argv, getenv)
   local found = nil
   for index, value in ipairs(argv or {}) do
     if value == "--error-file" and argv[index + 1] ~= nil then found = argv[index + 1] end
   end
-  found = found or (getenv or os.getenv)("AI_LOVE_ERROR_FILE")
+  found = found or (getenv or os.getenv)("AI_WRIGHT_ERROR_FILE")
   if found == "" then return nil end
   return found
 end

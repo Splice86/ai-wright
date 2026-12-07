@@ -14,7 +14,7 @@ Everything goes through the accessibility bridge (`modules/core/a11y.lua`): one 
 <prefix>.log             the window's log (JSON Lines)            <prefix>.error.json   its crash document
 ```
 
-A window opts in with `--a11y PREFIX` (or `AI_LOVE_A11Y`). Without it, nothing is published and nothing is read.
+A window opts in with `--a11y PREFIX` (or `AI_WRIGHT_A11Y`). Without it, nothing is published and nothing is read.
 `remote.lua` is both halves: `remote.verbs` is what a window understands; `remote.new(...)` is a driver's handle on
 one window, with the **same method names as `automation.Bot`** (`click`, `type`, `key`, `check`, `shot`, `menu`,
 `menus`, ...). That is why `drive.lua` runs a step against this window or another with one code path, and why a menu

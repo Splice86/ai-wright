@@ -9,12 +9,12 @@ function Scratch.dir(tag)
   counter = counter + 1
   local base = (os.getenv("TMPDIR") or "/tmp"):gsub("/+$", "")
   local stamp = string.format("%d-%d", os.time(), math.floor(((love and love.timer and love.timer.getTime()) or os.clock()) * 1e6) % 1e9)
-  return string.format("%s/ai_love-recorder-%s-%s-%d", base, tag, stamp, counter)
+  return string.format("%s/ai-wright-recorder-%s-%s-%d", base, tag, stamp, counter)
 end
 
 --- Remove a scratch directory made by `Scratch.dir`.
 function Scratch.remove(dir)
-  if type(dir) == "string" and dir:match("/ai_love%-recorder%-[%w%-_]+$") then
+  if type(dir) == "string" and dir:match("/ai%-wright%-recorder%-[%w%-_]+$") then
     os.execute("rm -rf '" .. dir .. "'")
   end
 end

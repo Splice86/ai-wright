@@ -75,7 +75,7 @@ keys:context_active(name)
 
 keys:keypressed(key, mods, is_repeat) -> acted
 keys:keyreleased(key) -> acted
-keys:feed(event)             -- normalized ai_love key/key_up/focus_lost event
+keys:feed(event)             -- normalized ai-wright key/key_up/focus_lost event
 
 keys:down(action)
 keys:pressed(action)

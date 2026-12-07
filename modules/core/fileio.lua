@@ -75,7 +75,7 @@ fileio.read_all = read_all
 
 --- Can a file be created in this directory? (A real write, not a guess from the path.)
 function fileio.writable_dir(path)
-  local probe = path .. "/.ai_love-write-test"
+  local probe = path .. "/.ai-wright-write-test"
   local handle = io.open(probe, "wb")
   if not handle then return false end
   handle:close()

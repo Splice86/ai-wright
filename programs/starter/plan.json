@@ -1,5 +1,5 @@
 {
-  "report": "/tmp/ai_love-starter-report.json",
+  "report": "/tmp/ai-wright-starter-report.json",
   "steps": [
     { "action": "note", "text": "the shell composes sidebar, toolbar, page and status; drive it like any other program" },
     { "action": "check", "target": "#desktop:sidebar", "expect": { "exists": true } },
@@ -19,6 +19,6 @@
     { "action": "wait", "seconds": 0.5 },
     { "action": "check", "target": "#activity:list", "expect": { "exists": true } },
 
-    { "action": "shot", "path": "/tmp/ai_love-starter.png" }
+    { "action": "shot", "path": "/tmp/ai-wright-starter.png" }
   ]
 }

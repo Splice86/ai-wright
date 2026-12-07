@@ -5,13 +5,13 @@
 read-only, opt-in, and implemented in `modules/core/debughook.lua`.
 
 ```sh
-love programs/starter --debug /path/to/dir/win          # or AI_LOVE_DEBUG=/path/to/dir/win
+love programs/starter --debug /path/to/dir/win          # or AI_WRIGHT_DEBUG=/path/to/dir/win
 ```
 
 Every `Desktop` program answers the flag. A program that builds its own `Ui` installs it itself:
 
 ```lua
-local paths = require("modules.core.host").debug(arg)          -- false unless --debug / AI_LOVE_DEBUG was given
+local paths = require("modules.core.host").debug(arg)          -- false unless --debug / AI_WRIGHT_DEBUG was given
 local hook = paths and require("modules.core.debughook").install(ui, paths)
 ```
 
@@ -36,7 +36,7 @@ hover:   textbox "Name" (#details:name)
 pointer: 670,168
 
 on screen (26 strings):
-  y=1    "ai_love starter"  "File"  "Edit"  "View"  "Help"
+  y=1    "ai-wright starter"  "File"  "Edit"  "View"  "Help"
   y=40   "Untitled projectGrace"
   ...
 recent input (oldest first):

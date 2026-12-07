@@ -55,20 +55,20 @@ cp -a "$here/tools/run-program.sh" "$here/tools/task.sh" "$here/tools/package.sh
   "$here/tools/package-linux.sh" "$here/tools/package-macos.sh" "$here/tools/package-windows.sh" "$dir/tools/"
 cp -a "$here/AGENTS.md" "$here/START_HERE.md" "$here/docs" "$dir/"
 "$here/agent/install.sh" "$dir"
-rm -rf "$dir/.ai-love"
+rm -rf "$dir/.ai-wright"
 
-sed -i "s|t.identity = \"ai-love-dev-console\"|t.identity = \"$slug\"|;
-        s|t.window.title = \"ai_love dev console\"|t.window.title = \"$name\"|" "$dir/conf.lua"
-sed -i "s|ai_love dev console|$name|g; s|ai-love-dev-console|$slug|g" "$dir/modules/program/init.lua"
+sed -i "s|t.identity = \"ai-wright-dev-console\"|t.identity = \"$slug\"|;
+        s|t.window.title = \"ai-wright dev console\"|t.window.title = \"$name\"|" "$dir/conf.lua"
+sed -i "s|ai-wright dev console|$name|g; s|ai-wright-dev-console|$slug|g" "$dir/modules/program/init.lua"
 
 cat > "$dir/.gitignore" <<'EOF'
 dist/
 *.love
 *.tar.gz
 *.zip
-.ai-love/run/
-.ai-love/pi-sessions/
-.ai-love/sessions/
+.ai-wright/run/
+.ai-wright/pi-sessions/
+.ai-wright/sessions/
 .vscode/
 .idea/
 .DS_Store
@@ -77,7 +77,7 @@ EOF
 cat > "$dir/README.md" <<EOF
 # $name
 
-An AI-first LÖVE program created with the ai_love development platform.
+An AI-first LÖVE program created with the ai-wright development platform.
 
 \`\`\`sh
 love .                 # run the program

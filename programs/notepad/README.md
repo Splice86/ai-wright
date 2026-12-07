@@ -1,6 +1,6 @@
 # notepad
 
-**The goto example.** The smallest complete ai_love application: one editor, real files, a save
+**The goto example.** The smallest complete ai-wright application: one editor, real files, a save
 dialog, an unsaved-changes guard, a status bar, a menubar, a toolbar, line numbers, syntax
 highlighting and an automation plan. About 500 lines of program code, and every layer a larger program
 uses.
@@ -34,7 +34,7 @@ what it did. `--shots DIR` photographs every step that triggers something. All o
 The plan focuses the editor, types, checks the dirty state, saves to `/tmp/notepad-example.txt`
 through the in-window save dialog, types more, undoes, redoes, saves again, opens and cancels the
 open dialog, toggles the theme, and captures a screenshot. It exits 0 only when every step passed
-and writes a JSON report to `/tmp/ai_love-notepad-report.json`.
+and writes a JSON report to `/tmp/ai-wright-notepad-report.json`.
 
 This is the half that makes the example AI-first: an agent that cannot host Lua writes a plan and
 reads the report, instead of looking at pixels.
