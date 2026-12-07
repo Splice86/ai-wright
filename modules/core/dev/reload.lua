@@ -10,7 +10,9 @@
 --     restore = function(s) state:restore(s) end,
 --     rebuild = function() Program = require("modules.program.program"); Program.load() end,
 --     smoke = function() Program.update(0); Program.draw() end,
---     watch = { "modules/program/ui/", "modules/program/rules.lua" },
+--     watch = { "modules/program/" },                       -- the whole reloadable layer
+--     ignore = { "modules/program/init.lua" },              -- except the host adapter
+--     all = true,                                          -- reload the layer together
 --   })
 --   -- in update:
 --   reload:update()
@@ -48,6 +50,10 @@ end
 --- opts.rebuild: called after invalidation and before smoke; must recreate systems/scenes
 --- opts.smoke: optional function to run one safe frame; errors trigger rollback
 --- opts.watch: files, and directories (ending in "/": every .lua file under them), to watch
+--- opts.ignore: files, and directories (ending in "/"), never watched or reloaded by the
+---   watcher. Use it to watch a whole layer (`modules/program/`) while leaving its host
+---   adapter out: the adapter owns the LÖVE callbacks and the watch list, so it needs a
+---   restart like main.lua.
 --- opts.all: when any watched file changes, reload every watched file. Use it for a set of
 ---   modules that require each other: a module keeps the copy of another it required at the
 ---   top, so reloading one alone leaves the rest talking to the old one.
@@ -63,6 +69,7 @@ function Reload.new(opts)
     rebuild = assert(opts.rebuild, "Reload.new needs a rebuild function"),
     smoke = opts.smoke,
     watch = opts.watch or {},
+    ignore = opts.ignore or {},
     interval = opts.interval or 0.25,
     now = opts.clock or clock,           -- a test passes its own clock instead of waiting
     all = opts.all == true,
@@ -122,6 +129,16 @@ local function lua_files(dir)
   return out
 end
 
+--- Is `path` under one of the `ignore` entries? A directory entry ends in "/".
+local function ignored(list, path)
+  if not list or #list == 0 then return false end
+  path = path:gsub("\\", "/")
+  for _, pattern in ipairs(list) do
+    if under(path, pattern) then return true end
+  end
+  return false
+end
+
 --- Check watched paths. A changed file is queued; the apply happens at the next safe
 --- update. This is what reloads the program when the agent, or anyone, saves a file: no
 --- harness has to tell the program what changed. The disk is read at most once per `interval`.
@@ -135,11 +152,13 @@ function Reload:tick_watch()
   for _, path in ipairs(self.watch) do
     local files = path:sub(-1) == "/" and self.list(path) or { path }
     for _, file in ipairs(files) do
-      local stamp = self.stamp(file)
-      local known = self.stamps[file]
-      -- A file that appears after the first scan is new code, and counts as a change.
-      if stamp and ((known and stamp ~= known) or (not known and not first)) then self:request({ file }) end
-      self.stamps[file] = stamp or known
+      if not ignored(self.ignore, file) then
+        local stamp = self.stamp(file)
+        local known = self.stamps[file]
+        -- A file that appears after the first scan is new code, and counts as a change.
+        if stamp and ((known and stamp ~= known) or (not known and not first)) then self:request({ file }) end
+        self.stamps[file] = stamp or known
+      end
     end
   end
 end
@@ -150,7 +169,9 @@ function Reload:watched()
   local out = {}
   for _, path in ipairs(self.watch) do
     local files = path:sub(-1) == "/" and self.list(path) or { path }
-    for _, file in ipairs(files) do out[#out + 1] = file end
+    for _, file in ipairs(files) do
+      if not ignored(self.ignore, file) then out[#out + 1] = file end
+    end
   end
   return out
 end

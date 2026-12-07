@@ -88,6 +88,7 @@ interface as data instead of guessing pixels), `program_steps`, `program_watch`,
 | write or run a test | `docs/TESTING.md` |
 | build a screen | `docs/UI_REFERENCE.md` |
 | build anything in 3D | `docs/3D.md`: the 3D modules (the optional `modules/3d` package; copy it beside `modules/core`), a working demo (`modules/demo3d`), and what is not supported |
+| know what reloads by itself and what needs a restart; where to put new code so it reloads | `docs/DEV_PLATFORM.md`, "Reload without a restart" |
 | use the dev panel, pins, reload, logs or the MCP tools | `docs/DEV_PLATFORM.md` |
 | call a `love.*` function | `docs/LOVE_API_INDEX.md`: `rg` the name for its current signature; do not guess one |
 | reach for FFI, C or a native library | `docs/NATIVE.md` |

@@ -37,9 +37,12 @@ order.
    (`docs/THREADING.md`).
 7. **Run the suite that covers it**: `program_test { suite = ... }` in the running program, or
    `love . --test <suite>`.
-8. **Reload or restart.** A watched module reloads when you save it: read the result in
-   `program_logs` (kind `reload`), or call `program_reload` for the report. Restart instead when
-   you touched `main.lua`, `conf.lua`, the host wiring, window settings, or the bridge.
+8. **Reload; do not restart.** Save the file: a watched module reloads and the result is in
+   `program_logs` (kind `reload`); `program_reload` forces it. The only files that need a
+   restart are `main.lua`, `conf.lua`, the host adapter (`modules/program/init.lua`), the
+   bridge and window settings. If you are editing one of those to add behaviour, the code is
+   in the wrong place: move it into a module under `modules/program/` and call it from the
+   host. The reload/restart table is in `docs/DEV_PLATFORM.md`.
 9. **Verify.** Every suite (`love . --test`). If the change is visible: one screenshot,
    looked at, paired with `program_state`.
 10. **Check the diff against the request.** Every changed file and every new thing on
@@ -56,6 +59,9 @@ order.
 - [ ] No path to a media file outside `assets`; nothing slow on the main thread.
 - [ ] Dependencies are passed in; ids are stable; values are plain data.
 - [ ] The owner can be rebuilt after a reload without a stale closure.
+- [ ] New code lives in a module under the watched tree; adding it needed no edit to the
+      bootstrap or the watch list.
+- [ ] No behaviour was added to `main.lua`, `conf.lua` or the host adapter; only wiring was.
 - [ ] Every new rule has a headless test; every new control has an id and a headless test.
 - [ ] Every new screen has a `Testkit.exercise` case, and it passes.
 - [ ] The screen was looked at if it changed, and not otherwise.
@@ -66,6 +72,10 @@ order.
 
 - **A reload fails:** read the rollback error in the report and fix it. The previous
   generation is still running; do not report success.
+- **A change seems to need a restart:** check the file. `main.lua`, `conf.lua` and the host
+  adapter are wiring; if the change is behaviour, move it into a module and call it from
+  there. Restart only for the actual host, window, bridge or watch configuration, and say so
+  in the report.
 - **A test fails:** fix the cause. Do not weaken the test, widen the scope or move the check
   to a screenshot.
 - **The frame looks wrong but the state is right:** it is a presentation bug. Capture one

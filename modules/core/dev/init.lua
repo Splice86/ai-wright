@@ -105,7 +105,7 @@ end
 
 --- opts.backend (required), opts.title, opts.dir, opts.name, opts.run, opts.session
 --- opts.state, opts.events, opts.logs, opts.artifacts
---- opts.reload = { rebuild=, snapshot=, restore=, smoke=, watch= }
+--- opts.reload = { rebuild=, snapshot=, restore=, smoke=, watch=, ignore=, all= }
 --- opts.tests = { { name=, suite=, thread=, timeout= }... } (default: every *_suite.lua found)
 --- opts.pause(on), opts.step(dt), opts.resume(), opts.on_action(name)
 --- opts.ui (the program's Ui: the audit, control, the text tools, program_ui and program_act need it; a program
@@ -238,6 +238,7 @@ function Dev.new(opts)
       rebuild = r.rebuild,
       smoke = r.smoke,
       watch = r.watch,
+      ignore = r.ignore,
       interval = r.interval, all = r.all,
       log = function(level, event, data) self.ledger:emit("reload", event, data, { level = level }) end,
     })

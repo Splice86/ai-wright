@@ -355,4 +355,41 @@ return function(t)
     tick(0.3); tick(0.3)
     t.eq(#applied, count, "nothing changed, nothing reloaded")
   end)
+
+  t.test("host.dev passes the reload ignore list to the watcher", function()
+    local dev = Dev.new({ backend = backend.stub({}), dir = helpers.tmp_path("dev-ignore"), title = "Spec",
+      reload = { rebuild = function() end, watch = { "modules/program/" },
+        ignore = { "modules/program/init.lua" } } })
+    t.eq(dev.reload.ignore[1], "modules/program/init.lua")
+  end)
+
+  t.test("the watcher ignores the files and directories an adapter excludes", function()
+    local now, stamps = 0, {
+      ["program/init.lua"] = 1, ["program/ui/hud.lua"] = 1, ["program/scratch/tmp.lua"] = 1,
+    }
+    local files = { "program/init.lua", "program/ui/hud.lua", "program/scratch/tmp.lua" }
+    local reload = Reload.new({
+      rebuild = function() end, interval = 0.25,
+      watch = { "program/" },
+      ignore = { "program/init.lua", "program/scratch/" },
+      stamp = function(path) return stamps[path] end, list = function() return files end,
+      clock = function() return now end,
+    })
+    local function tick(seconds)
+      now = now + seconds
+      return reload:update(0)
+    end
+    local watched = {}
+    for _, path in ipairs(reload:watched()) do watched[#watched + 1] = path end
+    t.eq(table.concat(watched, ","), "program/ui/hud.lua", "only the adapter's own layer is watched")
+    tick(0.3)                                                   -- learn what is there
+    stamps["program/init.lua"] = 2                              -- the host adapter changed
+    stamps["program/scratch/tmp.lua"] = 2                       -- and an ignored scratch file
+    tick(0.3); tick(0.3)
+    t.eq(reload.last_report, nil, "ignored changes do not reload")
+    stamps["program/ui/hud.lua"] = 2                            -- a real module changed
+    tick(0.3); tick(0.3)
+    t.ok(reload.last_report and reload.last_report.ok, "the watched module reloads")
+    t.eq(table.concat(reload.last_report.paths, ","), "program/ui/hud.lua")
+  end)
 end
