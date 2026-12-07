@@ -69,11 +69,15 @@ return function(t)
   t.test("poll keeps a partial frame for the next call instead of waiting for it", function()
     local ok_ffi, ffi = pcall(require, "ffi")
     if not ok_ffi or ffi.os ~= "Linux" then t.skip("a socket pair needs Linux") end
-    pcall(ffi.cdef, "int socketpair(int domain, int type, int protocol, int sv[2]);")
+    pcall(ffi.cdef, [[
+      int ai_wright_test_socketpair(int domain, int type, int protocol, int *sv) __asm__("socketpair");
+      long ai_wright_test_write(int fd, const void *buf, unsigned long count) __asm__("write");
+      int ai_wright_test_close(int fd) __asm__("close");
+    ]])
     local pair = ffi.new("int[2]")
-    if ffi.C.socketpair(1, 1, 0, pair) ~= 0 then t.skip("no socketpair") end
+    if ffi.C.ai_wright_test_socketpair(1, 1, 0, pair) ~= 0 then t.skip("no socketpair") end
     local view = setmetatable({ fd = pair[0], path = "pair", buffer = "" }, session)
-    local function send(bytes) ffi.C.write(pair[1], bytes, #bytes) end
+    local function send(bytes) ffi.C.ai_wright_test_write(pair[1], bytes, #bytes) end
     local frame = session.frame('{"n":1}')
     send(frame:sub(1, 6))                                 -- the header and two bytes of the payload
     t.eq(view:poll(), nil, "returns at once with nothing")
@@ -85,7 +89,7 @@ return function(t)
     local nothing, why = view:poll()
     t.eq(nothing, nil); t.contains(tostring(why), "max_frame")
     t.eq(view.closed, true)
-    ffi.C.close(pair[1])
+    ffi.C.ai_wright_test_close(pair[1])
     view:shutdown()
   end)
 end

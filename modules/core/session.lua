@@ -13,23 +13,27 @@
 -- This module is optional: a normal LÖVE program does not need it. It is for a program or tool whose UI is driven by a
 -- separate process that speaks the wire format below.
 --
--- PLATFORM: Linux only, today. `ai-wright_sockaddr_un` below is the Linux layout (`unsigned short` family, 108-byte
+-- PLATFORM: Linux only, today. `ai_wright_sockaddr_un` below is the Linux layout (`unsigned short` family, 108-byte
 -- path); macOS has a length byte and a 104-byte path, and Windows has neither `poll` nor libc sockets in
 -- `ffi.C`. Known gap on Linux: `write` to a socket the peer already closed raises SIGPIPE;
 -- `send(..., MSG_NOSIGNAL)` is the fix and wants a Linux run to prove it.
+--
+-- Every C function has an `ai_wright_` name bound to the real symbol with `__asm__`, as `modules.proc.posix`
+-- does: another FFI module may declare `poll` or `read` with a different prototype, and one conflicting
+-- declaration would otherwise make this whole cdef fail and leave every symbol here undeclared.
 
 local ffi = require("ffi")
 local json = require("modules.core.json")
 
 pcall(ffi.cdef, [[
-typedef struct { unsigned short sun_family; char sun_path[108]; } ai-wright_sockaddr_un;
-typedef struct { int fd; short events; short revents; } ai-wright_pollfd;
-int socket(int domain, int type, int protocol);
-int connect(int sockfd, const void *addr, unsigned int addrlen);
-int poll(ai-wright_pollfd *fds, unsigned long nfds, int timeout);
-long read(int fd, void *buf, unsigned long count);
-long write(int fd, const void *buf, unsigned long count);
-int close(int fd);
+typedef struct { unsigned short sun_family; char sun_path[108]; } ai_wright_sockaddr_un;
+typedef struct { int fd; short events; short revents; } ai_wright_pollfd;
+int ai_wright_socket(int domain, int type, int protocol) __asm__("socket");
+int ai_wright_connect(int sockfd, const void *addr, unsigned int addrlen) __asm__("connect");
+int ai_wright_poll(ai_wright_pollfd *fds, unsigned long nfds, int timeout) __asm__("poll");
+long ai_wright_read(int fd, void *buf, unsigned long count) __asm__("read");
+long ai_wright_write(int fd, const void *buf, unsigned long count) __asm__("write");
+int ai_wright_close(int fd) __asm__("close");
 ]])
 
 local AF_UNIX, SOCK_STREAM, POLLIN = 1, 1, 1
@@ -50,19 +54,19 @@ end
 
 --- Connect to a session socket. Returns the session, or nil and why.
 function session.open(path)
-  local fd = ffi.C.socket(AF_UNIX, SOCK_STREAM, 0)
+  local fd = ffi.C.ai_wright_socket(AF_UNIX, SOCK_STREAM, 0)
   if fd < 0 then
     return nil, "cannot make a socket"
   end
-  local address = ffi.new("ai-wright_sockaddr_un")
+  local address = ffi.new("ai_wright_sockaddr_un")
   address.sun_family = AF_UNIX
   if #path >= 108 then
-    ffi.C.close(fd)
+    ffi.C.ai_wright_close(fd)
     return nil, "the socket path is too long"
   end
   ffi.copy(address.sun_path, path, #path)
-  if ffi.C.connect(fd, address, ffi.sizeof(address)) ~= 0 then
-    ffi.C.close(fd)
+  if ffi.C.ai_wright_connect(fd, address, ffi.sizeof(address)) ~= 0 then
+    ffi.C.ai_wright_close(fd)
     return nil, "no session is listening on " .. path
   end
   return setmetatable({ fd = fd, path = path, buffer = "" }, session)
@@ -72,7 +76,7 @@ local function read_exactly(fd, count)
   local buffer = ffi.new("char[?]", count)
   local got = 0
   while got < count do
-    local now = ffi.C.read(fd, buffer + got, count - got)
+    local now = ffi.C.ai_wright_read(fd, buffer + got, count - got)
     if now <= 0 then
       return nil
     end
@@ -136,7 +140,7 @@ end
 
 local function write_frame(fd, payload)
   return session.write_all(function(chunk)
-    return ffi.C.write(fd, chunk, #chunk)
+    return ffi.C.ai_wright_write(fd, chunk, #chunk)
   end, session.frame(payload))
 end
 
@@ -156,15 +160,15 @@ local CHUNK = 65536
 --- longer than `session.max_frame` (it is closed then).
 function session:poll()
   local buffer = self.buffer or ""
-  local fds = ffi.new("ai-wright_pollfd[1]")
+  local fds = ffi.new("ai_wright_pollfd[1]")
   fds[0].fd = self.fd
   fds[0].events = POLLIN
   local chunk = nil
   -- Read only what is there: `poll` with a zero timeout says so, and then one `read` returns what has
   -- arrived without waiting for more. Stop once a whole frame is buffered.
-  while not self.closed and ffi.C.poll(fds, 1, 0) > 0 do
+  while not self.closed and ffi.C.ai_wright_poll(fds, 1, 0) > 0 do
     chunk = chunk or ffi.new("char[?]", CHUNK)
-    local got = ffi.C.read(self.fd, chunk, CHUNK)
+    local got = ffi.C.ai_wright_read(self.fd, chunk, CHUNK)
     if got <= 0 then
       self.closed = true
       break
@@ -203,7 +207,7 @@ end
 
 function session:shutdown()
   if self.fd ~= nil then
-    ffi.C.close(self.fd)
+    ffi.C.ai_wright_close(self.fd)
     self.fd = nil
   end
 end
