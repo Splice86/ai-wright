@@ -13,7 +13,7 @@ local state = {}
 local PERSIST_FRAMES = 600
 
 function state.get(ui, id)
-  assert(id ~= nil, "ai_love: every widget needs an id")
+  assert(id ~= nil, "ai-wright: every widget needs an id")
   local slot = ui.states[id]
   if not slot then
     slot = { id = id }

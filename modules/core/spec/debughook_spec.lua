@@ -276,11 +276,11 @@ return function(t)
     log.configure({})
   end)
 
-  t.test("--debug and AI_LOVE_DEBUG name the files, and nothing is asked by default", function()
+  t.test("--debug and AI_WRIGHT_DEBUG name the files, and nothing is asked by default", function()
     local none = function() return nil end
     t.eq(host.debug({}, none), false)
     t.eq(host.debug({ "--debug", "/tmp/w" }, none).path, "/tmp/w.debug.json")
-    t.eq(host.debug({}, function(name) return name == "AI_LOVE_DEBUG" and "/tmp/e" or nil end).events, "/tmp/e.events.jsonl")
+    t.eq(host.debug({}, function(name) return name == "AI_WRIGHT_DEBUG" and "/tmp/e" or nil end).events, "/tmp/e.events.jsonl")
     t.eq(host.debug({ "--debug", "/tmp/f" }, function() return "/tmp/e" end).path, "/tmp/f.debug.json", "the flag wins")
   end)
 

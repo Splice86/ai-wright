@@ -14,7 +14,7 @@ local helpers = {}
 --- returns a bare name at the drive root (`\sipc.`), which a normal user cannot create.
 function helpers.tmp_path(name)
   local directory = os.getenv("TMPDIR") or os.getenv("TEMP") or "/tmp"
-  return (directory:gsub("[/\\]$", "")) .. "/ai_love-spec-" .. name
+  return (directory:gsub("[/\\]$", "")) .. "/ai-wright-spec-" .. name
 end
 
 local Screen = {}

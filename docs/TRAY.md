@@ -80,7 +80,7 @@ fallback (keep the window open, a menu entry instead); the module draws nothing.
 
 ## API
 
-- `Tray.new(opts)`: `id` (the program's id for the tray host, default `"ai_love"`), `title`,
+- `Tray.new(opts)`: `id` (the program's id for the tray host, default `"ai-wright"`), `title`,
   `tooltip`, `icon` (an icon-theme name such as `"mail-unread"`, or an absolute path to a PNG
   or SVG), `menu`, `visible` (default true), `helper` (an argv list to run instead of the
   platform's helper), `platform`, `grace` (seconds a helper gets to quit before it is killed,
@@ -198,13 +198,13 @@ and removed when the tray shuts down.
   stdin closed alone, a write to a dead helper, malformed lines logged and dropped, the probe
   saying no.
 - `modules/tray/tests/live_suite.lua`: the real helper and the desktop's tray, only with
-  `AI_LOVE_TRAY_LIVE=1` (it shows an icon for half a second). With `busctl` it reads the menu
+  `AI_WRIGHT_TRAY_LIVE=1` (it shows an icon for half a second). With `busctl` it reads the menu
   back over D-Bus and calls `Activate` and a menu `Event` as the panel would, and checks that
   they arrive as `activated` and `chosen`.
 
 ```sh
 love . --test modules.tray.tests.tray_suite
-AI_LOVE_TRAY_LIVE=1 love . --test modules.tray.tests.live_suite
+AI_WRIGHT_TRAY_LIVE=1 love . --test modules.tray.tests.live_suite
 ```
 
 ## Adding a platform

@@ -35,7 +35,7 @@
 local found, Backends = pcall(require, "modules.secrets.backends")
 if not found then
   if tostring(Backends):find("module 'modules.secrets.backends' not found", 1, true) then
-    error("modules.llm needs modules.secrets: copy modules/secrets from the ai_love toolkit beside modules/llm", 0)
+    error("modules.llm needs modules.secrets: copy modules/secrets from the ai-wright toolkit beside modules/llm", 0)
   end
   error(Backends, 0)
 end
@@ -88,7 +88,7 @@ end
 Credentials.keychain_kind = Backends.keychain_kind
 
 --- The operating system's secret store (`modules.secrets.backends.keychain`). opts.kind
---- (default: detected), opts.service (default "ai_love"), opts.popen, opts.os, opts.dir
+--- (default: detected), opts.service (default "ai-wright"), opts.popen, opts.os, opts.dir
 --- (Windows only). Returns the backend, or nil when this machine has no keychain tool.
 function Credentials.keychain(opts) return for_keys(Backends.keychain(opts)) end
 

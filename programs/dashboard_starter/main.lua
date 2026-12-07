@@ -55,7 +55,7 @@ function love.load()
   rec:load_into(program.series, { window = 3600 })      -- the last hour from disk, behind the live samples
 
   desktop = Desktop.new({
-    backend = backend, title = "ai_love dashboard starter", width = love.graphics.getWidth(),
+    backend = backend, title = "ai-wright dashboard starter", width = love.graphics.getWidth(),
     height = love.graphics.getHeight(), sidebar = false,
     build = function(ui, content) View.draw(ui, content, program) end,
     status = function()

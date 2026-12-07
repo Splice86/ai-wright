@@ -320,7 +320,7 @@ rebuilding lookup tables per frame. In ECS, query once per system; do not call a
 - do not poll expensive state every frame if an event/dirty flag can drive it;
 - sleep/skip drawing when nothing changed if the host supports it.
 
-`modules/core/time.lua` handles fixed steps and timers. The ai_love `loop.lua` can skip
+`modules/core/time.lua` handles fixed steps and timers. The ai-wright `loop.lua` can skip
 redraws when nothing changed.
 
 ## LÖVE-specific rules

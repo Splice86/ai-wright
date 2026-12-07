@@ -132,7 +132,7 @@ frame, and many networks drop UDP. Set `transport = "udp"` only for a camera tha
 - ffmpeg's stderr goes to a new file in a fresh directory only this user can enter
   (`mktemp -d`, mode 0700, created with `umask 077`), trimmed to 64 KB, and deleted with its
   directory when ffmpeg ends. If the program is killed before it can close the stream, that
-  directory (`$TMPDIR/ai_love-video.*/`) is left behind.
+  directory (`$TMPDIR/ai-wright-video.*/`) is left behind.
 - A wrong password stops the stream (`closed`, "the camera refused the user name or password
   (401)") instead of retrying: many cameras lock the account after a few failed logins.
 - **Limitation: the URL, password included, is on ffmpeg's command line**, and on Linux any

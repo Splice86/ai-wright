@@ -272,7 +272,7 @@ return function(t)
     local dir = fresh("hardening-tests")
     local dev = Dev.new({ backend = s.backend, ui = s.ui, dir = dir, title = "Spec",
       safe = { watchdog = false, hang_seconds = 0.2 } })
-    local name = "ai_love_spec_main_thread_suite"
+    local name = "ai-wright_spec_main_thread_suite"
     package.preload[name] = function()
       return function(t2)
         t2.test("slow one", function() spin(0.12) end)

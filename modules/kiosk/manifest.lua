@@ -3,7 +3,7 @@
 --   local Manifest = require("modules.kiosk.manifest")
 --   for _, module in ipairs(Manifest.modules) do print(module.name, module.summary) end
 --
---- kind: "pure" (no love.*, no I/O), "presentation" (draws with ai_love widgets), "adapter" (LÖVE, files,
+--- kind: "pure" (no love.*, no I/O), "presentation" (draws with ai-wright widgets), "adapter" (LÖVE, files,
 --- processes)
 local Manifest = {}
 

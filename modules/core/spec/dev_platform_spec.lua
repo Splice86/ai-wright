@@ -294,7 +294,7 @@ return function(t)
     for _, flag in ipairs({ "--shot", "--drive", "--test", "--spec", "--no-dev" }) do
       t.eq(host.dev({ backend = stub, argv = { ".", flag, "x" } }), nil, flag)
     end
-    t.eq(host.dev({ backend = stub, argv = { "." }, getenv = function(name) return name == "AI_LOVE_DEV" and "0" or nil end }), nil)
+    t.eq(host.dev({ backend = stub, argv = { "." }, getenv = function(name) return name == "AI_WRIGHT_DEV" and "0" or nil end }), nil)
   end)
 
   t.test("host.dev is nil in a packaged build, where the dev layer was removed; a broken one is loud", function()

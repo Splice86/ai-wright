@@ -1,4 +1,4 @@
-# Screen readers: an ai_love window on AT-SPI2 (Linux)
+# Screen readers: an ai-wright window on AT-SPI2 (Linux)
 
 A LÖVE window is one OpenGL surface: Orca, or any AT-SPI client, sees nothing inside it. The toolkit
 already knows what is there (every zone has a role, a label, a value, a focus state and the actions it
@@ -20,7 +20,7 @@ exits 2 on bad arguments or when there is no accessibility bus.
 | option | meaning |
 |---|---|
 | `--prefix PREFIX` | the window's `--a11y` prefix (required) |
-| `--name NAME` | the name of the application and of its frame, what Orca says for the window (default `ai_love`) |
+| `--name NAME` | the name of the application and of its frame, what Orca says for the window (default `ai-wright`) |
 | `--pid PID` | exit when that process exits |
 | `--origin X,Y` | the window's position on screen, added to SCREEN coordinates (default `0,0`) |
 | `--poll MS` | how often the snapshot is looked at (default 50) |
@@ -47,7 +47,7 @@ The adapter is Lua, run by LÖVE with no window, and calls the system's GIO thro
 ## What a screen reader sees
 
 ```text
-application   (Name = --name; Application: ToolkitName "ai_love")
+application   (Name = --name; Application: ToolkitName "ai-wright")
 └─ frame      (Name = --name; Component: the window, 0,0 to the far edge of its elements)
    └─ one child per semantic node, in draw order (flat)
 ```
@@ -59,7 +59,7 @@ path for as long as it keeps its id, across snapshots and helper restarts.
 |---|---|
 | `Accessible.Name` | `label` |
 | `Accessible.AccessibleId`, attribute `id` | `id` |
-| attribute `toolkit-role` | `role`, as ai_love names it |
+| attribute `toolkit-role` | `role`, as ai-wright names it |
 | `GetRole` | `role`, mapped below |
 | `GetState` | below |
 | `Component.GetExtents` | `rect`: WINDOW and PARENT are the same (the frame is at 0,0); SCREEN adds `--origin` |
@@ -71,7 +71,7 @@ path for as long as it keeps its id, across snapshots and helper restarts.
 
 **Roles.**
 
-| ai_love | AT-SPI |
+| ai-wright | AT-SPI |
 |---|---|
 | button, tool, shortcut, port | push button |
 | switch | toggle button |

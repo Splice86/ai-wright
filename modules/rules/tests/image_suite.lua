@@ -37,7 +37,7 @@ return function(t)
 
   t.test("JPEG's temporary files live in a fresh private directory, removed after", function()
     if package.config:sub(1, 1) == "\\" or not io.popen then return t.skip("POSIX only") end
-    local pipe = io.popen('mktemp -d "${TMPDIR:-/tmp}/ai_love-image-test.XXXXXXXXXX"')
+    local pipe = io.popen('mktemp -d "${TMPDIR:-/tmp}/ai-wright-image-test.XXXXXXXXXX"')
     local scratch = pipe:read("*l")
     pipe:close()
     local fake, log = scratch .. "/ffmpeg", scratch .. "/args.log"
@@ -67,7 +67,7 @@ return function(t)
     for i, a in ipairs(args) do if a == "-i" then input = args[i + 1] end end
     local output = args[#args - 1]
     t.eq(result.mime, "image/jpeg")
-    t.ok(input and input:match("/ai_love%-image%.%w+/[^/]+$"), "the raw pixels are in a private directory: " .. tostring(input))
+    t.ok(input and input:match("/ai%-wright%-image%.%w+/[^/]+$"), "the raw pixels are in a private directory: " .. tostring(input))
     t.eq(input:match("^(.*)/"), output:match("^(.*)/"), "and the JPEG beside them")
     t.eq(args[#args], "mode=700", "only this user can enter it")
     t.eq(io.open(input, "rb"), nil, "the pixels are removed"); t.eq(io.open(output, "rb"), nil, "the JPEG is removed")

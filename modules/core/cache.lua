@@ -264,11 +264,11 @@ end
 --- pad (pixels kept past the rect on each side, default 2), enabled (false: just call fn).
 --- Returns what `fn` returned when it ran; nothing on a frame drawn from the picture.
 function cache.draw(ui, id, opts, fn, ...)
-  assert(id ~= nil and type(opts) == "table" and opts.rect, "ai_love: ui:cached needs an id and opts.rect")
-  assert(type(fn) == "function", "ai_love: ui:cached needs a function to draw")
+  assert(id ~= nil and type(opts) == "table" and opts.rect, "ai-wright: ui:cached needs an id and opts.rect")
+  assert(type(fn) == "function", "ai-wright: ui:cached needs a function to draw")
   local s = store(ui)
   if s.open ~= nil and s.open_frame == ui.frame then
-    error("ai_love: ui:cached('" .. tostring(id) .. "') inside ui:cached('" .. tostring(s.open)
+    error("ai-wright: ui:cached('" .. tostring(id) .. "') inside ui:cached('" .. tostring(s.open)
       .. "'): nested caches are not supported; cache the outer region or the inner one", 2)
   end
   ui.cache_watch = nil   -- left over from a frame that raised inside fn

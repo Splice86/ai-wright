@@ -57,7 +57,7 @@ function Tray.platform(os_name)
   return "linux"
 end
 
---- opts.id (the program's id for the tray host, default "ai_love"), opts.title, opts.tooltip,
+--- opts.id (the program's id for the tray host, default "ai-wright"), opts.title, opts.tooltip,
 --- opts.icon (an icon-theme name or an absolute image path), opts.menu (items, see
 --- `Protocol.menu`), opts.visible (default true), opts.helper (the helper's argv, for a
 --- fake in tests or a helper of your own; default the platform's), opts.platform,
@@ -70,7 +70,7 @@ function Tray.new(opts)
   assert(opts.helper == nil or (type(opts.helper) == "table" and #opts.helper > 0),
     "Tray.new: opts.helper must be an argv list")
   local self = setmetatable({
-    id = opts.id or "ai_love",
+    id = opts.id or "ai-wright",
     platform = platform,
     helper = opts.helper,
     grace = opts.grace or 1,

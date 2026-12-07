@@ -1,5 +1,5 @@
 {
-  "about": "The ai_love add-on manifest format, for hosts that are not Lua. It mirrors modules/addons/format.lua (the definition; modules/addons/tests/format_suite.lua fails when they differ). Patterns use only anchors, bracket classes with ranges and + * ?, which Lua patterns and regular expressions read the same way. default_from names a field whose value, in a list, is the default (files = [entry]). path: true means relative, with no empty, '.' or '..' segment.",
+  "about": "The ai-wright add-on manifest format, for hosts that are not Lua. It mirrors modules/addons/format.lua (the definition; modules/addons/tests/format_suite.lua fails when they differ). Patterns use only anchors, bracket classes with ranges and + * ?, which Lua patterns and regular expressions read the same way. default_from names a field whose value, in a list, is the default (files = [entry]). path: true means relative, with no empty, '.' or '..' segment.",
   "fields": [
     {
       "key": "name",
@@ -63,7 +63,7 @@
       "default": {},
       "fields": [
         {
-          "key": "ai_love",
+          "key": "ai_wright",
           "max": 32,
           "pattern": "^[>=^]*[0-9]+[0-9.]*$",
           "type": "string"
@@ -99,5 +99,5 @@
     }
   ],
   "file": "manifest.json",
-  "format": "ai_love add-on manifest"
+  "format": "ai-wright add-on manifest"
 }

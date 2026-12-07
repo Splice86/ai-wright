@@ -1,6 +1,6 @@
 ---
-name: ai-love-program-dev
-description: Build and modify LÖVE programs through the ai_love AI development platform. Use when adding program, GUI, live-reloadable systems, tests, logging, or debugging the running program.
+name: ai-wright-program-dev
+description: Build and modify LÖVE programs through the ai-wright AI development platform. Use when adding program, GUI, live-reloadable systems, tests, logging, or debugging the running program.
 ---
 
 # AI-first LÖVE development

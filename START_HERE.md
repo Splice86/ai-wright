@@ -1,6 +1,6 @@
 # Start here
 
-This is **ai_love**: a toolkit for LLM agents that build LÖVE programs for the people they
+This is **ai-wright**: a toolkit for LLM agents that build LÖVE programs for the people they
 are talking to. You are the agent. A human will use what you build and tell you what they
 want. Read this file first, once per session. It tells you what exists, where it is, and
 what to read before each kind of work.
@@ -48,7 +48,7 @@ test run.
 | `assets/` | images, sounds, music, fonts, in a folder per kind |
 | `PROGRAM_SPEC.md` | the program's agreed feature set. If it does not exist yet, writing it is the first task |
 | `tools/` | `task.sh` (branches for workers), `package*.sh`, the bridge |
-| `.agents/skills/ai-love-program-dev/SKILL.md` (in the toolkit repository: `agent/skills/`) | the step-by-step workflow |
+| `.agents/skills/ai-wright-program-dev/SKILL.md` (in the toolkit repository: `agent/skills/`) | the step-by-step workflow |
 
 The toolkit gives you three things: a **widget toolkit** in which every control has an id
 and can be driven and asserted without pixels; **program modules** to pull in instead of

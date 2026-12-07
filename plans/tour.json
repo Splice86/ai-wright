@@ -1,23 +1,23 @@
 {
-  "report": "/tmp/ai_love-drive-report.json",
+  "report": "/tmp/ai-wright-drive-report.json",
   "steps": [
     { "action": "wait", "seconds": 0.05 },
     { "action": "click", "target": "#pages:2" },
     { "action": "click", "target": "#name" },
     { "action": "type", "text": "Ada Lovelace" },
     { "action": "check", "target": "#name", "expect": { "value": "Ada Lovelace" } },
-    { "action": "shot", "path": "/tmp/ai_love-drive-form.png" },
+    { "action": "shot", "path": "/tmp/ai-wright-drive-form.png" },
     { "action": "click", "target": "#pages:3" },
     { "action": "check", "target": "#table", "expect": { "exists": true } },
     { "action": "drag", "from": "#rows:1", "to": "#rows:4" },
     { "action": "click", "target": "#pages:5" },
     { "action": "click", "target": "#open-file" },
     { "action": "check", "target": "#fd:open:list", "expect": { "exists": true } },
-    { "action": "shot", "path": "/tmp/ai_love-drive-files.png" },
+    { "action": "shot", "path": "/tmp/ai-wright-drive-files.png" },
     { "action": "key", "key": "esc" },
     { "action": "check", "target": "#fd:open:list", "expect": { "exists": false } },
     { "action": "click", "target": "#pages:6" },
     { "action": "check", "target": "#dock:layout:split:a", "expect": { "exists": true } },
-    { "action": "shot", "path": "/tmp/ai_love-drive-layout.png" }
+    { "action": "shot", "path": "/tmp/ai-wright-drive-layout.png" }
   ]
 }

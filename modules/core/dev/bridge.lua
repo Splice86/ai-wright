@@ -44,7 +44,7 @@ function Bridge:claim()
         .. ": this one will not answer the agent until it has gone"
       if self.log then self.log("error", "run_dir_taken", { pid = other.pid, mine = Protocol.pid(),
         dir = self.protocol.dir, error = message }) end
-      pcall(function() io.stderr:write("ai_love dev: ", message, "\n") end)
+      pcall(function() io.stderr:write("ai-wright dev: ", message, "\n") end)
     end
     self.serving = false
     return false

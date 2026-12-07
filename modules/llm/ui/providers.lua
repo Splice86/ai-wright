@@ -1,6 +1,6 @@
 -- The provider settings screen: where a player says which model to use.
 --
--- A prebuilt screen, made of ai_love widgets and drawn into whatever rect it is given:
+-- A prebuilt screen, made of ai-wright widgets and drawn into whatever rect it is given:
 -- a list of providers on the left, the selected one's details on the right.
 --
 --   local Panel = require("modules.llm.ui.providers")

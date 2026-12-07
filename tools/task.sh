@@ -3,7 +3,7 @@
 #
 # The controller stays on the integration branch (usually main) and remains free to run
 # the program, inspect state and direct work. Each worker gets a branch and a separate
-# worktree, so two agents do not share files, builds, runs or .ai-love state.
+# worktree, so two agents do not share files, builds, runs or .ai-wright state.
 #
 #   tools/task.sh start "hud selection" "Add range selection and keyboard focus"
 #   tools/task.sh list

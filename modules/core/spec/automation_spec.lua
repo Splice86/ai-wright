@@ -152,8 +152,8 @@ return function(t)
   t.test("a screenshot goes through the host", function()
     local program = { clicks = 0, value = "", selected = 1 }
     local s, bot = make(program)
-    t.eq(bot:shot("/tmp/ai_love-spec-shot.png"), true)
-    t.eq(s.backend.captures[1], "/tmp/ai_love-spec-shot.png")
+    t.eq(bot:shot("/tmp/ai-wright-spec-shot.png"), true)
+    t.eq(s.backend.captures[1], "/tmp/ai-wright-spec-shot.png")
   end)
 
   t.test("wait and until_true step deterministic frames", function()

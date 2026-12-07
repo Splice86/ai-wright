@@ -24,7 +24,7 @@ function Mcp.protocol_version(requested)
   return Mcp.PROTOCOL_VERSIONS[1]
 end
 
-Mcp.INSTRUCTIONS = [[You are working beside a running LÖVE program through the ai_love development platform.
+Mcp.INSTRUCTIONS = [[You are working beside a running LÖVE program through the ai-wright development platform.
 The human uses the program in its own window and talks to you here. The program is the source of truth.
 When the human says they pinned something, or refers to what they are looking at, call program_pin first:
 it returns the exact frame, state and note from the moment they paused on.
@@ -42,7 +42,7 @@ To read or operate the interface, use program_ui (every control's id, role, labe
 and program_act (press, type, drag, tap... by id or label) instead of guessing pixels from a screenshot; program_act
 answers with what changed, and shot=true adds the frame. Use program_screenshot to check how things look.
 To see what the human did, call program_steps with the cursor from your last call. To react when they do something,
-program_watch a control or an action, then program_wait (or follow .ai-love/run/watch.jsonl); every answer carries the
+program_watch a control or an action, then program_wait (or follow .ai-wright/run/watch.jsonl); every answer carries the
 same clock block (wall, uptime, frame, program).]]
 
 local obj = json.object
@@ -242,7 +242,7 @@ Mcp.TOOLS = {
   },
   {
     name = "program_watch",
-    description = "Listen for something the human does, so it can wake you: match fields (all optional, all must hold) id, id_prefix, role, label (part of it), action (press, change, focus, type, key, scroll, gesture, layer_open, layer_close, error, a11y), value, gesture. Each matching human step is a hit {hit, watch, note, step, clock}, appended as one JSON line to .ai-love/run/watch.jsonl (follow it with a monitor: tail -n0 -F .ai-love/run/watch.jsonl) and returned by program_wait. Your own program_act steps never hit unless agent=true. Returns the watch with its id and the file.",
+    description = "Listen for something the human does, so it can wake you: match fields (all optional, all must hold) id, id_prefix, role, label (part of it), action (press, change, focus, type, key, scroll, gesture, layer_open, layer_close, error, a11y), value, gesture. Each matching human step is a hit {hit, watch, note, step, clock}, appended as one JSON line to .ai-wright/run/watch.jsonl (follow it with a monitor: tail -n0 -F .ai-wright/run/watch.jsonl) and returned by program_wait. Your own program_act steps never hit unless agent=true. Returns the watch with its id and the file.",
     inputSchema = {
       type = "object",
       properties = {
@@ -450,7 +450,7 @@ function Mcp:image(file)
   local real = self.realpath(resolved)
   if not real then error("cannot read screenshot " .. resolved, 0) end
   local inside = false
-  for _, base in ipairs({ root, root .. "/.ai-love" }) do
+  for _, base in ipairs({ root, root .. "/.ai-wright" }) do
     local real_base = self.realpath(base)
     if real_base and under(real, real_base) then inside = true end
   end
@@ -579,7 +579,7 @@ function Mcp:handle(line)
       return self:ok(id, {
         protocolVersion = Mcp.protocol_version(params.protocolVersion),
         capabilities = { tools = obj() },
-        serverInfo = { name = "ai-love-program", version = Mcp.VERSION },
+        serverInfo = { name = "ai-wright-program", version = Mcp.VERSION },
         instructions = Mcp.INSTRUCTIONS,
       })
     end

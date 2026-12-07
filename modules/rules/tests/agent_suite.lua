@@ -26,7 +26,7 @@ local function setup(opts)
   local mqtt = assert(Client.new({ link = link("panel"), clock = function() return now.t end }))
   local agent_client = assert(Client.new({ link = link("agent"), clock = function() return now.t end }))
   local agent = { requests = {}, answer = opts.answer, held = {} }
-  agent_client:subscribe("ai_love/home/agent/request", 1)
+  agent_client:subscribe("ai-wright/home/agent/request", 1)
   local camera = Fixture.fake_snapshot()
   local program = Fixture.setup({ now = 1000, library = {
     camera = { cameras = { site = { url = "rtsp://example/sub", width = 640, height = 360 } }, snapshot = camera.fn },
@@ -70,7 +70,7 @@ return function(t)
       return { v = 1, id = request.id, ok = true, echo = request.body or request.ask }
     end })
     local count, problems = program.engine:load({ Fixture.button_flow("req", {
-      { id = "ask", ["do"] = "mqtt.request", with = { topic = "ai_love/home/agent/request", payload = { ask = "{{fact.id}}" }, timeout = 5 } },
+      { id = "ask", ["do"] = "mqtt.request", with = { topic = "ai-wright/home/agent/request", payload = { ask = "{{fact.id}}" }, timeout = 5 } },
       { id = "say", ["do"] = "ui.notify", with = { text = "got {{steps.ask.data.echo}} as {{steps.ask.id}}" } },
     }) })
     t.eq(count, 1, problems_text(problems))
@@ -79,7 +79,7 @@ return function(t)
     local run = program.engine:latest("req")
     t.eq(run.status, "ok")
     t.eq(program.display:latest_toast().text, "got req as panel-1")
-    t.eq(program.agent.requests[1].reply_to, "ai_love/home/agent/reply/panel")
+    t.eq(program.agent.requests[1].reply_to, "ai-wright/home/agent/reply/panel")
     t.eq(program.agent.requests[1].id, "panel-1")
     t.ok(run.outputs.ask.latency >= 0 and run.outputs.ask.latency < 1, "latency " .. tostring(run.outputs.ask.latency))
   end)
@@ -95,7 +95,7 @@ return function(t)
     t.eq(#program.agent.requests, 1)
     program.frame(1); program.frame(0.1)
     t.eq(program.engine:latest("silent").status, "failed")
-    t.eq(program.display:latest_toast().text, "timeout: no reply on ai_love/home/agent/reply/panel in 2 s")
+    t.eq(program.display:latest_toast().text, "timeout: no reply on ai-wright/home/agent/reply/panel in 2 s")
   end)
 
   t.test("two requests in flight are matched by id, answered out of order", function()

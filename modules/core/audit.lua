@@ -8,7 +8,7 @@
 --   local audit = require("modules.core.audit").new({ ui = ui, program = "editor" })
 --   audit:install()
 --   -- ... the user works ...
---   audit:write(".ai-love/run/user.jsonl")      -- one JSON object per step
+--   audit:write(".ai-wright/run/user.jsonl")      -- one JSON object per step
 --   local plan = audit:plan({ name = "user session" })
 --   audit:save_plan("plans/replay.json", { name = "user session" })
 --

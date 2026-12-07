@@ -3,7 +3,7 @@
 --
 --   mechanics     rules.lua          pure Lua, no love.*, knows no particular content
 --   content       content/<kind>/    data files, one definition each; content.lua loads them
---   presentation  ui.lua             ai_love widgets; reloadable
+--   presentation  ui.lua             ai-wright widgets; reloadable
 --   tests         tests/*_suite.lua  worker-thread suites: `love . --test`
 --   media         assets/<kind>/     images, sounds, music, fonts: by id, never by path
 --
@@ -75,7 +75,7 @@ function Program.install()
 
   desktop = Desktop.new({
     backend = backend,
-    title = "ai_love dev console",
+    title = "ai-wright dev console",
     width = 1080,
     height = 700,
     sidebar = false,
@@ -135,8 +135,8 @@ function Program.install()
   -- returns nil in a packaged build and in automated runs, so everything after it checks.
   dev = host.dev({
     backend = backend,
-    title = "ai_love dev console",
-    dir = ".ai-love/run",
+    title = "ai-wright dev console",
+    dir = ".ai-wright/run",
     state = Program.state,
     ui = desktop.ui,
     audit = audit,

@@ -46,7 +46,7 @@ Mesh3D.SKINNED_FORMAT = {
 
 local has_ffi, ffi = pcall(require, "ffi")
 if has_ffi then
-  pcall(ffi.cdef, "typedef struct { float x, y, z, nx, ny, nz, u, v; uint8_t r, g, b, a; } ai_love_vertex3d;")
+  pcall(ffi.cdef, "typedef struct { float x, y, z, nx, ny, nz, u, v; uint8_t r, g, b, a; } ai_wright_vertex3d;")
 end
 
 local function fast()
@@ -66,7 +66,7 @@ function Mesh3D.pack(geometry)
   if not fast() or geometry.count == 0 then return nil end
   local count, source = geometry.count, geometry.vertices
   local data = love.data.newByteData(count * Mesh3D.BYTES)
-  local p = ffi.cast("ai_love_vertex3d*", data:getFFIPointer())
+  local p = ffi.cast("ai_wright_vertex3d*", data:getFFIPointer())
   for index = 0, count - 1 do
     local n, q = index * 12, p[index]
     q.x, q.y, q.z = source[n + 1], source[n + 2], source[n + 3]

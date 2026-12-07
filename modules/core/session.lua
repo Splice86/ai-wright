@@ -13,7 +13,7 @@
 -- This module is optional: a normal LÖVE program does not need it. It is for a program or tool whose UI is driven by a
 -- separate process that speaks the wire format below.
 --
--- PLATFORM: Linux only, today. `ai_love_sockaddr_un` below is the Linux layout (`unsigned short` family, 108-byte
+-- PLATFORM: Linux only, today. `ai-wright_sockaddr_un` below is the Linux layout (`unsigned short` family, 108-byte
 -- path); macOS has a length byte and a 104-byte path, and Windows has neither `poll` nor libc sockets in
 -- `ffi.C`. Known gap on Linux: `write` to a socket the peer already closed raises SIGPIPE;
 -- `send(..., MSG_NOSIGNAL)` is the fix and wants a Linux run to prove it.
@@ -22,11 +22,11 @@ local ffi = require("ffi")
 local json = require("modules.core.json")
 
 pcall(ffi.cdef, [[
-typedef struct { unsigned short sun_family; char sun_path[108]; } ai_love_sockaddr_un;
-typedef struct { int fd; short events; short revents; } ai_love_pollfd;
+typedef struct { unsigned short sun_family; char sun_path[108]; } ai-wright_sockaddr_un;
+typedef struct { int fd; short events; short revents; } ai-wright_pollfd;
 int socket(int domain, int type, int protocol);
 int connect(int sockfd, const void *addr, unsigned int addrlen);
-int poll(ai_love_pollfd *fds, unsigned long nfds, int timeout);
+int poll(ai-wright_pollfd *fds, unsigned long nfds, int timeout);
 long read(int fd, void *buf, unsigned long count);
 long write(int fd, const void *buf, unsigned long count);
 int close(int fd);
@@ -54,7 +54,7 @@ function session.open(path)
   if fd < 0 then
     return nil, "cannot make a socket"
   end
-  local address = ffi.new("ai_love_sockaddr_un")
+  local address = ffi.new("ai-wright_sockaddr_un")
   address.sun_family = AF_UNIX
   if #path >= 108 then
     ffi.C.close(fd)
@@ -156,7 +156,7 @@ local CHUNK = 65536
 --- longer than `session.max_frame` (it is closed then).
 function session:poll()
   local buffer = self.buffer or ""
-  local fds = ffi.new("ai_love_pollfd[1]")
+  local fds = ffi.new("ai-wright_pollfd[1]")
   fds[0].fd = self.fd
   fds[0].events = POLLIN
   local chunk = nil

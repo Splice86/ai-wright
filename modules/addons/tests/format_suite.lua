@@ -32,7 +32,7 @@ return function(t)
     local m = assert(Format.validate(with({
       kind = "launcher", labels = { "room1", "lights", "room:room1" }, entry = "src/main.lua",
       files = { "src/main.lua", "icons/bulb.png" }, version = "2.0.0-rc.1",
-      requires = { ai_love = ">=1.0", modules = { "modules.core.widgets" } },
+      requires = { ai_wright = ">=1.0", modules = { "modules.core.widgets" } },
       permissions = { "emit", "network" }, needs = { services = { "mqtt" } },
     })))
     t.eq(m.entry, "src/main.lua"); t.eq(m.labels[3], "room:room1")
@@ -52,7 +52,7 @@ return function(t)
     t.ok(not Format.validate(with({ name = "a b" })))
     t.ok(not Format.validate(with({ labels = { "Room1" } })), "labels are lower case")
     t.ok(not Format.validate(with({ permissions = { "rm -rf" } })))
-    t.ok(not Format.validate(with({ requires = { ai_love = "latest" } })))
+    t.ok(not Format.validate(with({ requires = { ai_wright = "latest" } })))
     t.ok(not Format.validate(with({ requires = { modules = { "a;b" } } })))
     t.ok(not Format.validate(with({ needs = { "a list" } })), "needs is an object")
   end)
@@ -71,11 +71,11 @@ return function(t)
     t.ok(Format.satisfies("1.2.0", "1.2")); t.ok(not Format.satisfies("1.1.9", "1.2"))
     t.ok(Format.satisfies("1.2.3", "=1.2.3")); t.ok(not Format.satisfies("1.2.4", "=1.2.3"))
     local ok, why = Format.satisfies("1.0.0", ">=1.1")
-    t.eq(ok, false); t.contains(why, "needs ai_love add-on API >=1.1, this is 1.0.0")
+    t.eq(ok, false); t.contains(why, "needs ai-wright add-on API >=1.1, this is 1.0.0")
   end)
 
   t.test("compatible: the API version, the kinds, modules and permissions the host has", function()
-    local m = assert(Format.validate(with({ kind = "launcher", requires = { ai_love = "^1.0", modules = { "x.y" } },
+    local m = assert(Format.validate(with({ kind = "launcher", requires = { ai_wright = "^1.0", modules = { "x.y" } },
                                             permissions = { "network" } })))
     t.ok(Format.compatible(m, { version = "1.3.0" }), "unchecked parts pass")
     local ok, reasons = Format.compatible(m, { version = "2.0.0", kinds = { "process" },

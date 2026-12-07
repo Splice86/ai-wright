@@ -348,7 +348,7 @@ end
 
 local task = coroutine.create(function()
   local major, minor = love.getVersion()
-  print(string.format("ai_love uibench  LOVE %d.%d  %s  %s  %d frames", major, minor,
+  print(string.format("ai-wright uibench  LOVE %d.%d  %s  %s  %d frames", major, minor,
     jit and jit.version or "no jit", love.system.getOS(), frames))
   print(string.format("%-11s %7s %7s %7s %7s %9s %7s %6s%s", "scenario", "avg ms", "p50", "p95", "max",
     "KB/frame", "draws", "gc/100", backend.batching_on() and "  plan ms  input batches" or ""))

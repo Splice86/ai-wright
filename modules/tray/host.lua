@@ -70,7 +70,7 @@ end
 
 --- A fresh private directory (`mktemp -d`), or nil and why.
 function Host.private_dir()
-  local pipe = io.popen('mktemp -d "${TMPDIR:-/tmp}/ai_love-tray.XXXXXXXXXX" 2>/dev/null', "r")
+  local pipe = io.popen('mktemp -d "${TMPDIR:-/tmp}/ai-wright-tray.XXXXXXXXXX" 2>/dev/null', "r")
   local dir = pipe and pipe:read("*l")
   if pipe then pipe:close() end
   if not dir or dir == "" then return nil, "could not create a private temporary directory (mktemp -d)" end
@@ -79,7 +79,7 @@ end
 
 --- Remove a directory made by `private_dir` and the files in it.
 function Host.remove_dir(dir)
-  if type(dir) == "string" and dir:match("/ai_love%-tray%.[%w]+$") then
+  if type(dir) == "string" and dir:match("/ai%-wright%-tray%.[%w]+$") then
     os.execute("rm -rf " .. Host.quote(dir))
   end
 end

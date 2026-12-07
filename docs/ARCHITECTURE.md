@@ -54,7 +54,7 @@ and architecture unless stated otherwise.
 ## MVC and clean architecture, adapted
 
 - **Model**: mechanics and state.
-- **View**: ai_love presentation.
+- **View**: ai-wright presentation.
 - **Controller**: input and command dispatch.
 - **Use cases**: campaign/mission flows, save/load, purchases, scenario start.
 - **Adapters**: LÖVE, files, audio, screenshots.
@@ -100,7 +100,7 @@ Useful boundaries:
 
 - **Mechanics**: plain Lua, data in, data out.
 - **Content**: data and schemas, no behavior branches.
-- **Presentation**: ai_love widgets, theme, input, animation.
+- **Presentation**: ai-wright widgets, theme, input, animation.
 - **Adapters**: LÖVE, files, audio, screenshots.
 - **Dev platform**: logs, audit, reload, tests, MCP.
 

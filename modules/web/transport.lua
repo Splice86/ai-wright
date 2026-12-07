@@ -36,7 +36,7 @@
 -- on a worker: no window, no state from the program.
 local Transport = {}
 
-Transport.STATUS_MARK = "\n__AI_LOVE_HTTP_STATUS__:"
+Transport.STATUS_MARK = "\n__AI_WRIGHT_HTTP_STATUS__:"
 Transport.MAX_BYTES = 32 * 1024 * 1024
 
 local TOKEN = "^[%w!#$%%&'*+%-%.^_`|~]+$"          -- RFC 9110 5.6.2
@@ -291,14 +291,14 @@ local counter = 0
 --- it is made by `mktemp -d`: an unguessable name, created exclusively, mode 0700, so no
 --- other process can predict, pre-create or link a path inside it. On Windows the user's
 --- temp directory is already private to the account, so files go there under a unique name.
---- `label` names the directory (default "web": `ai_love-web.XXXXXXXXXX`).
+--- `label` names the directory (default "web": `ai-wright-web.XXXXXXXXXX`).
 --- Returns a function(name) -> path and a cleanup function, or nil and why.
 function Transport.temp_files(label)
   label = tostring(label or "web"):gsub("[^%w_-]", "")
   if windows() or not io.popen then
     counter = counter + 1
     local directory = (os.getenv("TEMP") or os.getenv("TMP") or "."):gsub("[/\\]$", "")
-    local prefix = string.format("%s/ai_love-%s-%d-%d-%d", directory, label, os.time(),
+    local prefix = string.format("%s/ai-wright-%s-%d-%d-%d", directory, label, os.time(),
       math.floor((os.clock() * 1e6) % 1e6), counter)
     local made = {}
     return function(name)
@@ -309,7 +309,7 @@ function Transport.temp_files(label)
       for _, path in ipairs(made) do os.remove(path) end
     end
   end
-  local pipe = io.popen('mktemp -d "${TMPDIR:-/tmp}/ai_love-' .. label .. '.XXXXXXXXXX" 2>/dev/null', "r")
+  local pipe = io.popen('mktemp -d "${TMPDIR:-/tmp}/ai-wright-' .. label .. '.XXXXXXXXXX" 2>/dev/null', "r")
   local dir = pipe and pipe:read("*l")
   if pipe then pipe:close() end
   if not dir or dir == "" then return nil, "could not create a private temporary directory (mktemp -d)" end
@@ -356,7 +356,7 @@ function Transport.curl_config(args, body_path, header_path)
     "request = " .. quote_config(args.method or "GET"),
     "silent", "show-error", "no-buffer",
     "max-time = " .. tostring(math.max(1, math.ceil(args.timeout or 60))),
-    "write-out = " .. quote_config("\\n__AI_LOVE_HTTP_STATUS__:%{http_code}\\n"),
+    "write-out = " .. quote_config("\\n__AI_WRIGHT_HTTP_STATUS__:%{http_code}\\n"),
   }
   local names = {}
   for name in pairs(args.headers or {}) do names[#names + 1] = name end
@@ -524,7 +524,7 @@ local function run_curl(args, ctx)
     cleanup()
     return { status = 0, error = "could not start curl" }
   end
-  -- curl writes the body, then "\n__AI_LOVE_HTTP_STATUS__:200\n". Lines are emitted the
+  -- curl writes the body, then "\n__AI_WRIGHT_HTTP_STATUS__:200\n". Lines are emitted the
   -- moment they arrive (a stream of events must not wait for the next line), so the newline
   -- that belongs to the status mark is taken off the body at the end. A streamed reply's
   -- last emitted chunk keeps it: one extra "\n" after the end of a stream.
@@ -539,7 +539,7 @@ local function run_curl(args, ctx)
     if not line then stopped = why break end
     total = total + #line + 1
     if total > max_bytes + 64 then stopped = "too_large" break end   -- 64: the status mark
-    local code = line:match("^__AI_LOVE_HTTP_STATUS__:(%d+)$")
+    local code = line:match("^__AI_WRIGHT_HTTP_STATUS__:(%d+)$")
     if code then
       status = tonumber(code)
       local last = chunks[#chunks]

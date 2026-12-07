@@ -97,7 +97,7 @@ function pages.menus()
         action = function() program.ratio = program.ratio > 0.3 and 0.24 or 0.36 end },
     } },
     { label = "Help", items = {
-      { label = "About ai_love", action = function() act("about") end },
+      { label = "About ai-wright", action = function() act("about") end },
       { label = "Keyboard", key = "f1", action = function() program.message = "tab moves focus; enter activates; esc closes." end },
     } },
   }
@@ -156,7 +156,7 @@ function pages.model(page)
 end
 
 local TREE = {
-  { key = "ai_love", label = "ai_love", depth = 1, has_children = true, expanded = true },
+  { key = "ai-wright", label = "ai-wright", depth = 1, has_children = true, expanded = true },
   { key = "modules/core/init.lua", label = "init.lua", depth = 2, badge = "599" },
   { key = "modules/core/router.lua", label = "router.lua", depth = 2, badge = "250" },
   { key = "modules/core/field.lua", label = "field.lua", depth = 2, badge = "390" },

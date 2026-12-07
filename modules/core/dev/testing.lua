@@ -99,7 +99,7 @@ end
 local function start_job(self, name, opts)
   opts = opts or {}
   next_id = next_id + 1
-  local id = "ai_love_test_" .. tostring(next_id)
+  local id = "ai-wright_test_" .. tostring(next_id)
   local job = {
     id = id, name = name, suite = opts.name or name, started = self.clock(),
     timeout = opts.timeout or 120, done = false, report = nil,

@@ -1,4 +1,4 @@
--- Expose one ai_love window to Linux screen readers (Orca) through AT-SPI2, run by LÖVE with no
+-- Expose one ai-wright window to Linux screen readers (Orca) through AT-SPI2, run by LÖVE with no
 -- window (conf.lua). See docs/ACCESSIBILITY.md.
 --
 --   love tools/a11y-atspi --prefix PREFIX [--name NAME] [--pid PID] [--origin X,Y]   the adapter

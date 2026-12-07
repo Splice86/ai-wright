@@ -15,7 +15,7 @@ Options:
 
 - `--root DIR` — program root (default: the current directory); screenshots must be under it.
   Not `--game`: LÖVE reads `--game DIR` itself and would run DIR instead of the bridge.
-- `--run DIR` — the run directory (default `<root>/.ai-love/run`).
+- `--run DIR` — the run directory (default `<root>/.ai-wright/run`).
 - `--name NAME` — the name this process writes in its records (default `bridge`).
 
 The protocol is JSON-RPC 2.0, one object per line on stdin and stdout; stdout carries only

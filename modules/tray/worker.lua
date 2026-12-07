@@ -77,7 +77,7 @@ while true do
       end
     elseif request.op == "start" then
       stop(request.grace)
-      local words, why = argv(request, { "--id", request.id or "ai_love" })
+      local words, why = argv(request, { "--id", request.id or "ai-wright" })
       local started = nil
       if words then started, why = Host.spawn({ argv = words }) end
       if started then

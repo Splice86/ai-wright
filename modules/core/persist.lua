@@ -1,7 +1,7 @@
 -- Versioned, crash-tolerant persistence for a plain Lua table.
 --
 -- The file is a JSON envelope, not raw state:
---   { "format": "ai_love.save", "version": 2, "saved_at": "...", "data": {...} }
+--   { "format": "ai-wright.save", "version": 2, "saved_at": "...", "data": {...} }
 --
 --   local Persist = require("modules.core.persist")
 --   Persist.write("save.json", store:to_table(), { version = 2 })
@@ -25,7 +25,7 @@ local json = require("modules.core.json")
 local fileio = require("modules.core.fileio")
 
 local Persist = {}
-Persist.FORMAT = "ai_love.save"
+Persist.FORMAT = "ai-wright.save"
 
 local function exists(path)
   local handle = io.open(path, "rb")

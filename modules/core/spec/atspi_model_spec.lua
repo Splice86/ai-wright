@@ -1,4 +1,4 @@
--- tools/a11y-atspi/model.lua: the mapping from ai_love's snapshot to AT-SPI, the event diff, the
+-- tools/a11y-atspi/model.lua: the mapping from ai-wright's snapshot to AT-SPI, the event diff, the
 -- text offsets and the request queue, without a bus; and the adapter's arguments.
 local fileio = require("modules.core.fileio")
 local json = require("modules.core.json")

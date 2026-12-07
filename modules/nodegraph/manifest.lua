@@ -3,7 +3,7 @@
 --   local Manifest = require("modules.nodegraph.manifest")
 --   for _, module in ipairs(Manifest.modules) do print(module.name, module.summary) end
 --
---- kind: "pure" (no love.*, no I/O), "ui" (draws through the ai_love backend; no love.*)
+--- kind: "pure" (no love.*, no I/O), "ui" (draws through the ai-wright backend; no love.*)
 local Manifest = {}
 
 Manifest.version = "0.1.0"

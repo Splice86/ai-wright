@@ -76,12 +76,12 @@ backend.names = {
 
 --- Fail loudly at install time, not at the first redraw two hours into a session.
 function backend.check(candidate)
-  assert(type(candidate) == "table", "ai_love: a backend must be a table")
+  assert(type(candidate) == "table", "ai-wright: a backend must be a table")
   local missing = {}
   for _, name in ipairs(backend.names) do
     if type(candidate[name]) ~= "function" then missing[#missing + 1] = name end
   end
-  assert(#missing == 0, "ai_love: backend is missing " .. table.concat(missing, ", "))
+  assert(#missing == 0, "ai-wright: backend is missing " .. table.concat(missing, ", "))
   return candidate
 end
 
@@ -270,7 +270,7 @@ function backend.stub(opts)
 
   function stub.set_blend(mode)
     mode = mode or "alpha"
-    assert(BLENDS[mode], "ai_love: unknown blend mode " .. tostring(mode))
+    assert(BLENDS[mode], "ai-wright: unknown blend mode " .. tostring(mode))
     stub.blend = mode
     record({ op = "blend", mode = mode })
   end
@@ -289,7 +289,7 @@ function backend.stub(opts)
   end
 
   function stub.pop_transform()
-    assert(#transforms > 1, "ai_love: pop_transform without a push")
+    assert(#transforms > 1, "ai-wright: pop_transform without a push")
     transforms[#transforms] = nil
     record({ op = "untransform" })
   end

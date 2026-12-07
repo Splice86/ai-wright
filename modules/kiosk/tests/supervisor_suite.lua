@@ -64,8 +64,8 @@ local function cleanup(dir) os.execute("rm -rf " .. q(dir)) end
 return function(t)
   t.test("a crash is restarted; the next run can read why; a clean exit stops the supervisor", function()
     local dir = setup([[
-if [ $N -eq 2 ]; then cp "$AI_LOVE_KIOSK_REASON" "$D/seen.json"; fi
-if [ $N -lt 3 ]; then printf '{"ok":false,"exit":70,"error":"boom %s"}\n' $N > "$AI_LOVE_ERROR_FILE"; exit 70; fi
+if [ $N -eq 2 ]; then cp "$AI_WRIGHT_KIOSK_REASON" "$D/seen.json"; fi
+if [ $N -lt 3 ]; then printf '{"ok":false,"exit":70,"error":"boom %s"}\n' $N > "$AI_WRIGHT_ERROR_FILE"; exit 70; fi
 exit 0]])
     local code, out = run(dir)
     t.eq(code, 0, out)
@@ -121,7 +121,7 @@ exit 0]])
 
   t.test("a heartbeat that goes stale is a hang: the program is ended and started again", function()
     local dir = setup([[
-if [ $N -eq 1 ]; then date > "$AI_LOVE_KIOSK_HEARTBEAT"; trap '' TERM; while :; do sleep 0.1; done; fi
+if [ $N -eq 1 ]; then date > "$AI_WRIGHT_KIOSK_HEARTBEAT"; trap '' TERM; while :; do sleep 0.1; done; fi
 exit 0]])
     local code, out = run(dir, "--stale 1 --grace 0.3")
     t.eq(code, 0, out)
@@ -134,7 +134,7 @@ exit 0]])
 
   t.test("stopping the supervisor lets the program quit (the stop file exists), and it does not restart", function()
     local dir = setup([[
-trap 'if [ -f "$AI_LOVE_KIOSK_STOP" ]; then echo stop-file > "$D/term"; fi; exit 0' TERM
+trap 'if [ -f "$AI_WRIGHT_KIOSK_STOP" ]; then echo stop-file > "$D/term"; fi; exit 0' TERM
 while :; do sleep 0.1; done]])
     local code, out = shell(q(SCRIPT) .. " --state " .. q(dir .. "/state") .. " --runtime " .. q(dir .. "/run")
       .. " --poll 0.1 --cmd " .. q(dir .. "/program.sh") .. " & sup=$!; sleep 0.6; kill -TERM $sup; wait $sup")

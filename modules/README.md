@@ -8,7 +8,7 @@ local Ui = require("modules.core")
 local Program = require("modules.program")
 ```
 
-- `core/` — the ai_love toolkit: the widget toolkit, the program modules (events, commands,
+- `core/` — the ai-wright toolkit: the widget toolkit, the program modules (events, commands,
   rng, time, store, ecs, content, grid, pathfind, collide, camera, anim, scenes, assets,
   audio, jobs and the rest), the development platform and the headless specs. Vendored: do
   not edit it for a program. `core/manifest.lua` is its index as data; `docs/MODULES.md` is the

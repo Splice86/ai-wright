@@ -10,9 +10,9 @@ dist/
 .DS_Store
 
 # AI development platform runtime
-.ai-love/run/
-.ai-love/pi-sessions/
-.ai-love/sessions/
+.ai-wright/run/
+.ai-wright/pi-sessions/
+.ai-wright/sessions/
 
 # offline wiki archive cache, and the pages tools/fetch-love-wiki.sh writes
 /.wiki-cache/

@@ -1,4 +1,4 @@
-# ai_love dashboard starter
+# ai-wright dashboard starter
 
 One line chart fed by a placeholder series, kept on disk by the recorder, so the chart opens with its past
 already drawn.

@@ -433,7 +433,7 @@ function Desktop:show_about()
   elseif info then
     body = tostring(info)
   else
-    body = "Built with ai_love, a portable immediate-mode desktop toolkit for LÖVE.\n\n"
+    body = "Built with ai-wright, a portable immediate-mode desktop toolkit for LÖVE.\n\n"
       .. "Version " .. tostring(self.version) .. "."
   end
   self:open_dialog("about", {

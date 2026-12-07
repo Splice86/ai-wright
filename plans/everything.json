@@ -1,5 +1,5 @@
 {
-  "report": "/tmp/ai_love-everything-report.json",
+  "report": "/tmp/ai-wright-everything-report.json",
   "steps": [
     { "action": "click", "target": "#menubar:main:1" },
     { "action": "check", "target": "#menubar:main:1:0:1", "expect": { "exists": true } },
@@ -23,12 +23,12 @@
     { "action": "click", "target": "#pages:6" },
     { "action": "drag", "from": "#dock:layout:split:a", "to": { "x": 700, "y": 400 } },
     { "action": "check", "target": "#dock:layout:split:a", "expect": { "exists": true } },
-    { "action": "shot", "path": "/tmp/ai_love-everything-dock.png" },
+    { "action": "shot", "path": "/tmp/ai-wright-everything-dock.png" },
     { "action": "click", "target": "#pages:5" },
     { "action": "click", "target": "#open:Alert" },
     { "action": "check", "target": "#dialog:alert:button:1", "expect": { "exists": true } },
     { "action": "click", "target": "#dialog:alert:button:1" },
     { "action": "check", "target": "#dialog:alert:button:1", "expect": { "exists": false } },
-    { "action": "shot", "path": "/tmp/ai_love-everything.png" }
+    { "action": "shot", "path": "/tmp/ai-wright-everything.png" }
   ]
 }

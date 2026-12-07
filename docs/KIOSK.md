@@ -1,6 +1,6 @@
 # Kiosk: a program on an unattended touch panel
 
-`modules/kiosk` turns an ai_love program into a wall panel: an IoT dashboard, a door display, a
+`modules/kiosk` turns an ai-wright program into a wall panel: an IoT dashboard, a door display, a
 room booking screen. It fills a chosen display, hides the cursor for fingers, keeps the
 screen awake while in use, dims and then blanks it when nobody is there, and makes sure the
 touch that wakes it does not also press a button. It refuses to quit (Alt+F4, the close
@@ -38,7 +38,7 @@ local kiosk = Kiosk.install({
            schedule = { { from = "22:00", to = "07:00", dim_after = 20, blank_after = 120, dimmed = true } } },
   cursor = "auto",                                -- "auto" | "hide" | "show"
   admin = { corner = "top_left", taps = 5, within = 3, pin = "2468" },   -- or false: no way out at all
-  backend = backend,                              -- the program's ai_love backend, for the PIN entry
+  backend = backend,                              -- the program's ai-wright backend, for the PIN entry
 })
 
 dev = host.dev({ ... })                           -- after: the dev panel still gets ` first in a dev run
@@ -86,8 +86,8 @@ That is all. The program's own code does not change: the kiosk sits in front of 
   quit event) do nothing. A quit goes through when the admin PIN was right, when the
   supervisor is stopping (its stop file exists), or after `kiosk:allow_quit()`.
   `lock = "auto"` (the default) does not lock a development run (`modules/core/dev` present
-  and neither `AI_LOVE_DEV=0` nor `--no-dev`), so the agent can stop and restart it; a
-  packaged build, or a run started by the generated unit (it sets `AI_LOVE_DEV=0`), is
+  and neither `AI_WRIGHT_DEV=0` nor `--no-dev`), so the agent can stop and restart it; a
+  packaged build, or a run started by the generated unit (it sets `AI_WRIGHT_DEV=0`), is
   locked. `lock = true` locks every run.
 - **Admin exit.** `taps` (5) presses inside the `size` (96 px) square of `corner` within
   `within` (3) seconds open the PIN entry over the program; the press that completes the gesture
@@ -142,22 +142,22 @@ Files (the directories are created, mode 0700):
 
 | Path | What |
 |---|---|
-| `$XDG_STATE_HOME/ai_love-kiosk/NAME/kiosk.log` (`--state`) | one line per start, exit, restart, hang, stop; rotated at 1 MB |
+| `$XDG_STATE_HOME/ai-wright-kiosk/NAME/kiosk.log` (`--state`) | one line per start, exit, restart, hang, stop; rotated at 1 MB |
 | `.../last-exit.json` | `{"name","reason","exit","ran","restarts","time","error"}`; `error` is the crash handler's document (`crash.lua`) |
-| `$XDG_RUNTIME_DIR/ai_love-kiosk-NAME/` (`--runtime`, tmpfs; `/tmp/...` without `XDG_RUNTIME_DIR`) | `heartbeat`, `stop`, `error.json`: written often, kept off the SD card. Made 0700; a directory that is a link, someone else's, or writable by others is refused (exit 2) |
+| `$XDG_RUNTIME_DIR/ai-wright-kiosk-NAME/` (`--runtime`, tmpfs; `/tmp/...` without `XDG_RUNTIME_DIR`) | `heartbeat`, `stop`, `error.json`: written often, kept off the SD card. Made 0700; a directory that is a link, someone else's, or writable by others is refused (exit 2) |
 
-The program gets `AI_LOVE_ERROR_FILE`, `AI_LOVE_KIOSK_HEARTBEAT`, `AI_LOVE_KIOSK_STOP` and
-`AI_LOVE_KIOSK_REASON` in its environment; the kiosk module reads them.
+The program gets `AI_WRIGHT_ERROR_FILE`, `AI_WRIGHT_KIOSK_HEARTBEAT`, `AI_WRIGHT_KIOSK_STOP` and
+`AI_WRIGHT_KIOSK_REASON` in its environment; the kiosk module reads them.
 
 ## Autostart
 
 `tools/kiosk-install.sh` writes one of two things. Use **one**, never both (both would start
 the panel twice):
 
-- **systemd --user unit** (`~/.config/systemd/user/ai_love-kiosk-NAME.service`), for a
+- **systemd --user unit** (`~/.config/systemd/user/ai-wright-kiosk-NAME.service`), for a
   session that starts `graphical-session.target` (GNOME, KDE, most systemd desktops). Its
   logs are in the journal; systemd restarts the supervisor if it gives up.
-- **XDG autostart entry** (`~/.config/autostart/ai_love-kiosk-NAME.desktop`), for sessions
+- **XDG autostart entry** (`~/.config/autostart/ai-wright-kiosk-NAME.desktop`), for sessions
   that do not (Raspberry Pi OS's labwc and wayfire, LXDE). The supervisor's own restarts
   still apply; nothing restarts it after it gives up.
 
@@ -176,7 +176,7 @@ least 10), `--dev` (keep the dev panel), `--env NAME=VALUE`, `--run-opt WORD` (p
 
 The unit's defaults: `Restart=on-failure`, `RestartSec=5`, `StartLimitIntervalSec=600` with
 `StartLimitBurst=5`, `KillMode=mixed` (TERM to the supervisor only, which lets the program quit),
-`TimeoutStopSec=15`, `NoNewPrivileges=yes`, `UMask=0077`, `Environment=AI_LOVE_DEV=0` (no dev
+`TimeoutStopSec=15`, `NoNewPrivileges=yes`, `UMask=0077`, `Environment=AI_WRIGHT_DEV=0` (no dev
 panel or bridge on the panel), `WantedBy=graphical-session.target`.
 
 **Who installs it.** Writing into `~/.config` and enabling a unit changes the machine: the
@@ -190,19 +190,19 @@ the files (`kiosk-install.sh PROGRAM`) and tells the human the one command to ru
 2. **LÖVE.** `sudo apt install love` (11.4 or newer; `love --version`).
 3. **The program.** Copy the program (with `modules/core` and `modules/kiosk`) and the toolkit's
    `tools/kiosk-run.sh`, `tools/kiosk-install.sh` and `tools/kiosk-gen/` to the panel, e.g.
-   `/home/panel/hall-panel` and `/home/panel/ai_love/tools`, with `modules/kiosk` also in
-   `/home/panel/ai_love/modules` (`kiosk-install.sh` loads it from beside its `tools/`). Make them readable only by the
+   `/home/panel/hall-panel` and `/home/panel/ai-wright/tools`, with `modules/kiosk` also in
+   `/home/panel/ai-wright/modules` (`kiosk-install.sh` loads it from beside its `tools/`). Make them readable only by the
    panel user (`chmod -R go-rwx /home/panel`): the PIN is in the program's source or config.
 4. **Log in automatically** to the desktop as that user (`sudo raspi-config` → System
    Options → Boot / Auto Login → Desktop Autologin; or the display manager's autologin).
 5. **Turn off the desktop's own screen blanking** (`raspi-config` → Display Options → Screen
    Blanking → No): the kiosk dims and blanks, and lets the display sleep when blank.
 6. **Try it by hand** from a terminal on the panel:
-   `~/ai_love/tools/kiosk-run.sh ~/hall-panel`. Check the display, a tap, the admin exit
-   (five taps top left, the PIN): the supervisor stops. `~/.local/state/ai_love-kiosk/hall-panel/kiosk.log` shows what happened.
+   `~/ai-wright/tools/kiosk-run.sh ~/hall-panel`. Check the display, a tap, the admin exit
+   (five taps top left, the PIN): the supervisor stops. `~/.local/state/ai-wright-kiosk/hall-panel/kiosk.log` shows what happened.
 7. **Autostart.** On Raspberry Pi OS (labwc/wayfire):
-   `~/ai_love/tools/kiosk-install.sh --install --kind desktop ~/hall-panel`. On a systemd
-   desktop: `~/ai_love/tools/kiosk-install.sh --install --enable ~/hall-panel`. Reboot.
+   `~/ai-wright/tools/kiosk-install.sh --install --kind desktop ~/hall-panel`. On a systemd
+   desktop: `~/ai-wright/tools/kiosk-install.sh --install --enable ~/hall-panel`. Reboot.
 8. **Rotation and touch.** Rotate the display in the desktop's screen settings; the touch
    input follows on current Raspberry Pi OS. A touch panel that reports itself as a mouse
    works too (the wake guard covers it); give the program `Desktop.new{ keyboard = "focus" }` if it
@@ -212,8 +212,8 @@ the files (`kiosk-install.sh PROGRAM`) and tells the human the one command to ru
    `echo 'SUBSYSTEM=="backlight", RUN+="/bin/chmod 0666 /sys/class/backlight/%k/brightness"' | sudo tee /etc/udev/rules.d/90-backlight.rules`,
    reboot, and pass `brightness = Kiosk.Adapter.sysfs_backlight("/sys/class/backlight/10-0045")`.
 
-To stop it for maintenance: the admin exit, or `systemctl --user stop ai_love-kiosk-NAME`
-over ssh. To remove it: `systemctl --user disable ai_love-kiosk-NAME` and delete the file,
+To stop it for maintenance: the admin exit, or `systemctl --user stop ai-wright-kiosk-NAME`
+over ssh. To remove it: `systemctl --user disable ai-wright-kiosk-NAME` and delete the file,
 or delete the `.desktop` file.
 
 ## Security notes
@@ -226,7 +226,7 @@ or delete the `.desktop` file.
 - **The PIN** is in the program's configuration as plain text: keep the program directory readable
   only by the panel user (step 3). Wrong PINs are rate limited (3, then 60 s). Pick a PIN that
   is not the building's door code.
-- **No dev platform on the panel.** The generated files set `AI_LOVE_DEV=0`: no `` ` ``
+- **No dev platform on the panel.** The generated files set `AI_WRIGHT_DEV=0`: no `` ` ``
   panel, no bridge, no file watcher. A packaged build has none at all. With `--dev` the
   panel and the agent's bridge are live on the wall: use it only while setting up.
 - **The panel user** needs no sudo and no group beyond what the display needs. The unit runs

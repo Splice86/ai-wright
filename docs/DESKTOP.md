@@ -83,7 +83,7 @@ unusually small dependency:
   the backend contract without abandoning the program code.
 
 The trade-offs are real: LÖVE has no native accessibility, no native menu bar and one OS
-window. `ai_love` addresses them with a semantic tree and `a11y.lua`, an in-window menubar,
+window. `ai-wright` addresses them with a semantic tree and `a11y.lua`, an in-window menubar,
 `windows.lua` for composition, and `procwindow.lua` for real child processes, which a plan can
 drive over files (`MULTIWINDOW.md`).
 

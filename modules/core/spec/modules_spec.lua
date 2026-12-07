@@ -3,7 +3,7 @@
 
 return function(t)
   local MODULES = {
-    "ai_love", "rect", "utf8x", "text", "textedit", "textlayout", "input", "router", "focus",
+    "ai-wright", "rect", "utf8x", "text", "textedit", "textlayout", "input", "router", "focus",
     "state", "clipboard", "inspect", "keyboard", "gameinput", "touch", "actions", "keys", "geometry", "theme", "backend", "backend.love", "loop", "syntax", "widgets", "field",
     "events", "commands", "rng", "time", "ecs", "store", "persist", "manifest",
     "pool", "spatial", "dirty", "fsm", "double_buffer",
@@ -21,7 +21,7 @@ return function(t)
 
   t.test("every module loads headlessly", function()
     for _, name in ipairs(MODULES) do
-      local module_name = name == "ai_love" and "modules.core" or ("modules.core." .. name)
+      local module_name = name == "ai-wright" and "modules.core" or ("modules.core." .. name)
       local ok, module = pcall(require, module_name)
       t.ok(ok, name .. ": " .. tostring(module))
       t.ok(module ~= nil, name .. " returned nil")

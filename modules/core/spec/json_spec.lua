@@ -6,14 +6,14 @@ return function(t)
     local value = {
       ok = true,
       count = 2,
-      name = "ai_love",
+      name = "ai-wright",
       steps = { { action = "click", target = "#save" }, { action = "type", text = "a" } },
       nothing = nil,
     }
     local decoded = json.decode(json.encode(value))
     t.eq(decoded.ok, true)
     t.eq(decoded.count, 2)
-    t.eq(decoded.name, "ai_love")
+    t.eq(decoded.name, "ai-wright")
     t.eq(#decoded.steps, 2)
     t.eq(decoded.steps[2].text, "a")
   end)

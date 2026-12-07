@@ -11,7 +11,7 @@ about the agent is embedded in the program: there is no chat in the window.
      |                                  |  MCP (stdio)
      v                                  v
  program window <-- JSONL files ---->  tools/bridge (love, no window)
-     |            .ai-love/run/
+     |            .ai-wright/run/
      +-- the ` panel: pause, pin, log, step, reload, test
      +-- screenshots that never include the panel
      +-- a file watcher: saved modules reload, the program does not restart
@@ -77,7 +77,7 @@ result before using it. It returns `nil`:
   module's `tests/` folder, so a shipped program has no panel, no bridge and no `` ` `` key;
 - in an automated run (`--drive`, `--shot`, `--test`, `--spec`), which must not depend on a
   development session;
-- with `--no-dev` or `AI_LOVE_DEV=0`.
+- with `--no-dev` or `AI_WRIGHT_DEV=0`.
 
 Every option but `backend` is optional. A program that passes only `backend` still gets the
 panel, pause, pins with a frame, the log, screenshots and tests; STEP and RELOAD are
@@ -112,7 +112,7 @@ a note ("the timer overlaps the health bar"), press PIN. The program then:
 1. captures the frame **without the panel**: the picture is the program as the person sees it;
 2. records the state (`state()`), the frame, tick and scene, and the person's last steps
    (when an `audit` is attached);
-3. writes it to `.ai-love/run/pins/pin-NNN.json`;
+3. writes it to `.ai-wright/run/pins/pin-NNN.json`;
 4. copies one line to the clipboard: `See pin 3 in the running program: <note>`.
 
 The person pastes that line into the terminal, or just says "look at my pin". The agent
@@ -122,7 +122,7 @@ returns an earlier one; the last 20 are kept. The latest pin is also part of
 
 ### The log
 
-The panel's log is the ledger (`.ai-love/run/ledger.jsonl`), read live: commands, events,
+The panel's log is the ledger (`.ai-wright/run/ledger.jsonl`), read live: commands, events,
 errors, reloads, test results, pins, and **every tool call the agent makes** (kind
 `agent`: `tool_request` with the names of its arguments, never their values, and
 `tool_response` with its duration; a request answered in a later frame logs only
@@ -161,7 +161,7 @@ Claude Code):
 ```json
 {
   "mcpServers": {
-    "ai-love-program": {
+    "ai-wright-program": {
       "command": "love",
       "args": ["tools/bridge", "--root", "."]
     }
@@ -173,7 +173,7 @@ The server is Lua, run by LÖVE with no window (`tools/bridge`); nothing else ne
 installing. It takes `--root DIR`, not `--game`: LÖVE reads `--game` itself and would run
 that directory instead. `love tools/bridge --test` runs its tests against a fake program.
 
-Pi names the tools `mcp__ai_love_program__program_screenshot` and so on. Run Pi once in the program
+Pi names the tools `mcp__ai-wright_program__program_screenshot` and so on. Run Pi once in the program
 root and accept the trust prompt so it loads `.pi/mcp.json`; Claude Code asks once to
 approve the project's `.mcp.json`.
 
@@ -324,12 +324,12 @@ started (monotonic), `frame` the dev layer's frame count (the one pins and scree
 The agent's own `program_act` steps never hit a watch unless it set `agent = true`, so a reaction
 cannot wake itself. A hit is delivered two ways:
 
-- one JSON line appended to `.ai-love/run/watch.jsonl` (a stable path; past 1 MB it moves to
+- one JSON line appended to `.ai-wright/run/watch.jsonl` (a stable path; past 1 MB it moves to
   `watch.jsonl.1`). In Claude Code, the Monitor tool follows it and wakes the agent on every
   line:
 
   ```text
-  Monitor  command: tail -n0 -F .ai-love/run/watch.jsonl
+  Monitor  command: tail -n0 -F .ai-wright/run/watch.jsonl
   ```
 
   (from the program root; `-n0` skips old hits, `-F` survives the file being replaced).
@@ -488,7 +488,7 @@ write suites and which level of test to use are in [`TESTING.md`](TESTING.md).
 
 ## Logging
 
-The dev platform writes `.ai-love/run/ledger.jsonl` with the common envelope:
+The dev platform writes `.ai-wright/run/ledger.jsonl` with the common envelope:
 
 ```json
 {"v":1,"seq":7,"ts":"...","mono_ms":184023,"run":"run-...","session":"...",
@@ -515,7 +515,7 @@ Write a fact from program code with `dev:log(kind, name, data)`. Include `frame`
 `AGENTS.md` is loaded by the harness as project context and states the rules;
 `START_HERE.md` is the orientation it points to.
 
-The `ai-love-program-dev` skill loads the detailed workflow on demand. Prompt templates:
+The `ai-wright-program-dev` skill loads the detailed workflow on demand. Prompt templates:
 
 - `/build-program [idea]`
 - `/fix-visible-bug [problem]`
@@ -529,6 +529,6 @@ The `ai-love-program-dev` skill loads the detailed workflow on demand. Prompt te
 - [ ] Saving a watched file reloads it; the log says so.
 - [ ] `program_state` returns a useful, bounded snapshot.
 - [ ] A logic suite runs on a worker thread.
-- [ ] `.ai-love/run` is in `.gitignore` (runtime artifacts and IPC files are not source).
+- [ ] `.ai-wright/run` is in `.gitignore` (runtime artifacts and IPC files are not source).
 - [ ] `.pi/mcp.json` / `.mcp.json` point at the bridge (`love tools/bridge --root .`).
 - [ ] `tools/package.sh` output has no `modules/core/dev`.

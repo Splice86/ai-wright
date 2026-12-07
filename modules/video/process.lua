@@ -88,7 +88,7 @@ end
 
 -- A fresh private directory for one process's stderr, or nil.
 local function private_dir()
-  local pipe = io.popen('mktemp -d "${TMPDIR:-/tmp}/ai_love-video.XXXXXXXXXX" 2>/dev/null', "r")
+  local pipe = io.popen('mktemp -d "${TMPDIR:-/tmp}/ai-wright-video.XXXXXXXXXX" 2>/dev/null', "r")
   local dir = pipe and pipe:read("*l")
   if pipe then pipe:close() end
   if not dir or dir == "" then return nil end

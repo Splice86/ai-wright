@@ -28,7 +28,7 @@ It is optional and separate from `modules/core`: a host that runs add-ons copies
   "labels": ["room1", "lights"],
   "entry": "program.lua",
   "files": ["program.lua", "icons/bulb.png"],
-  "requires": { "ai_love": ">=1.0", "modules": ["modules.core.widgets"] },
+  "requires": { "ai_wright": ">=1.0", "modules": ["modules.core.widgets"] },
   "permissions": ["emit", "network"],
   "needs": { "services": ["mqtt"] }
 }
@@ -43,7 +43,7 @@ It is optional and separate from `modules/core`: a host that runs add-ons copies
 | `labels` | `[]` | lower-case tags (`a-z 0-9 _ . : -`) to list and filter by |
 | `entry` | `"program.lua"` | the Lua file that returns the add-on, inside the folder |
 | `files` | `[entry]` | what an installer copies, inside the folder |
-| `requires.ai_love` | | the add-on API it was written for, checked against `Addons.VERSION`: `">=1.0"`, `"^1.0"` or `"1.0"` (same major, at least 1.0), `"=1.0.0"` |
+| `requires.ai_wright` | | the add-on API it was written for, checked against `Addons.VERSION`: `">=1.0"`, `"^1.0"` or `"1.0"` (same major, at least 1.0), `"=1.0.0"` |
 | `requires.modules` | | modules that must load (`require` succeeds) |
 | `permissions` | `[]` | what it will do; a host that passes `grants` refuses an add-on asking for more |
 | `needs` | | free-form object for people: services, screen features |

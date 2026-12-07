@@ -111,7 +111,7 @@ function Watchdog.start(opts)
   local exit = opts.exit_seconds
   if exit == nil then exit = 30 end
   thread:start(control, beats, {
-    dir = opts.dir or ".ai-love/run", run = opts.run, name = opts.name or "program", path = package.path,
+    dir = opts.dir or ".ai-wright/run", run = opts.run, name = opts.name or "program", path = package.path,
     hang = opts.hang_seconds or 5, grace = opts.grace or 1, exit = exit or nil,
     error_file = opts.error_file, poll = opts.poll or 0.25,
   })

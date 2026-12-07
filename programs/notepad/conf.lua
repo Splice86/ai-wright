@@ -7,16 +7,16 @@ do
   if chunk then
     chunk().install()
   else
-    -- ai_love is not reachable at all (wrong working directory?): still never wait for a click.
+    -- ai-wright is not reachable at all (wrong working directory?): still never wait for a click.
     love.errorhandler = function(message)
-      io.stderr:write("ai_love crashed: " .. tostring(message) .. "\n(exit 70; modules/core/crash.lua was not found)\n")
+      io.stderr:write("ai-wright crashed: " .. tostring(message) .. "\n(exit 70; modules/core/crash.lua was not found)\n")
       os.exit(70)
     end
   end
 end
 
 function love.conf(t)
-  t.identity = "ai_love-notepad"
+  t.identity = "ai_wright-notepad"
   t.version = "11.5"
   t.window.title = "Notepad"
   t.window.width = 980

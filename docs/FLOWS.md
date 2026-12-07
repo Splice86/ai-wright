@@ -251,10 +251,10 @@ author can implement their side from it alone.
 
 | topic | who publishes | what |
 |---|---|---|
-| `ai_love/<program>/agent/request` | the program | a request (QoS 1, not retained) |
-| the request's `reply_to` (by default `ai_love/<program>/agent/reply/<instance>`) | the agent | partial answers, then one final reply (QoS 1, not retained) |
+| `ai-wright/<program>/agent/request` | the program | a request (QoS 1, not retained) |
+| the request's `reply_to` (by default `ai-wright/<program>/agent/reply/<instance>`) | the agent | partial answers, then one final reply (QoS 1, not retained) |
 
-The agent subscribes to `ai_love/<program>/agent/request` (or `ai_love/+/agent/request` to serve
+The agent subscribes to `ai-wright/<program>/agent/request` (or `ai-wright/+/agent/request` to serve
 several programs). It must publish to the request's `reply_to` and never derive the reply topic
 itself.
 
@@ -296,15 +296,15 @@ broker, and several requests from one program can be in flight at once: each is 
 **An exchange**, with program `home` and instance `panel`:
 
 ```text
-→ ai_love/home/agent/request
+→ ai-wright/home/agent/request
 {"v":1,"id":"panel-3","kind":"ask","prompt":"Is the site clear? Answer yes or no, then one sentence.",
  "images":[{"mime":"image/jpeg","data":"/9j/4AAQSkZJRg...","width":640,"height":360}],
- "reply_to":"ai_love/home/agent/reply/panel","timeout":60,"deadline":1764150060}
+ "reply_to":"ai-wright/home/agent/reply/panel","timeout":60,"deadline":1764150060}
 
-← ai_love/home/agent/reply/panel
+← ai-wright/home/agent/reply/panel
 {"v":1,"id":"panel-3","partial":true,"text":"Yes."}
 
-← ai_love/home/agent/reply/panel
+← ai-wright/home/agent/reply/panel
 {"v":1,"id":"panel-3","ok":true,"text":"Yes. Nothing is in the way of the gate."}
 ```
 

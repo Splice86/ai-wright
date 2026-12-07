@@ -115,7 +115,7 @@ return function(t)
   end)
 
   t.test("a write that cannot reach the disk reports how far it got", function()
-    local result = Store.write({ dir = "/proc/ai_love-recorder-cannot-write", span = SPAN, widths = {},
+    local result = Store.write({ dir = "/proc/ai-wright-recorder-cannot-write", span = SPAN, widths = {},
       manifest = manifest({ 0 }), series = { { safe = "temp-x", t = { 1 }, v = { 1 } } } })
     t.ok(result.error ~= nil, "an error, not a raise")
     t.eq(result.done, 0)

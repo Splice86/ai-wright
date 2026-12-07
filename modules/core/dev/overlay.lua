@@ -11,7 +11,7 @@
 -- and reaches the program through the MCP tools; this panel is the human's side of the same
 -- program: pause, look, pin, step, reload, test.
 --
--- It owns its own Ui, so a program that does not use ai_love widgets can still open it. While
+-- It owns its own Ui, so a program that does not use ai-wright widgets can still open it. While
 -- it is open it captures input. It talks to nothing itself: it calls the callbacks that
 -- dev/init.lua supplies and draws the records it is handed.
 local Ui = require("modules.core")

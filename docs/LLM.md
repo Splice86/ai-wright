@@ -147,7 +147,7 @@ and standard input of all three keychain tools (through an injected `popen`). `s
 
 ## The settings screen
 
-`modules/llm/ui/providers.lua` is a prebuilt screen made of ai_love widgets. It lists
+`modules/llm/ui/providers.lua` is a prebuilt screen made of ai-wright widgets. It lists
 providers, adds one from a preset, edits its name, address and model, fetches the server's
 model list, takes a key (or the name of an environment variable), tests the connection,
 picks the default and removes one.
@@ -358,7 +358,7 @@ end)
 - `Transcript:record(real_client)` records a live session once; `to_table` saves it;
   replay it forever. A transcript holds neutral replies and never a key.
 - `Transport.fake(script)` tests the client itself (status codes, streams, retries).
-- A real server is used only when `AI_LOVE_LLM_TEST_URL` is set; that case skips otherwise.
+- A real server is used only when `AI_WRIGHT_LLM_TEST_URL` is set; that case skips otherwise.
 
 In the toolkit repository, `love . --test` runs `modules/llm/tests/` on worker threads with
 no window and no network (one case runs only against a real server).

@@ -2,7 +2,7 @@
 description: Review a program against the AI-first architecture rules
 argument-hint: "[paths or feature]"
 ---
-Read START_HERE.md, AGENTS.md and .agents/skills/ai-love-program-dev/SKILL.md.
+Read START_HERE.md, AGENTS.md and .agents/skills/ai-wright-program-dev/SKILL.md.
 Review ${@:-the current program} for:
 - love.* calls in mechanics modules
 - program rules hidden in UI or rendering code

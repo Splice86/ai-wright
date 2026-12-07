@@ -1,7 +1,7 @@
 -- The on-demand loop: draw when something changed, not every frame.
 --
 -- LÖVE's default `love.run` draws at vsync forever. For a client that is wrong: an idle window
--- should do no GPU work and approximately no CPU. This loop is what a ai_love program needs and no more:
+-- should do no GPU work and approximately no CPU. This loop is what a ai-wright program needs and no more:
 --
 --   pump input -> poll/wait for the next event or deadline -> draw iff dirty -> present
 --
@@ -30,7 +30,7 @@
 local loop = {}
 
 local WAKE_MS = 16
-local DEBUG = os.getenv("AI_LOVE_LOOP_DEBUG") == "1"
+local DEBUG = os.getenv("AI_WRIGHT_LOOP_DEBUG") == "1"
 
 function loop.run(program)
   assert(type(program) == "table" and type(program.frame) == "function",

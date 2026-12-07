@@ -133,7 +133,7 @@ end
 --- stops refreshing it, so the parent unlocks after `timeout` seconds. This is a **soft** lock:
 --- the window manager can still move or close either window, and the child is a separate focus
 --- tree. It is the right tool for an independent setup/log/preview window, never for a dialog
---- that must be truly modal in one window (`ai_love.dialog` / an in-process layer owns that).
+--- that must be truly modal in one window (`ai-wright.dialog` / an in-process layer owns that).
 function procwindow.read_lease(path)
   local lease = procwindow.read_state(path)
   if type(lease) ~= "table" or type(lease.heartbeat) ~= "number" then return nil end

@@ -106,7 +106,7 @@ function rich.layout(spans, width, opts)
   end
 
   --- A space at the end of a line is invisible, so dropping it is what makes wrapped text
-  --- flush instead of ragged by one space. `ai_love.text` does the same; two wrappers that
+  --- flush instead of ragged by one space. `ai-wright.text` does the same; two wrappers that
   --- disagree about trailing space produce paragraphs that jump when you switch APIs.
   local function trim()
     while #line.segments > 0 and line.segments[#line.segments].space do

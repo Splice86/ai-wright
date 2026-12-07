@@ -1,4 +1,4 @@
--- The ai_love MCP bridge: the agent's program_* tools into a running program.
+-- The ai-wright MCP bridge: the agent's program_* tools into a running program.
 --
 --   love tools/bridge --root /path/to/program [--run DIR] [--name NAME]
 --   love tools/bridge --test        the bridge's own tests (a fake program, no window)
@@ -100,7 +100,7 @@ function love.run()
   package.path = source .. "/../../?.lua;" .. source .. "/../../?/init.lua;" .. package.path
   local Mcp = require("mcp")
   opts.root = Mcp.resolve(cwd, opts.root)
-  opts.run = Mcp.resolve(cwd, opts.run or (opts.root .. "/.ai-love/run"))
+  opts.run = Mcp.resolve(cwd, opts.run or (opts.root .. "/.ai-wright/run"))
   add_path(opts.root)
 
   if opts.test then

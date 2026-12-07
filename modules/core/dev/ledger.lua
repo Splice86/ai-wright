@@ -4,7 +4,7 @@
 -- agent; the ring is for fast context building inside a frame. Critical records are
 -- written immediately; high-volume diagnostics are sampled by the caller.
 --
---   local ledger = Ledger.new({ dir = ".ai-love/run", run = run_id, session = session_id })
+--   local ledger = Ledger.new({ dir = ".ai-wright/run", run = run_id, session = session_id })
 --   ledger:context({ frame = 120, tick = 80, scene = "tactical" })
 --   ledger:emit("command", "move_squad", { squad = "raven-2", x = 1200, y = 900 })
 --   local packet = ledger:recent(80)

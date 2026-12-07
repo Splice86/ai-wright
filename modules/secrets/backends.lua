@@ -13,7 +13,7 @@
 --
 -- keychain: `secret-tool` (libsecret) on Linux, the login keychain through `security` on
 -- macOS, DPAPI through PowerShell on Windows. Entries are filed under `service` (default
--- "ai_love") with the name as the account. The secret is written to the tool's standard
+-- "ai-wright") with the name as the account. The secret is written to the tool's standard
 -- input, never put in a command line: `commands(name)` returns the exact lines, so a test
 -- can check them without running anything.
 --
@@ -83,14 +83,14 @@ local function security_word(text)
 end
 
 --- The operating system's secret store. opts.kind (default: detected), opts.service (default
---- "ai_love"), opts.popen, opts.os, opts.dir (Windows only: where DPAPI blobs are written).
+--- "ai-wright"), opts.popen, opts.os, opts.dir (Windows only: where DPAPI blobs are written).
 --- Returns the backend, or nil when this machine has no keychain tool.
 function Backends.keychain(opts)
   opts = opts or {}
   local popen = opts.popen or io.popen
   local kind = opts.kind or Backends.keychain_kind(opts)
   if not kind or not popen then return nil end
-  local service = opts.service or "ai_love"
+  local service = opts.service or "ai-wright"
 
   -- Each entry: the command that reads the secret, the command that takes it on standard
   -- input, what to write there, and the command that deletes it. No command contains a secret.

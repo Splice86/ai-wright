@@ -7,20 +7,20 @@ do
     chunk().install()
   else
     love.errorhandler = function(message)
-      io.stderr:write("ai_love crashed: " .. tostring(message) .. "\n(exit 70; modules/core/crash.lua was not found)\n")
+      io.stderr:write("ai-wright crashed: " .. tostring(message) .. "\n(exit 70; modules/core/crash.lua was not found)\n")
       os.exit(70)
     end
   end
 end
 
 function love.conf(t)
-  t.identity = "ai_love-kiosk-starter"
+  t.identity = "ai_wright-kiosk-starter"
   t.version = "11.5"
   -- `love . --test`: no window and no GPU; main.lua runs the suites on worker threads. The flag is read here
   -- because LÖVE creates the window before main.lua runs. A packaged build has no dev layer: nothing is found.
   local has_tests, TestRun = pcall(require, "modules.core.dev.testrun")
   if has_tests and TestRun.conf(t) then return end
-  t.window.title = "ai_love kiosk starter"
+  t.window.title = "ai-wright kiosk starter"
   t.window.width = 1024
   t.window.height = 600
   t.window.minwidth = 720

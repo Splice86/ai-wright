@@ -140,11 +140,11 @@ return function(t)
   end)
 
   t.test("a real request to a server, when one is offered", function()
-    local url = os.getenv("AI_LOVE_LLM_TEST_URL")
-    if not url or url == "" then t.skip("set AI_LOVE_LLM_TEST_URL (and AI_LOVE_LLM_TEST_MODEL) to run against a real server") end
+    local url = os.getenv("AI_WRIGHT_LLM_TEST_URL")
+    if not url or url == "" then t.skip("set AI_WRIGHT_LLM_TEST_URL (and AI_WRIGHT_LLM_TEST_MODEL) to run against a real server") end
     local Jobs = require("modules.core.jobs")
     local jobs = Jobs.new({ threads = 1 })
-    local client = Client.new({ provider = { id = "live", dialect = "openai", base_url = url, model = os.getenv("AI_LOVE_LLM_TEST_MODEL") or "default" }, jobs = jobs })
+    local client = Client.new({ provider = { id = "live", dialect = "openai", base_url = url, model = os.getenv("AI_WRIGHT_LLM_TEST_MODEL") or "default" }, jobs = jobs })
     local seen = {}
     local handle = client:chat({ messages = { Message.user("Reply with the single word: ready") }, stream = true, max_tokens = 16,
       on_delta = function(delta) seen[#seen + 1] = delta.text end })

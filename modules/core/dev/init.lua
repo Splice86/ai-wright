@@ -26,7 +26,7 @@
 --   })
 --
 -- `host.dev` creates and installs it; `Dev.new(opts):install()` is the same thing by hand.
--- The bridge process talks to the program over .ai-love/run/to_program.jsonl / to_bridge.jsonl.
+-- The bridge process talks to the program over .ai-wright/run/to_program.jsonl / to_bridge.jsonl.
 -- Everything here is for development and is left out of a packaged program.
 local Backend = require("modules.core.backend")
 local Capture = require("modules.core.dev.capture")
@@ -122,7 +122,7 @@ end
 function Dev.new(opts)
   opts = opts or {}
   local backend = Backend.check(assert(opts.backend, "Dev.new needs a backend"))
-  local dir = absolute(opts.dir or ".ai-love/run")
+  local dir = absolute(opts.dir or ".ai-wright/run")
   ensure_dir(dir)
   ensure_dir(dir .. "/artifacts")
   local self = setmetatable({

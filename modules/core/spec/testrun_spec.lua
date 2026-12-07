@@ -107,15 +107,15 @@ return function(t)
 
   t.test("a main-thread suite is read again on every run", function()
     local loads = 0
-    package.preload["ai_love_spec_reloaded_suite"] = function()
+    package.preload["ai-wright_spec_reloaded_suite"] = function()
       loads = loads + 1
       return function(tt) tt.test("x", function() tt.ok(true) end) end
     end
     local testing = Testing.new()
-    testing:run("ai_love_spec_reloaded_suite", { thread = false })
-    testing:run("ai_love_spec_reloaded_suite", { thread = false })
-    package.preload["ai_love_spec_reloaded_suite"] = nil
-    package.loaded["ai_love_spec_reloaded_suite"] = nil
+    testing:run("ai-wright_spec_reloaded_suite", { thread = false })
+    testing:run("ai-wright_spec_reloaded_suite", { thread = false })
+    package.preload["ai-wright_spec_reloaded_suite"] = nil
+    package.loaded["ai-wright_spec_reloaded_suite"] = nil
     t.eq(loads, 2, "an edited suite must not be answered from package.loaded")
   end)
 

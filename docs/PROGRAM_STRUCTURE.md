@@ -38,7 +38,7 @@ my-program/
         movement.lua  combat.lua  spawning.lua
       commands.lua              the intents the program accepts
       scenes/                   title.lua  play.lua  pause.lua
-      ui/                       SCREENS: hud.lua  shop.lua  (ai_love widgets)
+      ui/                       SCREENS: hud.lua  shop.lua  (ai-wright widgets)
       render/                   DRAWING THE WORLD: map.lua  entities.lua
       tests/                    *_suite.lua, run by `love . --test`
   tools/  .pi/  .agents/  docs/  AGENTS.md  START_HERE.md
@@ -164,7 +164,7 @@ inside `assets`. Renaming, replacing or repacking art then changes nothing in th
 |---|---|---|---|
 | Mechanics | `rules/`, `systems/`, `commands.lua` | plain Lua, pure modules, an injected clock and RNG | `love.*`, drawing, input devices, assets |
 | Content | `content/` | plain tables | functions, `require`, anything that runs |
-| Presentation | `ui/`, `render/`, `scenes/` | ai_love widgets, the camera, assets by id | owning rules or simulation state |
+| Presentation | `ui/`, `render/`, `scenes/` | ai-wright widgets, the camera, assets by id | owning rules or simulation state |
 | Host adapter | `init.lua`, `main.lua` | `love.*`, threads, files, the dev platform | program decisions |
 
 Mechanics and content run with no window: that is what makes them testable on a worker
@@ -222,4 +222,4 @@ Program.state()         -- a data-only snapshot for the agent and the console
 - Recording what the human did: [`AUDIT_AND_CONTROL.md`](AUDIT_AND_CONTROL.md).
 - Parallel work on branches: [`BRANCH_WORKFLOW.md`](BRANCH_WORKFLOW.md).
 - Shipping: [`PACKAGING.md`](PACKAGING.md). `tools/package.sh` leaves `docs/`, `.pi/`,
-  `.agents/`, `.ai-love/`, the specs and the bridge out of a release.
+  `.agents/`, `.ai-wright/`, the specs and the bridge out of a release.

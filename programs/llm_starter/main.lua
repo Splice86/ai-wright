@@ -44,7 +44,7 @@ function love.load()
   program.page = program.kit.providers:default() and "chat" or "settings"
 
   desktop = Desktop.new({
-    backend = backend, title = "ai_love LLM starter", width = love.graphics.getWidth(),
+    backend = backend, title = "ai-wright LLM starter", width = love.graphics.getWidth(),
     height = love.graphics.getHeight(), sidebar = false,
     build = function(ui, content) View.draw(ui, content, program) end,
     status = function()

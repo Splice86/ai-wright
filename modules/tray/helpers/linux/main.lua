@@ -1,4 +1,4 @@
--- The ai_love tray helper for Linux and the BSDs: one tray icon with a menu, driven over
+-- The ai-wright tray helper for Linux and the BSDs: one tray icon with a menu, driven over
 -- stdin/stdout, run by LÖVE with no window (conf.lua). The program (modules/tray) starts it; the
 -- protocol is in docs/TRAY.md and the work is in modules/tray/helpers/run.lua.
 --

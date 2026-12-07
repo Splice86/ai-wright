@@ -35,7 +35,7 @@
 -- { [id] = true }, wire }, gesture, rename, rect }); it survives a reload. Hover and the
 -- marquee's press live in `ui:state`.
 --
--- Boundaries: draws through the ai_love backend (no love.*). Changes to the graph happen only
+-- Boundaries: draws through the ai-wright backend (no love.*). Changes to the graph happen only
 -- through commands; the view never writes the graph.
 local rect = require("modules.core.rect")
 local text = require("modules.core.text")

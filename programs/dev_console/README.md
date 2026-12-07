@@ -1,4 +1,4 @@
-# ai_love dev console
+# ai-wright dev console
 
 The program scaffold, and a runnable proof of the development platform:
 

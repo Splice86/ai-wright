@@ -1,4 +1,4 @@
-# ai_love kiosk starter
+# ai-wright kiosk starter
 
 A full-screen touch panel with one big button. `modules/kiosk` fills the display, hides the cursor for
 fingers, dims after 2 minutes and blanks after 10 without a touch, and refuses to quit unless an admin taps

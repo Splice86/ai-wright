@@ -1,4 +1,4 @@
--- A starter desktop application built on ai_love.desktop.
+-- A starter desktop application built on ai-wright.desktop.
 --
 -- It is deliberately a program, not a demo page: menus, a toolbar, a sidebar, three pages,
 -- dialogs, toasts, keyboard shortcuts, focus and an optional accessibility bridge all go
@@ -72,7 +72,7 @@ local function overview(ui, content, shell)
   y = y + 32
   text.paragraph(ui.backend,
     "A desktop shell with a menubar, toolbar, sidebar, status bar, dialogs and toasts. "
-      .. "Every control here is a ai_love widget; the window is LÖVE.",
+      .. "Every control here is a ai-wright widget; the window is LÖVE.",
     panel.x, y, panel.w, { font = t.font.body, color = t.color.ink_dim })
   y = y + text.line_height(t.font.body) * 3 + 10
 
@@ -251,7 +251,7 @@ end
 function love.load()
   desktop = Desktop.new({
     backend = backend,
-    title = "ai_love starter",
+    title = "ai-wright starter",
     width = love.graphics.getWidth(),
     height = love.graphics.getHeight(),
     page = program.page,
@@ -268,15 +268,15 @@ function love.load()
       return { left = program.status, right = "F1 about  ·  Ctrl+B sidebar" }
     end,
     about = {
-      body = "A starter desktop application built with ai_love on LÖVE 11.5.\n\n"
+      body = "A starter desktop application built with ai-wright on LÖVE 11.5.\n\n"
         .. "LÖVE gives one small runtime, LuaJIT, SDL and OpenGL on Windows, macOS and Linux; "
-        .. "ai_love gives explicit rects, stable ids, one input model and a replaceable backend.",
+        .. "ai-wright gives explicit rects, stable ids, one input model and a replaceable backend.",
     },
     actions = {
       new = function(shell)
         program.name = "Untitled project"
         program.count = 0
-        shell:set_title("ai_love starter")
+        shell:set_title("ai-wright starter")
         log("New project")
       end,
       save = function(shell) log("Saved " .. program.name) end,

@@ -1,7 +1,7 @@
 -- A debug hook: let something outside the process (an LLM, a person with `cat`) see what a running window
 -- shows and what its user is doing -- without being able to change either.
 --
---   ai_love . --debug /tmp/win        (or AI_LOVE_DEBUG=/tmp/win)
+--   ai-wright . --debug /tmp/win        (or AI_WRIGHT_DEBUG=/tmp/win)
 --
 -- writes, beside the prefix:
 --

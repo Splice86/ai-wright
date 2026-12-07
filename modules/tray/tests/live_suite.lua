@@ -1,6 +1,6 @@
 -- modules.tray with the real Linux helper (modules/tray/helpers/linux) and the desktop's tray
 -- host. It puts an icon in the person's panel for a moment, so it runs only when asked:
--- AI_LOVE_TRAY_LIVE=1 love . --test modules.tray.tests.live_suite. With `busctl`, it also reads
+-- AI_WRIGHT_TRAY_LIVE=1 love . --test modules.tray.tests.live_suite. With `busctl`, it also reads
 -- the menu back over D-Bus and clicks the icon and an item the way the panel would.
 local Tray = require("modules.tray")
 
@@ -28,13 +28,13 @@ local function find(events, kind, field, value)
 end
 
 return function(t)
-  if os.getenv("AI_LOVE_TRAY_LIVE") ~= "1" then
-    t.test("the real tray helper", function() t.skip("set AI_LOVE_TRAY_LIVE=1: it shows an icon in the panel") end)
+  if os.getenv("AI_WRIGHT_TRAY_LIVE") ~= "1" then
+    t.test("the real tray helper", function() t.skip("set AI_WRIGHT_TRAY_LIVE=1: it shows an icon in the panel") end)
     return
   end
 
   t.test("the real helper: probe, ready, menu over D-Bus, clicks back as events, clean quit", function()
-    local tray = Tray.new({ id = "ai_love_tray_live", title = "ai_love tray check", tooltip = "a test icon",
+    local tray = Tray.new({ id = "ai-wright_tray_live", title = "ai-wright tray check", tooltip = "a test icon",
       icon = "dialog-information",
       menu = { { id = "open", label = "Open" }, { separator = true }, { id = "mute", label = "Mute", checked = true },
         { id = "off", label = "Off", enabled = false } } })
@@ -53,7 +53,7 @@ return function(t)
       local layout = shell("busctl --user call -- " .. name .. " /MenuBar com.canonical.dbusmenu GetLayout iias 0 -1 0")
       t.contains(layout, '"Open"'); t.contains(layout, '"separator"'); t.contains(layout, '"checkmark"')
       t.contains(shell("busctl --user get-property " .. name .. " /StatusNotifierItem org.kde.StatusNotifierItem Title"),
-        "ai_love tray check")
+        "ai-wright tray check")
       shell("busctl --user call " .. name .. " /StatusNotifierItem org.kde.StatusNotifierItem Activate ii 0 0")
       shell("busctl --user call " .. name .. " /MenuBar com.canonical.dbusmenu Event isvu 1 clicked s '' 0")
       shell("busctl --user call " .. name .. " /MenuBar com.canonical.dbusmenu Event isvu 4 clicked s '' 0")

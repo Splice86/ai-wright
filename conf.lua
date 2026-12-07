@@ -7,9 +7,9 @@ do
   if chunk then
     chunk().install()
   else
-    -- ai_love is not reachable at all (wrong working directory?): still never wait for a click.
+    -- ai-wright is not reachable at all (wrong working directory?): still never wait for a click.
     love.errorhandler = function(message)
-      io.stderr:write("ai_love crashed: " .. tostring(message) .. "\n(exit 70; modules/core/crash.lua was not found)\n")
+      io.stderr:write("ai-wright crashed: " .. tostring(message) .. "\n(exit 70; modules/core/crash.lua was not found)\n")
       os.exit(70)
     end
   end
@@ -24,7 +24,7 @@ for _, value in ipairs(arg or {}) do
 end
 
 function love.conf(t)
-  t.identity = "ai_love"
+  t.identity = "ai_wright"
   t.version = "11.4"
   t.console = false
 
@@ -46,7 +46,7 @@ function love.conf(t)
     return
   end
 
-  t.window.title = "ai_love — a portable widget gallery"
+  t.window.title = "ai-wright — a portable widget gallery"
   t.window.width = 1180
   t.window.height = 760
   t.window.minwidth = 900

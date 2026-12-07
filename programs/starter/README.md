@@ -1,4 +1,4 @@
-# ai_love starter
+# ai-wright starter
 
 A small desktop application that exercises the shell: menubar, toolbar, sidebar, three pages,
 fields, a select, a spinner, lists, dialogs, toasts, theme switching and keyboard shortcuts.

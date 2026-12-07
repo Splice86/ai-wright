@@ -62,7 +62,7 @@ return function(t)
       ["programs/odd/manifest.json"] = manifest("other"), ["programs/odd/program.lua"] = PROGRAM:format(1),
       ["programs/junk/manifest.json"] = "{not json", ["programs/junk/program.lua"] = PROGRAM:format(1),
       ["programs/syntax/program.lua"] = "return {",
-      ["programs/new/manifest.json"] = manifest("new", ', "requires": {"ai_love": ">=2.0"}'), ["programs/new/program.lua"] = PROGRAM:format(1),
+      ["programs/new/manifest.json"] = manifest("new", ', "requires": {"ai_wright": ">=2.0"}'), ["programs/new/program.lua"] = PROGRAM:format(1),
       ["programs/nofile/manifest.json"] = manifest("nofile"),
     })
     local loader = Loader.new({ roots = { "programs" }, read = fs.read, host = { version = "1.0.0" } })
@@ -73,7 +73,7 @@ return function(t)
     t.contains(why("odd"), "is not the folder's")
     t.contains(why("junk"), "is not JSON")
     t.contains(why("syntax"), "programs/syntax/program.lua")
-    t.contains(why("new"), "needs ai_love add-on API >=2.0, this is 1.0.0")
+    t.contains(why("new"), "needs ai-wright add-on API >=2.0, this is 1.0.0")
     t.contains(why("nofile"), "programs/nofile/program.lua is missing")
   end)
 

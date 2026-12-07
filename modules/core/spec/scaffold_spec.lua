@@ -22,7 +22,7 @@ end
 local INSTALLED = {
   ".mcp.json", ".pi/mcp.json", ".pi/settings.json", ".pi/prompts/build-program.md",
   ".pi/prompts/fix-visible-bug.md", ".pi/prompts/review-architecture.md",
-  ".agents/skills/ai-love-program-dev/SKILL.md",
+  ".agents/skills/ai-wright-program-dev/SKILL.md",
 }
 
 return function(t)

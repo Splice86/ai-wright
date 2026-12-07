@@ -214,7 +214,7 @@ local BLEND = {
 
 function backend.set_blend(mode)
   local blend = BLEND[mode or "alpha"]
-  if not blend then error("ai_love: unknown blend mode " .. tostring(mode), 2) end
+  if not blend then error("ai-wright: unknown blend mode " .. tostring(mode), 2) end
   barrier()
   love.graphics.setBlendMode(blend[1], blend[2])
 end

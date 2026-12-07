@@ -42,7 +42,7 @@ return function(t)
     t.eq(back[2][3][1][1], 1)
     t.eq(#round("a(so)", {}), 0)
     t.eq(round("(siiva{sv})", { "x", 1, 2, gio.variant("(so)", { "", "/n" }), {} })[4][2], "/n")
-    t.eq(round("a{ss}", { toolkit = "ai_love" }).toolkit, "ai_love")
+    t.eq(round("a{ss}", { toolkit = "ai-wright" }).toolkit, "ai-wright")
   end)
 
   t.test("a value that does not fit is refused before GLib sees it", function()
