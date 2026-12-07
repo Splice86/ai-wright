@@ -188,5 +188,14 @@ socket server; it is optional and not needed for a normal LÖVE program.
 
 ## License
 
-MIT; see [`LICENSE`](LICENSE). [`docs/LOVE_API_INDEX.md`](docs/LOVE_API_INDEX.md) is a list of signatures generated from
-[`love2d-community/love-api`](https://github.com/love2d-community/love-api).
+MIT; see [`LICENSE`](LICENSE).
+
+Third-party terms, none of which this repository bundles:
+
+- **LÖVE** runs the program and is not included; the engine is under the zlib license.
+- [`docs/LOVE_API_INDEX.md`](docs/LOVE_API_INDEX.md) is generated from
+  [`love2d-community/love-api`](https://github.com/love2d-community/love-api), whose repository
+  declares no license file. Only names, signatures, types and enum constants are copied; no prose
+  or descriptions.
+- The LÖVE wiki text is under the GNU Free Documentation License 1.3 and is not in this repository:
+  [`tools/fetch-love-wiki.sh`](tools/fetch-love-wiki.sh) downloads it locally and it is gitignored.
