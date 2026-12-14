@@ -57,6 +57,10 @@ neither does, and put it in `modules/program`.
 | glow, glitch, scanlines, mirror and other full-screen effects; palettes; an image's shape as points or outline | the optional `modules/fx` (see `FX.md`) |
 | kicks, tempo and bass from a microphone or the speakers | the optional `modules/beat` (see `BEAT.md`) |
 | several scenes to switch between, with settings per scene | the optional `modules/show` (see `SHOW.md`) |
+| to render a video (MP4) frame by frame, with a timeline, transitions and clips | the optional `modules/film` (see `FILM.md`) |
+| map or satellite imagery, and a zoom down to a place | the optional `modules/maps` (see `MAPS.md`) |
+| a targeting display, spinning readouts, a login terminal | the optional `modules/hud` (see `HUD.md`) |
+| beeps, whooshes, hits and hum without sound files | the optional `modules/sfx` (see `SFX.md`) |
 | text in more than one language | `i18n` |
 | an options screen: volume, fullscreen, key rebinding | `settings` + `settings_view` |
 | a level made in the Tiled editor | `tilemap` |

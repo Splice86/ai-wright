@@ -102,6 +102,10 @@ interface as data instead of guessing pixels), `program_steps`, `program_watch`,
 | put screen effects over what you draw (glow, glitch, scanlines, kaleidoscope), shake, palettes | `docs/FX.md`: the optional `modules/fx` |
 | make something react to music or a microphone (kicks, tempo, bass) | `docs/BEAT.md`: the optional `modules/beat` |
 | switch between several scenes, remember settings per scene, choose them by the music | `docs/SHOW.md`: the optional `modules/show` |
+| render a video (MP4) from the program, with scenes, transitions, clips and text pages | `docs/FILM.md`: the optional `modules/film` |
+| show map or satellite imagery and zoom down to a place | `docs/MAPS.md`: the optional `modules/maps` (with `modules/proc`) |
+| draw a targeting display, spinning readouts or a login terminal | `docs/HUD.md`: the optional `modules/hud` |
+| make beeps, whooshes, hits or an ambient hum without sound files | `docs/SFX.md`: the optional `modules/sfx` |
 | keep records the program can query (a local SQLite database) | `docs/DB.md`: the optional `modules/db` |
 | keep a password, token or key (an MQTT or camera login, an API token) | `docs/SECRETS.md`: the optional `modules/secrets` |
 | run another program (a command-line tool, a script) with a time limit and know how it ended | `docs/PROC.md`: the optional `modules/proc` (Linux) |

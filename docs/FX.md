@@ -43,6 +43,20 @@ it: a crossfade between two screens.
 
 `modules.fx.bloom` is the glow alone: `bloom:begin(w, h)`, draw, `bloom:finish(amount)`.
 
+## Transitions and the scanner grade
+
+```lua
+local transition = Fx.Transition.new()                 -- opts: glow = { r, g, b }, cell = 80
+transition:draw("glitch", from_canvas, to_canvas, progress, t)   -- "glitch", "flicker", "scan", "blocks"
+
+local grade = Fx.Grade.new()
+grade:draw(canvas, 0, 0, { time = t })                 -- three-colour look, lit edges, sweep, scan lines
+```
+
+`Grade` takes `dark`, `mid`, `light`, `edge_color` (colours), `edge`, `sweep`, `lines`, `vignette`, `strength` (0 is
+the plain picture) and `kick` (0..1, tears rows and splits colour: set it just after a jump and let it fall). Both
+draw from the arguments alone, so they suit a video render (`FILM.md`).
+
 ## Looks
 
 `Looks.at(seconds, first)` returns a parameter table for `post:finish`, morphing through eight

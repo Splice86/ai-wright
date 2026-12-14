@@ -13,7 +13,7 @@ Manifest.modules = {
   {
     name = "fx", path = "modules/fx/init.lua", kind = "pure", deterministic = true,
     summary = "Entry point: lazy access to the effects.",
-    entry = "Fx.Post / Bloom / Palette / Jitter / Pulse / Backdrop / Looks / Shape",
+    entry = "Fx.Post / Bloom / Palette / Jitter / Pulse / Backdrop / Looks / Shape / Transition / Grade",
     dependencies = { "none" }, tests = "modules/fx/tests/looks_suite.lua",
   },
   {
@@ -63,6 +63,18 @@ Manifest.modules = {
     summary = "Reads the shape in any image as scattered points, a coverage grid or outline polylines, and places them on screen.",
     entry = "Shape.points(data, rng, {count}); grid(data, cols, rows); outline(data, {detail}); place(x, y, cx, cy, height, rot, yaw)",
     dependencies = { "rng (points, passed in)" }, tests = "modules/fx/tests/shape_suite.lua",
+  },
+  {
+    name = "fx.transition", path = "modules/fx/transition.lua", kind = "adapter", deterministic = true,
+    summary = "Change from one canvas to another: glitch, flicker, scan wipe, blocks.",
+    entry = "Transition.new(opts); draw(kind, from, to, progress, t); release()",
+    dependencies = { "love.graphics" }, tests = "modules/fx/tests/transition_suite.lua",
+  },
+  {
+    name = "fx.grade", path = "modules/fx/grade.lua", kind = "adapter", deterministic = true,
+    summary = "Three-colour scanner look with lit edges, sweep, lines and a momentary tear.",
+    entry = "Grade.new(); draw(picture, x, y, params); Grade.DEFAULTS; release()",
+    dependencies = { "love.graphics" }, tests = "modules/fx/tests/transition_suite.lua",
   },
 }
 

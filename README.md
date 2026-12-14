@@ -36,6 +36,11 @@ effects and helpers, [`docs/FX.md`](docs/FX.md)), `modules/beat` (react to audio
 [`docs/BEAT.md`](docs/BEAT.md)) and `modules/show` (switching scenes,
 [`docs/SHOW.md`](docs/SHOW.md)).
 
+For making videos there are four more: `modules/film` (timeline and MP4 export, [`docs/FILM.md`](docs/FILM.md)),
+`modules/maps` (satellite imagery and a camera that flies down to a place, [`docs/MAPS.md`](docs/MAPS.md)),
+`modules/hud` (target locks, readouts, a boot terminal, [`docs/HUD.md`](docs/HUD.md)) and `modules/sfx` (sounds made
+in code, [`docs/SFX.md`](docs/SFX.md)). Each works without the others.
+
 ## Requirements
 
 - [LÖVE](https://love2d.org) 11.x, with `love` on your `PATH`; see

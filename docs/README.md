@@ -28,6 +28,10 @@ Each topic has one home. Other documents link to it instead of repeating it.
 | screen effects over your own drawing, palettes, shake, image shapes | [`FX.md`](FX.md) |
 | react to audio: kicks, tempo, bass, wobble | [`BEAT.md`](BEAT.md) |
 | switch between scenes, per-scene settings, automatic choice by the music | [`SHOW.md`](SHOW.md) |
+| render a video from a program: timeline, clips, text pages, MP4 export through ffmpeg | [`FILM.md`](FILM.md) |
+| map and satellite imagery, and a camera that flies down to a place | [`MAPS.md`](MAPS.md) |
+| a science-fiction overlay: target locks, readouts, a boot terminal, captions | [`HUD.md`](HUD.md) |
+| beeps, whooshes, impacts and hum made in code, mixed to a soundtrack | [`SFX.md`](SFX.md) |
 | keep records a program queries (inventory, logs, contacts) in a local SQLite database: SQL with bound parameters, transactions, migrations, all off the main thread | [`DB.md`](DB.md) |
 | call a web API over HTTP, or follow a live feed over a WebSocket | [`WEB.md`](WEB.md) |
 | keep a password, token or key (an MQTT login, a camera login, an API token) out of configs and logs | [`SECRETS.md`](SECRETS.md) |

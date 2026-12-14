@@ -89,6 +89,14 @@ local Program = require("modules.program")
   source, and a hand-played hit. `docs/BEAT.md` is the guide.
 - `show/` — optional: drop-a-file scenes, settings remembered per scene, a director that picks
   a scene to suit the music, and settings that drift. `docs/SHOW.md` is the guide.
+- `film/` — optional: render a video from LÖVE: a timeline with transitions, framing for stills, video clips, typeset
+  text pages and an MP4 export through ffmpeg. `docs/FILM.md` is the guide.
+- `maps/` — optional: web map tiles and a camera that flies down to a place, loading finer tiles as it goes.
+  Downloads with `proc/`. `docs/MAPS.md` is the guide.
+- `hud/` — optional: target locks, tick rings, spinning readouts, a boot terminal, captions. `docs/HUD.md` is the
+  guide.
+- `sfx/` — optional: beeps, whooshes, impacts and ambient hum synthesised in code, mixed to a WAV.
+  `docs/SFX.md` is the guide.
 - `program/` — a program's own module, created by `tools/new-project.sh`: rules, systems, content as
   data files, screens, tests.
 
