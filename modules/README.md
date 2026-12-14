@@ -78,6 +78,17 @@ local Program = require("modules.program")
   that runs one at a time (load, enter, leave, unload), hands state to a newer version, and
   contains errors and hangs by falling back to what it showed before. `docs/ADDONS.md` is
   the guide.
+- `visuals/` — optional: ten animated, music-reactive effects (pipes, starfield, mystify,
+  landscape, digital rain, fire, plasma, tunnel, fractal, scope) that draw into any rectangle;
+  several form the shape of any image or text. Needs `fx/` and `beat/` (`pipes` also `3d/`).
+  `docs/VISUALS.md` is the guide.
+- `fx/` — optional: full-screen effects (glow, mirror, glitch, scanlines, trails, lens and more)
+  over anything you draw, morphing looks, palettes, shake, pulses, and image shapes as points,
+  grids or outlines. `docs/FX.md` is the guide.
+- `beat/` — optional: kicks, tempo, bass level and wobble from audio; recording devices, a fake
+  source, and a hand-played hit. `docs/BEAT.md` is the guide.
+- `show/` — optional: drop-a-file scenes, settings remembered per scene, a director that picks
+  a scene to suit the music, and settings that drift. `docs/SHOW.md` is the guide.
 - `program/` — a program's own module, created by `tools/new-project.sh`: rules, systems, content as
   data files, screens, tests.
 

@@ -30,6 +30,12 @@ and lights ([`docs/3D.md`](docs/3D.md)). `love .` has a 3D page with a small fir
 There is also an optional fourth, `modules/llm`: providers, credentials and an agent loop
 for programs with a language model in them ([`docs/LLM.md`](docs/LLM.md)).
 
+For screens that should look alive, there are four optional packages: `modules/visuals` (ten
+animated effects for any rectangle, [`docs/VISUALS.md`](docs/VISUALS.md)), `modules/fx` (screen
+effects and helpers, [`docs/FX.md`](docs/FX.md)), `modules/beat` (react to audio,
+[`docs/BEAT.md`](docs/BEAT.md)) and `modules/show` (switching scenes,
+[`docs/SHOW.md`](docs/SHOW.md)).
+
 ## Requirements
 
 - [LÖVE](https://love2d.org) 11.x, with `love` on your `PATH`; see

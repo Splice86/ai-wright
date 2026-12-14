@@ -24,6 +24,10 @@ Each topic has one home. Other documents link to it instead of repeating it.
 | connect the program to devices: sensors, lights, switches over MQTT | [`IOT.md`](IOT.md) |
 | draw values over time for a dashboard or tool: line, area, bar, sparkline, gauge | [`CHARTS.md`](CHARTS.md) |
 | keep sensor or metric history on disk across restarts: segments, rollups, retention | [`RECORDER.md`](RECORDER.md) |
+| add ready-made animated effects (fire, starfield, rain, plasma, tunnel...) in any rectangle | [`VISUALS.md`](VISUALS.md) |
+| screen effects over your own drawing, palettes, shake, image shapes | [`FX.md`](FX.md) |
+| react to audio: kicks, tempo, bass, wobble | [`BEAT.md`](BEAT.md) |
+| switch between scenes, per-scene settings, automatic choice by the music | [`SHOW.md`](SHOW.md) |
 | keep records a program queries (inventory, logs, contacts) in a local SQLite database: SQL with bound parameters, transactions, migrations, all off the main thread | [`DB.md`](DB.md) |
 | call a web API over HTTP, or follow a live feed over a WebSocket | [`WEB.md`](WEB.md) |
 | keep a password, token or key (an MQTT login, a camera login, an API token) out of configs and logs | [`SECRETS.md`](SECRETS.md) |

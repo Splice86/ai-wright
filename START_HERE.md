@@ -98,6 +98,10 @@ interface as data instead of guessing pixels), `program_steps`, `program_watch`,
 | draw values over time (a sensor's history, a gauge, bars) on a dashboard or tool | `docs/CHARTS.md`: the optional `modules/charts` |
 | keep a sensor's or metric's history on disk so it survives a restart | `docs/RECORDER.md`: the optional `modules/recorder` |
 | call a web service (an HTTP API, a WebSocket feed) | `docs/WEB.md`: the optional `modules/web` |
+| add an animated effect (fire, starfield, digital rain, plasma and more) as a screen, background or overlay | `docs/VISUALS.md`: the optional `modules/visuals` (with `modules/fx` and `modules/beat`) |
+| put screen effects over what you draw (glow, glitch, scanlines, kaleidoscope), shake, palettes | `docs/FX.md`: the optional `modules/fx` |
+| make something react to music or a microphone (kicks, tempo, bass) | `docs/BEAT.md`: the optional `modules/beat` |
+| switch between several scenes, remember settings per scene, choose them by the music | `docs/SHOW.md`: the optional `modules/show` |
 | keep records the program can query (a local SQLite database) | `docs/DB.md`: the optional `modules/db` |
 | keep a password, token or key (an MQTT or camera login, an API token) | `docs/SECRETS.md`: the optional `modules/secrets` |
 | run another program (a command-line tool, a script) with a time limit and know how it ended | `docs/PROC.md`: the optional `modules/proc` (Linux) |
